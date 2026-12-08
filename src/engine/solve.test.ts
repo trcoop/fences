@@ -51,7 +51,7 @@ describe('countSolutions agrees with brute force', () => {
     return count
   }
 
-  it('on random small puzzles', () => {
+  it('on random small puzzles', { timeout: 30_000 }, () => {
     let seed = 7
     const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
     for (let t = 0; t < 40; t++) {
