@@ -1,0 +1,65 @@
+# Fences: design
+
+## Intent
+A Slitherlink game for the owner to play, mostly on a phone. The old app they liked now crashes; its replacement stops at 12x12, needs a long-press to place an x, and has no way to lock a state. Success: pleasant to play daily, large boards work, and hints teach.
+
+## Goals
+- Standard rules on a square grid. Every puzzle has exactly one solution.
+- Tap an edge to cycle line -> x -> empty.
+- Generate unlimited puzzles, any size from 5x5 to 50x50 (rectangles allowed) at any difficulty.
+- A built-in set of puzzles across sizes and difficulties.
+- Checkpoints plus undo/redo.
+- Hints that explain the rule used, on the player's own board.
+- Timer, best times, resume where you left off.
+- Several puzzles can be in progress at once, each keeping its own marks, checkpoints, undo history and timer (builder's call, owner to confirm).
+- Modern, polished design that works on phone, tablet and computer.
+
+## Non-goals
+Server, accounts, sync, app store release, non-square grids.
+
+## Anti-goals
+Long-press to mark an x; fiddly or mistaken taps; a frozen screen while generating; a hint that only reveals an answer; a puzzle that needs deep guessing; lost progress.
+
+## Constraints
+- TypeScript, React, Vite. Client only. Installable offline PWA.
+- Public repo github.com/trcoop/fences, hosted on GitHub Pages (under /fences/).
+- Main target is iPhone Safari (assumed, owner to confirm); also tablet and desktop browsers.
+- No paid developer license. Porting should stay possible (Capacitor), but is not designed for beyond keeping the engine separate.
+
+## Approaches (engine)
+1. Human-style rule solver, plus a complete search solver to verify uniqueness (picked). One rule set drives difficulty and hints. More work to write the rules.
+2. Search or SAT solver only. Quick to build, but cannot explain hints or grade difficulty.
+3. Ship only pre-generated puzzles. Simple, but no unlimited generation.
+The builder may drop the separate search solver if the rule solver alone proves uniqueness (a puzzle it fully solves is unique, provided every rule is sound).
+
+## Design
+**Engine** (plain TypeScript, no DOM or React): board model, rules, solver, generator, grader. Generation runs in a Web Worker with progress and cancel.
+
+**Generator:** make a random single loop, derive all clues, remove clues while the puzzle stays solvable using only the rules allowed at that difficulty.
+
+**Difficulty:** the hardest rule required.
+- Easy: single-cell and single-dot rules.
+- Medium: adds common patterns (adjacent and diagonal 3s, corners).
+- Hard: adds avoiding an early closed loop and inside/outside reasoning.
+- Expert: adds short look-aheads ("if this were a line, within a few steps something breaks"). No nested guessing.
+
+**Hints:** if the board contains a wrong mark, point that out first. Otherwise reveal in steps: where to look; the rule's name and explanation with the cells and edges highlighted; then apply the move. Each rule also has a small illustrated example.
+
+**Checkpoints:** save the current state at any time; checkpoints stack. Marks made after one are drawn in that level's color. Return to a checkpoint in one tap (discarding later marks), or keep the attempt. Returning is itself undoable.
+
+**Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark. Overview map on large boards.
+
+**Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand.
+
+**Other:** timer pauses when hidden; best times per size and difficulty, with hint use noted; light and dark; all state saved on the device.
+
+## Milestones (stop after each for the owner to check usage)
+1. Playable board: tap cycle, zoom/pan, undo/redo, win detection, a few fixed puzzles, installable to the home screen, deployed to Pages.
+2. Engine: solver, generator, difficulty, new-puzzle screen, built-in set.
+3. Checkpoints and aids.
+4. Teaching hints.
+5. Timer, stats, full offline support, visual polish.
+Design quality applies from milestone 1.
+
+## Left to the builder
+Visual design, libraries, code layout, storage format, size of the built-in set. Daily puzzle: not included unless the owner asks.
