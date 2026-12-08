@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { solutionOf } from '../aids'
-import { edgeCount, edgeIndex } from '../board'
+import { cellEdges, edgeCount, edgeIndex } from '../board'
 import { newGame, place, undo } from '../history'
 import type { Mark, Puzzle } from '../puzzle'
 import { PUZZLES } from '../puzzles'
@@ -26,13 +26,37 @@ describe('hintFor', () => {
   const p = PUZZLES.find((q) => q.id === 'b-beginner-5x5')!
   const sol = solutionOf(p)!
 
-  it('points out a wrong mark first, and clears it when applied', () => {
+  it('on a wrong board, still offers only moves that agree with the solution', () => {
+    for (const id of ['b-beginner-7x7', 'b-expert-10x10']) {
+      const q = PUZZLES.find((x) => x.id === id)!
+      const s = solutionOf(q)!
+      for (let bad = 0; bad < s.length; bad += 7) {
+        const marks = empty(q)
+        marks[bad] = s[bad] === 1 ? 2 : 1
+        for (let i = 0; i < 12; i++) {
+          const h = hintFor(q, marks, s)
+          if (!h) break
+          expect(hintMoves(h).length).toBeGreaterThan(0)
+          for (const m of hintMoves(h)) {
+            expect(m.mark).toBe(s[m.edge])
+            expect(m.edge).not.toBe(bad)
+            marks[m.edge] = m.mark
+          }
+        }
+      }
+    }
+  }, 60_000)
+
+  it('gives nothing, rather than naming the mistake, when no safe step exists', () => {
+    const marks = sol.map((m) => (m === 1 ? 2 : 1)) as Mark[]
+    expect(hintFor(p, marks, sol)).toBeNull()
+  })
+
+  it('without a known solution, gives nothing on a board that is visibly broken', () => {
     const marks = empty(p)
-    const bad = sol.findIndex((m) => m === 2)
-    marks[bad] = 1
-    const h = hintFor(p, marks, sol)!
-    expect(h.kind).toBe('mistake')
-    expect(hintMoves(h)).toEqual([{ edge: bad, mark: 0 }])
+    const clue = p.clues.findIndex((c) => c != null && c < 4)
+    for (const e of cellEdges(p.width, p.height, clue % p.width, Math.floor(clue / p.width))) marks[e] = 1
+    expect(hintFor(p, marks, null)).toBeNull()
   })
 
   it('returns null when solved', () => {
@@ -43,7 +67,6 @@ describe('hintFor', () => {
     const { used, marks } = follow(p, sol)
     expect(isSolved(p, marks)).toBe(true)
     for (const h of used) {
-      expect(h.kind).not.toBe('mistake')
       for (const m of hintMoves(h)) expect(m.mark).toBe(sol[m.edge])
     }
   })

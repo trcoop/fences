@@ -35,12 +35,6 @@ interface Base {
   moves: Placement[]
 }
 
-/** Some of the player's marks are wrong: they are cleared when applied. */
-export interface MistakeHint extends Base {
-  kind: 'mistake'
-  wrong: number[]
-}
-
 /**
  * One rule applied on the player's board. `prep` are plain crosses (finished
  * numbers and dots, dead ends) the player had not placed yet that this step
@@ -64,4 +58,4 @@ export interface FiftyHint extends Base {
   broken: Highlight & { reason: string }
 }
 
-export type Hint = MistakeHint | RuleHint | FiftyHint
+export type Hint = RuleHint | FiftyHint

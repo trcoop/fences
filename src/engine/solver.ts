@@ -381,12 +381,13 @@ export class Solver implements Ctx {
   }
 
   /** The shortest available 50/50, as a deduction of the opposite mark. */
-  private lookahead(): Deduction | null {
+  private lookahead(accept?: (p: { edge: number; mark: Mark }) => boolean): Deduction | null {
     let bestLen = this.allow.lookLength + 1
     let best: { edge: number; mark: Mark } | null = null
     this.logging = true
     outer: for (const e of this.candidates())
       for (const v of [LINE, CROSS]) {
+        if (accept && !accept({ edge: e, mark: (v === LINE ? CROSS : LINE) as Mark })) continue
         const n = this.trial(e, v, bestLen - 1)
         if (n > 0 && n < bestLen) {
           bestLen = n
@@ -403,8 +404,8 @@ export class Solver implements Ctx {
    * The shortest 50/50 from the current position, for hints: the assumed mark
    * and the rule steps that follow from it, the last of which breaks the position.
    */
-  fiftyFifty(): { assume: { edge: number; mark: Mark }; steps: Deduction[] } | null {
-    const d = this.lookahead()
+  fiftyFifty(accept?: (p: { edge: number; mark: Mark }) => boolean): { assume: { edge: number; mark: Mark }; steps: Deduction[] } | null {
+    const d = this.lookahead(accept)
     if (!d) return null
     const { edge, mark } = d.edges[0]
     const assume = { edge, mark: (mark === LINE ? CROSS : LINE) as Mark }

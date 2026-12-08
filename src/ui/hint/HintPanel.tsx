@@ -7,7 +7,7 @@ interface Props {
   stage: Stage | null
   index: number
   total: number
-  /** 'done' after applying, 'none' when there is nothing to hint. */
+  /** 'done' after applying, 'none' when no safe step can be found. */
   status: 'open' | 'done' | 'none'
   onNext: () => void
   onBack: () => void
@@ -33,10 +33,10 @@ export function HintPanel({ stage, index, total, status, onNext, onBack, onApply
     return (
       <section className="hint-panel" aria-label="Hint" aria-live="polite">
         <header>
-          <h2>{status === 'done' ? 'Done' : 'No hint'}</h2>
+          <h2>{status === 'done' ? 'Done' : 'No safe step'}</h2>
           {close}
         </header>
-        <p>{status === 'done' ? 'Placed. Undo takes it back.' : 'Nothing left to hint: the puzzle is solved.'}</p>
+        <p>{status === 'done' ? 'Placed. Undo takes it back.' : 'No safe step can be found. Something may be off: try Check.'}</p>
         <div className="hint-actions">
           <button className="hint-btn link" onClick={onGuide}>
             All rules

@@ -53,20 +53,8 @@ function chainText(c: NonNullable<RuleHint['chain']>): string[] {
 export function hintStages(p: Puzzle, h: Hint): Stage[] {
   const look: Stage = {
     title: 'Hint',
-    text: [h.kind === 'mistake' ? 'Something in the highlighted area is wrong.' : 'Look in the highlighted area. Can you see what must go there?'],
+    text: ['Look in the highlighted area. Can you see what must go there?'],
     marks: { frame: h.focus },
-  }
-
-  if (h.kind === 'mistake') {
-    const n = h.wrong.length
-    return [
-      { ...look, title: n === 1 ? 'A mark is wrong' : `${n} marks are wrong` },
-      {
-        title: n === 1 ? 'This mark is wrong' : 'These marks are wrong',
-        text: ['Hints work from correct marks, so remove these first.'],
-        marks: { ghosts: h.moves },
-      },
-    ]
   }
 
   if (h.kind === 'rule') {
