@@ -78,7 +78,7 @@ export function hintStages(p: Puzzle, h: Hint): Stage[] {
         'No single rule decides anything here, so try one way.',
         `Suppose the highlighted edge is ${markName(h.assume.mark)}.`,
       ],
-      marks: { assumed, ghosts: h.prep },
+      marks: { assumed: [...assumed], ghosts: h.prep },
       ruleId: LOOKAHEAD_RULE.id,
     },
   ]
