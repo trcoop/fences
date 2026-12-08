@@ -52,6 +52,8 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark. Overview map on large boards.
 
+**Tutorial:** opens automatically on a first visit (remembered on the device), with an obvious Skip on every step, and can be replayed from the menu. Short and interactive: the player taps a tiny board to learn the goal, the line/x/empty cycle, zoom, and one or two starter rules.
+
 **Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand.
 
 **Other:** timer pauses when hidden; best times per size and difficulty, with hint use noted; light and dark; all state saved on the device.
@@ -59,7 +61,7 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 ## Milestones (stop after each for the owner to check usage)
 1. Playable board: tap cycle, zoom/pan, undo/redo, win detection, a few fixed puzzles, installable to the home screen, deployed to Pages.
 2. Engine: solver, generator, difficulty, new-puzzle screen, built-in set.
-3. Checkpoints and aids.
+3. Checkpoints, aids and the first-visit tutorial.
 4. Teaching hints.
 5. Timer, stats, full offline support, visual polish.
 Design quality applies from milestone 1.
