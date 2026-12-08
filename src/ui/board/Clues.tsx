@@ -9,7 +9,8 @@ export const Clues = memo(function Clues({ puzzle, done }: { puzzle: Puzzle; don
     <g className="clues">
       {puzzle.clues.map((c, i) =>
         c == null ? null : (
-          <text key={i} x={(i % w) + 0.5} y={Math.floor(i / w) + 0.5} className={finished.has(i) ? 'is-done' : undefined}>
+          // Centred by hand: browsers and fonts disagree on `dominant-baseline`.
+          <text key={i} x={(i % w) + 0.5} y={Math.floor(i / w) + 0.5} dy="0.36em" className={finished.has(i) ? 'is-done' : undefined}>
             {c}
           </text>
         ),
