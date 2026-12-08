@@ -1,21 +1,30 @@
 import type { Mark } from './puzzle'
 import { cycleMark } from './rules'
 
-/** One undoable step: a set of edges with their before and after marks. */
+/**
+ * One undoable step: a set of edges with their before and after marks.
+ * A step can also change the checkpoint stack: `push` saves the marks as a new
+ * checkpoint; `pop` removes the top `snaps.length` checkpoints (kept here, bottom
+ * first, so undo can put them back).
+ */
 export interface Move {
   edges: number[]
   from: Mark[]
   to: Mark[]
+  cp?: 'push' | 'pop'
+  snaps?: Mark[][]
 }
 
 export interface GameState {
   marks: Mark[]
   past: Move[]
   future: Move[]
+  /** Saved marks, oldest first. Marks made after checkpoint k are at level k. */
+  checkpoints: Mark[][]
 }
 
 export function newGame(edges: number): GameState {
-  return { marks: new Array<Mark>(edges).fill(0), past: [], future: [] }
+  return { marks: new Array<Mark>(edges).fill(0), past: [], future: [], checkpoints: [] }
 }
 
 function setMarks(marks: Mark[], edges: number[], values: Mark[]): Mark[] {
@@ -24,22 +33,88 @@ function setMarks(marks: Mark[], edges: number[], values: Mark[]): Mark[] {
   return next
 }
 
+/** Applies a move forwards. */
+function forward(s: GameState, move: Move): Pick<GameState, 'marks' | 'checkpoints'> {
+  const marks = setMarks(s.marks, move.edges, move.to)
+  let checkpoints = s.checkpoints
+  if (move.cp === 'push') checkpoints = [...checkpoints, marks]
+  else if (move.cp === 'pop') checkpoints = checkpoints.slice(0, checkpoints.length - (move.snaps?.length ?? 0))
+  return { marks, checkpoints }
+}
+
+/** Applies a move backwards. */
+function backward(s: GameState, move: Move): Pick<GameState, 'marks' | 'checkpoints'> {
+  let checkpoints = s.checkpoints
+  if (move.cp === 'push') checkpoints = checkpoints.slice(0, -1)
+  else if (move.cp === 'pop') checkpoints = [...checkpoints, ...(move.snaps ?? [])]
+  return { marks: setMarks(s.marks, move.edges, move.from), checkpoints }
+}
+
 function push(s: GameState, move: Move): GameState {
-  return { marks: setMarks(s.marks, move.edges, move.to), past: [...s.past, move], future: [] }
+  return { ...forward(s, move), past: [...s.past, move], future: [] }
 }
 
-/** Cycle one edge. Any new move clears redo history. */
-export function apply(s: GameState, edge: number): GameState {
+/**
+ * Cycle one edge. `extra` (optional) names edges to cross as part of the same
+ * step, given the marks after the cycle; only empty edges are crossed.
+ * Any new move clears redo history.
+ */
+export function apply(s: GameState, edge: number, extra?: (marks: Mark[]) => number[]): GameState {
   const from = s.marks[edge]
-  return push(s, { edges: [edge], from: [from], to: [cycleMark(from)] })
+  const to = cycleMark(from)
+  const edges = [edge]
+  if (extra) {
+    const after = setMarks(s.marks, [edge], [to])
+    for (const e of extra(after)) if (e !== edge && after[e] === 0 && !edges.includes(e)) edges.push(e)
+  }
+  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map((_, i) => (i === 0 ? to : 2)) })
 }
 
-/** Clear the board as a single undoable step. */
+function changedEdges(marks: Mark[], target: Mark[]): number[] {
+  const edges: number[] = []
+  marks.forEach((m, e) => m !== target[e] && edges.push(e))
+  return edges
+}
+
+/** Clear the board (and any checkpoints) as a single undoable step. */
 export function restart(s: GameState): GameState {
   const edges: number[] = []
   s.marks.forEach((m, e) => m !== 0 && edges.push(e))
-  if (edges.length === 0) return s
-  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map(() => 0) })
+  if (edges.length === 0 && s.checkpoints.length === 0) return s
+  const cps: Partial<Move> = s.checkpoints.length ? { cp: 'pop', snaps: s.checkpoints } : {}
+  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map(() => 0), ...cps })
+}
+
+/** Save the current marks as a new checkpoint (stacked on any others). */
+export function checkpoint(s: GameState): GameState {
+  return push(s, { edges: [], from: [], to: [], cp: 'push' })
+}
+
+/** Go back to the latest checkpoint, discarding the marks made since, and remove it. */
+export function returnToCheckpoint(s: GameState): GameState {
+  const top = s.checkpoints[s.checkpoints.length - 1]
+  if (!top) return s
+  const edges = changedEdges(s.marks, top)
+  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => top[e]), cp: 'pop', snaps: [top] })
+}
+
+/** Keep the marks made since the latest checkpoint, and remove it. */
+export function keepCheckpoint(s: GameState): GameState {
+  const top = s.checkpoints[s.checkpoints.length - 1]
+  if (!top) return s
+  return push(s, { edges: [], from: [], to: [], cp: 'pop', snaps: [top] })
+}
+
+/**
+ * Checkpoint level per edge: 0 for marks from before any checkpoint, k for a
+ * mark that changed after checkpoint k (the latest such k).
+ */
+export function markLevels(s: Pick<GameState, 'marks' | 'checkpoints'>): number[] {
+  const cps = s.checkpoints
+  return s.marks.map((m, e) => {
+    for (let k = cps.length; k > 0; k--) if (cps[k - 1][e] !== m) return k
+    return 0
+  })
 }
 
 export const canUndo = (s: GameState) => s.past.length > 0
@@ -48,11 +123,11 @@ export const canRedo = (s: GameState) => s.future.length > 0
 export function undo(s: GameState): GameState {
   const move = s.past[s.past.length - 1]
   if (!move) return s
-  return { marks: setMarks(s.marks, move.edges, move.from), past: s.past.slice(0, -1), future: [move, ...s.future] }
+  return { ...backward(s, move), past: s.past.slice(0, -1), future: [move, ...s.future] }
 }
 
 export function redo(s: GameState): GameState {
   const move = s.future[0]
   if (!move) return s
-  return { marks: setMarks(s.marks, move.edges, move.to), past: [...s.past, move], future: s.future.slice(1) }
+  return { ...forward(s, move), past: [...s.past, move], future: s.future.slice(1) }
 }

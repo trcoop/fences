@@ -1,0 +1,60 @@
+import { PREFIX, read, write } from './storage'
+
+export interface Settings {
+  /** Dashed ring or trace on states the player's own marks rule out. */
+  impossible: boolean
+  /** Dim a clue once it has exactly its number of lines. */
+  dimDone: boolean
+  /** Overview map while panning or zooming a large board. */
+  overview: boolean
+  /** Each separate line piece in its own colour. */
+  pieceColors: boolean
+  /** Cross the rest of a finished clue or dot, as part of the same move. */
+  autoCross: boolean
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  impossible: true,
+  dimDone: true,
+  overview: true,
+  pieceColors: false,
+  autoCross: false,
+}
+
+const SETTINGS_KEY = `${PREFIX}settings`
+const TUTORIAL_KEY = `${PREFIX}tutorial-seen`
+
+export function loadSettings(): Settings {
+  const out = { ...DEFAULT_SETTINGS }
+  try {
+    const d = JSON.parse(read(SETTINGS_KEY) ?? 'null') as Record<string, unknown> | null
+    if (d && typeof d === 'object')
+      for (const k of Object.keys(out) as (keyof Settings)[]) if (typeof d[k] === 'boolean') out[k] = d[k]
+  } catch {
+    // Bad data: defaults.
+  }
+  return out
+}
+
+let current: Settings | null = null
+const listeners = new Set<() => void>()
+
+/** Settings for useSyncExternalStore: same object until changed. */
+export const getSettings = () => (current ??= loadSettings())
+
+export function subscribeSettings(l: () => void) {
+  listeners.add(l)
+  return () => void listeners.delete(l)
+}
+
+export function setSetting<K extends keyof Settings>(key: K, value: Settings[K]): void {
+  current = { ...getSettings(), [key]: value }
+  write(SETTINGS_KEY, JSON.stringify(current))
+  listeners.forEach((l) => l())
+}
+
+export const tutorialSeen = () => read(TUTORIAL_KEY) === '1'
+export const markTutorialSeen = () => void write(TUTORIAL_KEY, '1')
+
+/** For tests. */
+export const resetSettingsCache = () => void (current = null)

@@ -244,3 +244,10 @@ export function solve(p: Puzzle): Mark[] | null {
   s.run()
   return s.first
 }
+
+/** The only solution, or null if there is none, more than one, or the search gives up after `maxNodes`. */
+export function uniqueSolutionWithin(p: Puzzle, maxNodes: number): Mark[] | null {
+  const s = new Search(p, 2, maxNodes)
+  s.run()
+  return s.nodes > maxNodes || s.found !== 1 ? null : s.first
+}

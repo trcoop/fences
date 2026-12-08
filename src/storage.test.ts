@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { edgeCount } from './engine/board'
-import { apply, newGame, undo } from './engine/history'
+import { apply, checkpoint, keepCheckpoint, newGame, returnToCheckpoint, undo } from './engine/history'
 import type { Puzzle } from './engine/puzzle'
 import { loadGame, loadLastPuzzle, saveGame, saveLastPuzzle, storageKey } from './storage'
 
@@ -36,7 +36,48 @@ describe('storage', () => {
     expect(loadGame({ ...p, id: 'p2' }).game.marks.every((m) => m === 0)).toBe(true)
   })
 
+  it('loads saves made before checkpoints existed', () => {
+    const marks = new Array(n).fill(0)
+    marks[3] = 1
+    const past = [{ edges: [3], from: [0], to: [1] }]
+    store.setItem(storageKey(p.id), JSON.stringify({ v: 1, marks, past, future: [], solved: false }))
+    expect(loadGame(p)).toEqual({ game: { marks, past, future: [], checkpoints: [] }, solved: false })
+  })
+
+  it('round-trips checkpoints and checkpoint moves', () => {
+    let g = checkpoint(apply(newGame(n), 1))
+    g = checkpoint(apply(g, 2))
+    g = apply(g, 4)
+    g = keepCheckpoint(g)
+    g = returnToCheckpoint(checkpoint(apply(g, 5)))
+    g = undo(g)
+    saveGame(p, g, false)
+    expect(loadGame(p)).toEqual({ game: g, solved: false })
+    expect(store.getItem(storageKey(p.id))).toContain('"checkpoints":["')
+  })
+
+  it('keeps the marks when checkpoints are damaged', () => {
+    const marks = new Array(n).fill(0)
+    marks[0] = 2
+    store.setItem(storageKey(p.id), JSON.stringify({ v: 1, marks, past: [], future: [], checkpoints: ['9'] }))
+    expect(loadGame(p).game).toEqual({ ...newGame(n), marks })
+  })
+
+  it('saves the board with less history when storage is nearly full', () => {
+    const g = apply(apply(newGame(n), 0), 1)
+    let calls = 0
+    const real = store.setItem.bind(store)
+    store.setItem = (k: string, v: string) => {
+      if (++calls < 3) throw new Error('full')
+      real(k, v)
+    }
+    saveGame(p, g, false)
+    expect(loadGame(p).game.marks).toEqual(g.marks)
+  })
+
   const bad: [string, unknown][] = [
+    ['bad checkpoint move', JSON.stringify({ v: 1, marks: new Array(n).fill(0), past: [{ edges: [], from: [], to: [], cp: 'pop', snaps: [] }], future: [] })],
+    ['empty move', JSON.stringify({ v: 1, marks: new Array(n).fill(0), past: [{ edges: [], from: [], to: [] }], future: [] })],
     ['not json', '{oops'],
     ['null', 'null'],
     ['old version', JSON.stringify({ v: 0, marks: new Array(n).fill(0), past: [], future: [] })],

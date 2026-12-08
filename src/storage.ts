@@ -4,7 +4,7 @@ import type { Mark, Puzzle } from './engine/puzzle'
 
 /** Bump when the saved shape changes; older data is then ignored. */
 const VERSION = 1
-const PREFIX = 'fences:v1:'
+export const PREFIX = 'fences:v1:'
 const MAX_HISTORY = 5000
 
 export const storageKey = (id: string) => `${PREFIX}puzzle:${id}`
@@ -15,7 +15,7 @@ export interface SavedGame {
   solved: boolean
 }
 
-function read(key: string): string | null {
+export function read(key: string): string | null {
   try {
     return localStorage.getItem(key)
   } catch {
@@ -23,31 +23,60 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string): void {
+export function write(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value)
+    return true
   } catch {
     // Storage full or blocked: keep playing, just unsaved.
+    return false
   }
 }
 
 const isMark = (v: unknown): v is Mark => v === 0 || v === 1 || v === 2
 
-function isMove(v: unknown, edges: number): v is Move {
-  if (!v || typeof v !== 'object') return false
+const isMarks = (v: unknown, edges: number): v is Mark[] => Array.isArray(v) && v.length === edges && v.every(isMark)
+
+/** Checkpoint snapshots are saved as compact strings ("0120..."). */
+const encode = (marks: Mark[]) => marks.join('')
+function decode(v: unknown, edges: number): Mark[] | null {
+  if (typeof v !== 'string' || v.length !== edges || !/^[012]*$/.test(v)) return null
+  return Array.from(v, Number) as Mark[]
+}
+function decodeAll(v: unknown, edges: number): Mark[][] | null {
+  if (!Array.isArray(v)) return null
+  const out = v.map((s) => decode(s, edges))
+  return out.every((m) => m) ? (out as Mark[][]) : null
+}
+
+function readMove(v: unknown, edges: number): Move | null {
+  if (!v || typeof v !== 'object') return null
   const m = v as Record<string, unknown>
-  return (
+  const ok =
     Array.isArray(m.edges) &&
     Array.isArray(m.from) &&
     Array.isArray(m.to) &&
-    m.edges.length > 0 &&
+    (m.edges.length > 0 || m.cp !== undefined) &&
     m.edges.length === m.from.length &&
     m.edges.length === m.to.length &&
     m.edges.every((e) => Number.isInteger(e) && e >= 0 && e < edges) &&
     m.from.every(isMark) &&
     m.to.every(isMark)
-  )
+  if (!ok) return null
+  const move: Move = { edges: m.edges as number[], from: m.from as Mark[], to: m.to as Mark[] }
+  if (m.cp === undefined) return move
+  if (m.cp === 'push') return { ...move, cp: 'push' }
+  const snaps = decodeAll(m.snaps, edges)
+  return m.cp === 'pop' && snaps && snaps.length > 0 ? { ...move, cp: 'pop', snaps } : null
 }
+
+function readMoves(v: unknown, edges: number): Move[] | null {
+  if (!Array.isArray(v)) return null
+  const out = v.map((m) => readMove(m, edges))
+  return out.every((m) => m) ? (out as Move[]) : null
+}
+
+const writeMove = (m: Move) => (m.snaps ? { ...m, snaps: m.snaps.map(encode) } : m)
 
 export function loadGame(p: Puzzle): SavedGame {
   const edges = edgeCount(p.width, p.height)
@@ -57,20 +86,37 @@ export function loadGame(p: Puzzle): SavedGame {
   try {
     const d = JSON.parse(raw) as Record<string, unknown> | null
     if (!d || typeof d !== 'object' || Array.isArray(d) || d.v !== VERSION) return fresh
-    const { marks, past, future } = d
-    if (!Array.isArray(marks) || marks.length !== edges || !marks.every(isMark)) return fresh
-    if (!Array.isArray(past) || !past.every((m) => isMove(m, edges))) return fresh
-    if (!Array.isArray(future) || !future.every((m) => isMove(m, edges))) return fresh
-    return { game: { marks, past, future }, solved: d.solved === true }
+    const { marks } = d
+    if (!isMarks(marks, edges)) return fresh
+    const past = readMoves(d.past, edges)
+    const future = readMoves(d.future, edges)
+    if (!past || !future) return fresh
+    // Saves from before checkpoints existed have none.
+    const checkpoints = d.checkpoints === undefined ? [] : decodeAll(d.checkpoints, edges)
+    // Damaged checkpoints: keep the marks, drop checkpoints and the history that refers to them.
+    if (!checkpoints) return { game: { ...newGame(edges), marks }, solved: d.solved === true }
+    return { game: { marks, past, future, checkpoints }, solved: d.solved === true }
   } catch {
     return fresh
   }
 }
 
+function serialize(game: GameState, solved: boolean, maxHistory: number): string {
+  const past = game.past.length > maxHistory ? game.past.slice(-maxHistory) : game.past
+  const future = game.future.slice(0, maxHistory)
+  return JSON.stringify({
+    v: VERSION,
+    marks: game.marks,
+    past: past.map(writeMove),
+    future: future.map(writeMove),
+    checkpoints: game.checkpoints.map(encode),
+    solved,
+  })
+}
+
 export function saveGame(p: Puzzle, game: GameState, solved: boolean): void {
-  const past = game.past.length > MAX_HISTORY ? game.past.slice(-MAX_HISTORY) : game.past
-  const future = game.future.slice(0, MAX_HISTORY)
-  write(storageKey(p.id), JSON.stringify({ v: VERSION, marks: game.marks, past, future, solved }))
+  // If storage is nearly full, keep the board and less history rather than nothing.
+  for (const max of [MAX_HISTORY, 200, 0]) if (write(storageKey(p.id), serialize(game, solved, max))) return
 }
 
 /** Forgets a puzzle's progress (and that it was the last one played). */
