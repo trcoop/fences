@@ -1,5 +1,6 @@
+import type { Grid } from '../grid'
 import type { Mark } from '../puzzle'
-import { conclude, markOf } from './util'
+import { conclude } from './util'
 import { CROSS, LINE, UNKNOWN, type Ctx, type Deduction, type Rule } from './types'
 
 /**
@@ -18,8 +19,49 @@ const CORNERS = [
   [[1, 2], [0, 3]], // up-right and down-left
 ]
 
+/** The cell at each of those corners, as a slot of dotCells. */
+const CELLS = [[0, 3], [1, 2]]
+
 /** A chain must pass through at least this many numbers; shorter steps are left to easier reasoning. */
 const MIN_SPAN = 2
+
+/**
+ * Per grid: each node's two corners (4 per node: side 0's edges, then side 1's),
+ * the cell and next node beyond each (-1 off the board), and working arrays
+ * reused between calls (this rule runs very often on big boards).
+ */
+function build(g: Grid) {
+  const W = g.w + 1
+  const n = g.dots * 2
+  const edges = new Int32Array(n * 4)
+  const cells = new Int32Array(n * 2)
+  const nexts = new Int32Array(n * 2)
+  for (let node = 0; node < n; node++) {
+    const d = node >> 1, diag = node & 1
+    for (let side = 0; side < 2; side++) {
+      for (let i = 0; i < 2; i++) {
+        const e = g.dotEdges[d * 4 + CORNERS[diag][side][i]]
+        edges[node * 4 + side * 2 + i] = e < 0 ? g.edges : e
+      }
+      const c = g.dotCells[d * 4 + CELLS[diag][side]]
+      const x = (d % W) + (diag === side ? -1 : 1), y = Math.floor(d / W) + (side === 0 ? -1 : 1)
+      cells[node * 2 + side] = c
+      nexts[node * 2 + side] = c < 0 ? -1 : (y * W + x) * 2 + diag
+    }
+  }
+  return {
+    edges, cells, nexts,
+    /** The board's marks, plus a cross standing in for edges off the board. */
+    marks: new Uint8Array(g.edges + 1).fill(CROSS),
+    parity: new Int8Array(n),
+    from: new Int32Array(n), // previous node, -1 for a starting corner
+    via: new Int32Array(n), // cell crossed from it
+    depth: new Int32Array(n), // numbers passed from the starting corner
+    queue: new Int32Array(n),
+  }
+}
+
+const tables = new WeakMap<Grid, ReturnType<typeof build>>()
 
 export const chaining: Rule = {
   id: 'chaining',
@@ -30,48 +72,42 @@ export const chaining: Rule = {
   scope: 'board',
   find(ctx: Ctx): Deduction | null {
     const { g, m, clue } = ctx
-    const W = g.w + 1
+    let t = tables.get(g)
+    if (!t) tables.set(g, (t = build(g)))
+    const { edges: around, cells: cellAt, nexts, marks, parity, from, via, depth, queue } = t
     const n = g.dots * 2
-    const parity = new Int8Array(n).fill(-1)
-    const from = new Int32Array(n).fill(-1) // previous node, -1 for a starting corner
-    const via = new Int32Array(n).fill(-1) // cell crossed from it
-    const queue = new Int32Array(n)
+    marks.set(m)
+    parity.fill(-1)
     let tail = 0
-    const edge = (d: number, diag: number, side: number, i: number) => g.dotEdges[d * 4 + CORNERS[diag][side][i]]
     const conflict = (): Deduction => ({ ruleId: 'chaining', edges: [], cells: [], conflict: true })
 
     // Corners already known.
-    for (let node = 0; node < n; node++) {
-      const d = node >> 1, diag = node & 1
-      for (let side = 0; side < 2; side++) {
-        const a = markOf(ctx, edge(d, diag, side, 0)), b = markOf(ctx, edge(d, diag, side, 1))
+    for (let node = 0; node < n; node++)
+      for (let i = node * 4; i < node * 4 + 4; i += 2) {
+        const a = marks[around[i]], b = marks[around[i + 1]]
         if (a === UNKNOWN || b === UNKNOWN) continue
         const p = (a === LINE ? 1 : 0) ^ (b === LINE ? 1 : 0)
         if (parity[node] < 0) {
           parity[node] = p
+          from[node] = -1
+          depth[node] = 0
           queue[tail++] = node
         } else if (parity[node] !== p) return conflict()
       }
-    }
 
     for (let head = 0; head < tail; head++) {
       const node = queue[head]
-      const d = node >> 1, diag = node & 1
-      const x = d % W, y = (d - x) / W
       // The two cells this diagonal's corners belong to, and the dot at each one's far corner.
-      for (let side = 0; side < 2; side++) {
-        const dx = diag === 0 ? (side === 0 ? -1 : 1) : side === 0 ? 1 : -1
-        const dy = side === 0 ? -1 : 1
-        const fx = x + dx, fy = y + dy
-        if (fx < 0 || fy < 0 || fx > g.w || fy > g.h) continue
-        const c = Math.min(y, fy) * g.w + Math.min(x, fx)
-        if (clue[c] < 0) continue
-        const next = (fy * W + fx) * 2 + diag
+      for (let i = node * 2; i < node * 2 + 2; i++) {
+        const c = cellAt[i]
+        if (c < 0 || clue[c] < 0) continue
+        const next = nexts[i]
         const p = parity[node] ^ (clue[c] & 1)
         if (parity[next] < 0) {
           parity[next] = p
           from[next] = node
           via[next] = c
+          depth[next] = depth[node] + 1
           queue[tail++] = next
         } else if (parity[next] !== p) return conflict()
       }
@@ -80,24 +116,30 @@ export const chaining: Rule = {
     // The shortest chain that decides something.
     for (let head = 0; head < tail; head++) {
       const node = queue[head]
-      const d = node >> 1, diag = node & 1, p = parity[node]
+      const p = parity[node]
       for (let side = 0; side < 2; side++) {
-        const e = [edge(d, diag, side, 0), edge(d, diag, side, 1)]
-        const v = [markOf(ctx, e[0]), markOf(ctx, e[1])]
-        if (v[0] !== UNKNOWN && v[1] !== UNKNOWN) continue
-        const cell = g.dotCells[d * 4 + (diag === 0 ? (side === 0 ? 0 : 3) : side === 0 ? 1 : 2)]
-        const edges: { edge: number; mark: Mark }[] = []
+        const e0 = around[node * 4 + side * 2], e1 = around[node * 4 + side * 2 + 1]
+        const v0 = marks[e0], v1 = marks[e1]
+        if (v0 !== UNKNOWN && v1 !== UNKNOWN) continue
         let uses = -1 // a number used to finish the chain
-        if (v[0] !== UNKNOWN || v[1] !== UNKNOWN) {
-          const i = v[0] === UNKNOWN ? 0 : 1
-          edges.push({ edge: e[i], mark: ((v[1 - i] === LINE ? 1 : 0) ^ p ? LINE : CROSS) as Mark })
-        } else if (p === 0 && cell >= 0 && (clue[cell] === 1 || clue[cell] === 3)) {
-          const mark = (clue[cell] === 3 ? LINE : CROSS) as Mark
-          edges.push({ edge: e[0], mark }, { edge: e[1], mark })
+        if (v0 === UNKNOWN && v1 === UNKNOWN) {
+          const cell = cellAt[node * 2 + side]
+          if (p !== 0 || cell < 0 || (clue[cell] !== 1 && clue[cell] !== 3)) continue
           uses = cell
-        } else continue
+        }
+        // Too short, unless the finishing number makes up the span.
+        const span = depth[node]
+        if (span < MIN_SPAN && !(span === MIN_SPAN - 1 && uses >= 0 && via[node] !== uses)) continue
 
-        const cells: number[] = [], dots: number[] = [d]
+        const edges: { edge: number; mark: Mark }[] = []
+        if (uses >= 0) {
+          const mark = (clue[uses] === 3 ? LINE : CROSS) as Mark
+          edges.push({ edge: e0, mark }, { edge: e1, mark })
+        } else {
+          const known = v0 === UNKNOWN ? v1 : v0
+          edges.push({ edge: v0 === UNKNOWN ? e0 : e1, mark: ((known === LINE ? 1 : 0) ^ p ? LINE : CROSS) as Mark })
+        }
+        const cells: number[] = [], dots: number[] = [node >> 1]
         let at = node
         while (from[at] >= 0) {
           cells.push(via[at])
@@ -107,12 +149,10 @@ export const chaining: Rule = {
         cells.reverse()
         dots.reverse()
         if (uses >= 0 && !cells.includes(uses)) cells.push(uses)
-        if (cells.length < MIN_SPAN) continue
-        const start = at >> 1
         let evidence: number[] = []
-        for (let s = 0; s < 2 && !evidence.length; s++) {
-          const pair = [edge(start, at & 1, s, 0), edge(start, at & 1, s, 1)]
-          if (pair.every((k) => markOf(ctx, k) !== UNKNOWN)) evidence = pair.filter((k) => k >= 0 && m[k] !== UNKNOWN)
+        for (let i = at * 4; i < at * 4 + 4 && !evidence.length; i += 2) {
+          const pair = [around[i], around[i + 1]]
+          if (pair.every((k) => marks[k] !== UNKNOWN)) evidence = pair.filter((k) => k < g.edges)
         }
         return { ruleId: 'chaining', edges, cells, chain: { dots, evidence, startOdd: parity[at] === 1, endOdd: p === 1 } }
       }
@@ -134,14 +174,16 @@ function threes(ctx: Ctx): Deduction | null {
     for (let k = 0; k < 4; k++) {
       // The other 3 lies away from corner k.
       const dx = k % 2 === 0 ? 1 : -1, dy = k < 2 ? 1 : -1
-      const cells = [c]
       let cx = x + dx, cy = y + dy
+      // At least one 2 between them.
+      if (cx < 0 || cy < 0 || cx >= g.w || cy >= g.h || clue[cy * g.w + cx] !== 2) continue
+      const cells = [c]
       while (cx >= 0 && cy >= 0 && cx < g.w && cy < g.h && clue[cy * g.w + cx] === 2) {
         cells.push(cy * g.w + cx)
         cx += dx
         cy += dy
       }
-      if (cells.length < 2 || cx < 0 || cy < 0 || cx >= g.w || cy >= g.h || clue[cy * g.w + cx] !== 3) continue
+      if (cx < 0 || cy < 0 || cx >= g.w || cy >= g.h || clue[cy * g.w + cx] !== 3) continue
       cells.push(cy * g.w + cx)
       const i = (c * 4 + k) * 5
       const outer = [g.corners[i + 1], g.corners[i + 2]]

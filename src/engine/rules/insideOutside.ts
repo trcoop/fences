@@ -1,5 +1,15 @@
+import type { Grid } from '../grid'
 import type { Mark } from '../puzzle'
 import { CROSS, LINE, UNKNOWN, type Ctx, type Rule } from './types'
+
+/** Per grid: the two cells beside each edge (the outside is one extra cell), and working arrays reused between calls. */
+const build = (g: Grid) => ({
+  sides: g.edgeCells.map((c) => (c < 0 ? g.cells : c)),
+  parent: new Int32Array(g.cells + 1),
+  par: new Uint8Array(g.cells + 1), // parity to parent
+})
+
+const tables = new WeakMap<Grid, ReturnType<typeof build>>()
 
 /**
  * Every cell is inside or outside the loop, and the board's surroundings are outside.
@@ -15,46 +25,43 @@ export const insideOutside: Rule = {
   scope: 'board',
   find(ctx: Ctx) {
     const { g, m } = ctx
-    const n = g.cells + 1 // last node is the outside
-    const parent = new Int32Array(n)
-    const par = new Uint8Array(n) // parity to parent
-    for (let i = 0; i < n; i++) parent[i] = i
+    let t = tables.get(g)
+    if (!t) tables.set(g, (t = build(g)))
+    const { sides, parent, par } = t
+    for (let i = 0; i <= g.cells; i++) parent[i] = i
+    par.fill(0)
+    // Root of `a` and a's parity to it, packed as root * 2 + parity; halves the path on the way.
     const find = (a: number): number => {
-      let root = a, p = 0
-      while (parent[root] !== root) { p ^= par[root]; root = parent[root] }
-      // Path compression with parity.
-      let cur = a, cp = p
-      while (parent[cur] !== root) {
-        const next = parent[cur], np = cp ^ par[cur]
-        parent[cur] = root
-        par[cur] = cp
-        cur = next
-        cp = np
+      let p = 0
+      for (let up = parent[a]; up !== a; up = parent[a]) {
+        const top = parent[up]
+        if (top !== up) {
+          par[a] ^= par[up]
+          parent[a] = top
+        }
+        p ^= par[a]
+        a = parent[a]
       }
-      return root
+      return a * 2 + p
     }
-    const parity = (a: number) => { let p = 0; while (parent[a] !== a) { p ^= par[a]; a = parent[a] } return p }
-    const side = (e: number, i: number) => { const c = g.edgeCells[2 * e + i]; return c < 0 ? g.cells : c }
 
     for (let e = 0; e < g.edges; e++) {
       if (m[e] === UNKNOWN) continue
-      const a = side(e, 0), b = side(e, 1)
-      const ra = find(a), rb = find(b)
+      const a = find(sides[2 * e]), b = find(sides[2 * e + 1])
+      const p = (a ^ b) & 1
       const want = m[e] === LINE ? 1 : 0
-      const p = parity(a) ^ parity(b)
-      if (ra === rb) {
+      if (a >> 1 === b >> 1) {
         if (p !== want) return { ruleId: this.id, edges: [], cells: [], conflict: true }
         continue
       }
-      parent[ra] = rb
-      par[ra] = p ^ want
+      parent[a >> 1] = b >> 1
+      par[a >> 1] = p ^ want
     }
     const edges: { edge: number; mark: Mark }[] = []
     for (let e = 0; e < g.edges; e++) {
       if (m[e] !== UNKNOWN) continue
-      const a = side(e, 0), b = side(e, 1)
-      if (find(a) !== find(b)) continue
-      edges.push({ edge: e, mark: parity(a) !== parity(b) ? LINE : CROSS })
+      const a = find(sides[2 * e]), b = find(sides[2 * e + 1])
+      if (a >> 1 === b >> 1) edges.push({ edge: e, mark: (a ^ b) & 1 ? LINE : CROSS })
     }
     return edges.length ? { ruleId: this.id, edges, cells: [] } : null
   },
