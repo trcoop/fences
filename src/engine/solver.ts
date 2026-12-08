@@ -23,6 +23,8 @@ export interface SolveResult {
   maxLevel: number
   /** Length of each 50/50 taken, in order. */
   lookaheads: number[]
+  /** Times a chain was needed. */
+  chains: number
 }
 
 // Trail entry kinds for undoing look-ahead trials.
@@ -66,6 +68,7 @@ export class Solver implements Ctx {
   rulesUsed: string[] = []
   maxLevel = -1
   lookaheads: number[] = []
+  chains = 0
 
   /**
    * `from`, if given, is a solved-as-far-as-possible position for a subset of
@@ -106,6 +109,7 @@ export class Solver implements Ctx {
     this.rulesUsed = [...from.rulesUsed]
     this.maxLevel = from.maxLevel
     this.lookaheads = [...from.lookaheads]
+    this.chains = from.chains
     for (let c = 0; c < g.cells; c++)
       if (this.clue[c] !== from.clue[c]) {
         const x = c % g.w, y = (c - x) / g.w, W = g.w + 1
@@ -153,10 +157,12 @@ export class Solver implements Ctx {
       rulesUsed: this.rulesUsed,
       maxLevel: this.maxLevel,
       lookaheads: this.lookaheads,
+      chains: this.chains,
     }
   }
 
   private record(d: Deduction) {
+    if (d.chain) this.chains++
     if (!this.rulesUsed.includes(d.ruleId)) this.rulesUsed.push(d.ruleId)
     if (d.ruleId === LOOKAHEAD_RULE.id) this.lookaheads.push(d.length!)
     else this.maxLevel = Math.max(this.maxLevel, RULES.find((r) => r.id === d.ruleId)!.level)

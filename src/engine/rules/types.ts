@@ -22,6 +22,17 @@ export interface Ctx {
   lines: number
 }
 
+export interface Chain {
+  dots: number[]
+  /** The known edges the chain starts from. */
+  evidence: number[]
+  /** Exactly one line in the corner at the start, and at the end. */
+  startOdd?: boolean
+  endOdd?: boolean
+  /** The pattern of two diagonal 3s with 2s between, which needs no known edge. */
+  threes?: boolean
+}
+
 /** One step of reasoning: marks to place, and the cells it is about (for hints). */
 export interface Deduction {
   ruleId: string
@@ -29,6 +40,8 @@ export interface Deduction {
   cells: number[]
   /** The rule's reasoning applies, but an existing mark already disagrees: the position is broken. */
   conflict?: boolean
+  /** For chains: the dots passed, from the known corner to the decided one. */
+  chain?: Chain
   /** For look-aheads: rule steps from the assumption to the contradiction. */
   length?: number
 }

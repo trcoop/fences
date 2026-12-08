@@ -1,4 +1,4 @@
-import { allowance, levelOf, type Allowance, type Difficulty } from './difficulty'
+import { allowance, levelOf, minChains, type Allowance, type Difficulty } from './difficulty'
 import { difficultyOf } from './grade'
 import { contextFor } from './context'
 import { clueGapLimit, largestSquare, loopGap, loopGapLimit } from './emptiness'
@@ -54,8 +54,9 @@ export function generate(o: GenerateOptions): Puzzle {
     reduce(p, allow, sol, r, (fraction) => o.onProgress?.({ fraction, attempt }))
     // Tests started part-way; confirm from scratch.
     if (!solveWith(p, allow).solved) continue
-    const got = difficultyOf(solveWith(p, allowance('expert', cells)), cells)
-    if (levelOf(got) === levelOf(difficulty)) return p
+    const full = solveWith(p, allowance('expert', cells))
+    if (levelOf(difficultyOf(full, cells)) !== levelOf(difficulty)) continue
+    if (difficulty !== 'hard' || full.chains >= minChains(cells)) return p
   }
   throw new GenerateError(`Couldn't make a ${difficulty} puzzle at ${w} × ${h}. Try a bigger board.`)
 }

@@ -17,7 +17,8 @@ import { RETIRED_PUZZLES } from '../src/retiredPuzzles'
 
 const SET: [Difficulty, number, number][] = [
   ['beginner', 5, 5], ['beginner', 7, 7], ['beginner', 10, 10], ['beginner', 15, 15],
-  ['medium', 7, 7], ['medium', 10, 10], ['medium', 15, 15], ['medium', 20, 20],
+  ['easy', 7, 7], ['easy', 10, 10], ['easy', 15, 15], ['easy', 20, 20],
+  ['medium', 10, 10], ['medium', 15, 15], ['medium', 20, 20], ['medium', 25, 25],
   ['hard', 10, 10], ['hard', 15, 15], ['hard', 20, 20], ['hard', 30, 30],
   ['expert', 10, 10], ['expert', 20, 20], ['expert', 30, 30], ['expert', 50, 50],
 ]

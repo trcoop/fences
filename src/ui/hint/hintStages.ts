@@ -34,6 +34,21 @@ function where(p: Puzzle, h: RuleHint): string {
   return 'Look at the highlighted area.'
 }
 
+/** What travels along a chain, in the player's words. */
+function chainText(c: NonNullable<RuleHint['chain']>): string[] {
+  if (c.threes)
+    return [
+      'These two 3s are on one diagonal with only 2s between them.',
+      'If one 3 had both lines in the corner facing the other, that would pass along the 2s and leave the other 3 only two sides.',
+    ]
+  const corner = (odd?: boolean) => (odd ? 'exactly one of the two edges is a line' : 'the two edges match (both lines or both crosses)')
+  return [
+    `At one end of the dashed path there is a corner where ${corner(c.startOdd)}.`,
+    'Pass it along: through a dot the opposite corner matches. Across a 2 it stays the same; across a 1 or 3 it flips.',
+    `So at the other end, ${corner(c.endOdd)}.`,
+  ]
+}
+
 /** The stages for a hint, from "where to look" to the step that applies it. */
 export function hintStages(p: Puzzle, h: Hint): Stage[] {
   const look: Stage = {
@@ -56,14 +71,14 @@ export function hintStages(p: Puzzle, h: Hint): Stage[] {
 
   if (h.kind === 'rule') {
     const rule = ruleById(h.ruleId)!
-    const text = [where(p, h), rule.explain, `So: ${tally(h.moves)}.`]
+    const text = [...(h.chain ? chainText(h.chain) : [where(p, h), rule.explain]), `So: ${tally(h.moves)}.`]
     if (h.prep.length) text.push(`This also places ${count(h.prep.length, 'cross', 'crosses')} that were already decided (finished numbers and dots, dead ends).`)
     return [
       look,
       {
         title: rule.name,
         text,
-        marks: { cells: h.show.cells, dots: h.show.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
+        marks: { cells: h.show.cells, dots: h.chain ? [] : h.show.dots, trail: h.chain?.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
         ruleId: rule.id,
       },
     ]

@@ -69,7 +69,8 @@ class Search {
     this.maxNodes = maxNodes
   }
 
-  run(): void {
+  /** `fixed`: marks every counted solution must agree with. */
+  run(fixed?: ArrayLike<Mark>): void {
     const g = this.g
     const dots = (g.w + 1) * (g.h + 1)
     const st: State = {
@@ -82,6 +83,7 @@ class Search {
     }
     for (let c = 0; c < g.cellEdges.length; c++) if (!this.checkCell(st, c)) return
     for (let d = 0; d < dots; d++) if (!this.checkDot(st, d)) return
+    for (let e = 0; e < (fixed?.length ?? 0); e++) if (fixed![e] && !this.set(st, e, fixed![e] === 1 ? 1 : 0)) return
     this.search(st)
   }
 
@@ -225,9 +227,9 @@ class Search {
 }
 
 /** Number of solutions, counting no further than `limit`. */
-export function countSolutions(p: Puzzle, limit: number): number {
+export function countSolutions(p: Puzzle, limit: number, fixed?: ArrayLike<Mark>): number {
   const s = new Search(p, limit, Infinity)
-  s.run()
+  s.run(fixed)
   return s.found
 }
 

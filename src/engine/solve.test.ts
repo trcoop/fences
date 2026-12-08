@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { edgeCount } from './board'
 import type { Mark, Puzzle } from './puzzle'
-import { DIFFICULTIES } from './difficulty'
+import { DIFFICULTIES, minChains } from './difficulty'
 import { difficultyOf } from './grade'
 import { allowance } from './difficulty'
 import { solveWith } from './solver'
@@ -42,6 +42,7 @@ describe('built-in puzzles', () => {
       const r = solveWith(p, allowance('expert', w * h))
       expect(r.solved).toBe(true)
       expect(difficultyOf(r, w * h)).toBe(p.difficulty)
+      if (p.difficulty === 'hard') expect(r.chains).toBeGreaterThanOrEqual(minChains(w * h))
       expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
       expect(clueGap(p)).toBeLessThanOrEqual(clueGapLimit(w, h))
     })

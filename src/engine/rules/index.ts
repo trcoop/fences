@@ -1,6 +1,7 @@
 import { adjacentThrees } from './adjacentThrees'
 import { cellDone } from './cellDone'
 import { cellFill } from './cellFill'
+import { chaining } from './chaining'
 import { closedCorner } from './closedCorner'
 import { diagonalThrees } from './diagonalThrees'
 import { dotContinue } from './dotContinue'
@@ -30,6 +31,7 @@ export const RULES: Rule[] = [
   noEarlyLoop,
   lineIntoTwo,
   insideOutside,
+  chaining,
 ]
 
 /** Not a rule but a technique: assume a mark, follow the rules, and see it break. */

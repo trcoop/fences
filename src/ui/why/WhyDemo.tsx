@@ -34,7 +34,7 @@ export function WhyDemo({ ruleId, onClose }: { ruleId: string; onClose: () => vo
     >
       <h2>Why? {ruleById(ruleId)?.name}</h2>
       <div className={`why-frame is-${f.kind}`}>
-        <Mini puzzle={f.puzzle} marks={f.marks} hint={{ cells: f.cells, assumed: f.assumed, ghosts: f.ghosts, bad: f.bad }} label={f.tag} />
+        <Mini puzzle={f.puzzle} marks={f.marks} hint={{ cells: f.cells, trail: f.trail, reasons: f.reasons, assumed: f.assumed, ghosts: f.ghosts, bad: f.bad }} label={f.tag} />
       </div>
       <p className="why-text">{f.text}</p>
       <p className="why-count">

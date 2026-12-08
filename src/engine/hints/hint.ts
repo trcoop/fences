@@ -81,7 +81,8 @@ function ruleHint(puzzle: Puzzle, raw: Ctx, f: Found, trivial: Placement[], clos
     prep = covers ? near : trivial
     show = { ...show, edges: show.edges.filter((e) => raw.m[e] !== 0) }
   }
-  return { kind: 'rule', ruleId: f.rule.id, prep, moves, show, focus: boxOf(g, show, moves) }
+  // With prep the shortest chain is found on the closed board, which is what `f` holds.
+  return { kind: 'rule', ruleId: f.rule.id, prep, moves, show, chain: f.d.chain, focus: boxOf(g, show, moves) }
 }
 
 const MAX_FOLLOW = 40

@@ -39,9 +39,14 @@ The builder may drop the separate search solver if the rule solver alone proves 
 
 **Difficulty:** defined by what the solver needs to know. A "50/50" is a short look-ahead: assume one mark, follow the rules until something breaks. Always take the shortest available; no nested guessing; no long chains at any level.
 - Beginner: the path can be followed with single-cell and single-dot rules.
-- Medium: adds intuitive patterns (adjacent and diagonal 3s, corners).
-- Hard: most rules, including early-loop avoidance and inside/outside, plus a few short 50/50s.
-- Expert: more short 50/50s, spread across regions that rules then join up.
+- Easy: adds intuitive patterns (adjacent and diagonal 3s, corners).
+- Medium: adds a line through a 2, early-loop avoidance and inside/outside. No 50/50s.
+- Hard: adds chaining, plus a few short 50/50s. A generated Hard puzzle needs a few chains, more on bigger boards.
+- Expert: more and longer 50/50s, spread across regions that rules then join up.
+
+**Chaining:** whether a corner (the two edges on one side of a dot) holds exactly one line is the same across the dot, and flips across a 1 or 3. The rule follows this by the shortest path from a known corner, through at least two numbers (shorter steps are left to 50/50s), and also knows two diagonal 3s with only 2s between. Hints draw the path.
+
+**Saved data:** the old four levels are renamed once on the device (src/migrate.ts); puzzle ids and marks are unchanged.
 Look-ahead length limits and counts are constants, to be tuned from the owner's play.
 
 **Generation time:** up to about 1 minute is acceptable for the largest sizes, with a progress dialog and cancel. The built-in set includes large puzzles so they can be played without waiting.
@@ -52,7 +57,7 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark.
 
-**Tutorial:** one short lesson per level, on tiny boards where the player makes the move, with Skip on every step and plain, child-friendly wording. The Beginner lesson opens on a first visit (remembered on the device) and teaches the goal, the line/x/empty cycle, why x's help (an x forcing a line), every Beginner rule, zoom and the helpers. Medium and Hard teach their new rules (Hard also the 50/50); Expert is a single note on longer 50/50s. A level's lesson unlocks when all built-in puzzles of the previous level are solved, and never re-locks; it opens by itself once, the first time a puzzle of that level is opened while unlocked. Opening a locked level shows a dismissible note once, above the board; play is never blocked. The rule guide lists unlocked levels' rules, a teaser for the next, and replays unlocked lessons ("How to play" replays Beginner). Hints explain any rule, with its example, locked or not.
+**Tutorial:** one short lesson per level, on tiny boards where the player makes the move, with Skip on every step and plain, child-friendly wording. The Beginner lesson opens on a first visit (remembered on the device) and teaches the goal, the line/x/empty cycle, why x's help (an x forcing a line), every Beginner rule, zoom and the helpers. Easy, Medium and Hard teach their new rules (Hard: chaining and the 50/50); Expert is a single note on longer 50/50s. A level's lesson unlocks when all built-in puzzles of the previous level are solved, and never re-locks; it opens by itself once, the first time a puzzle of that level is opened while unlocked. Opening a locked level shows a dismissible note once, above the board; play is never blocked. The rule guide lists unlocked levels' rules, a teaser for the next, and replays unlocked lessons ("How to play" replays Beginner). Hints explain any rule, with its example, locked or not.
 
 **Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand, highlight impossible states (on by default: judged only from the player's own marks, never the solution; a clue with too many lines or too many crosses, a dot with three lines or a dead-end line, a closed loop that can't be the answer; shown with a dashed ring or trace after about 1s, cleared at once when fixed), dim finished clues (on by default: a clue with exactly its number of lines dims after the same delay and returns at once when it no longer has; a broken clue is never dimmed).
 

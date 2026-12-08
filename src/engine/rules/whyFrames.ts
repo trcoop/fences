@@ -16,6 +16,9 @@ export interface WhyFrame {
   /** The right move, or what the arrangements share. */
   ghosts: Placement[]
   cells: number[]
+  /** A chain's path, and the two edges it has reached. */
+  trail?: number[]
+  reasons?: number[]
   bad?: { cells: number[]; dots: number[]; edges: number[] }
 }
 
@@ -34,7 +37,11 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
     let assumed: Placement[] = []
     return steps.map((s) => {
       const f: WhyFrame = { kind: s.kind, tag: TAG[s.kind], text: s.text, puzzle, marks, assumed: [], ghosts: [], cells: [] }
-      if (s.kind === 'look') f.cells = (s.cells ?? []).map(cell)
+      if (s.kind === 'look') {
+        f.cells = (s.cells ?? []).map(cell)
+        f.trail = s.trail?.map(dot)
+        if (s.one) f.reasons = walked(w, h, s.one)
+      }
       if (s.kind === 'suppose') assumed = parseMarks(w, h, `${s.marks} ${s.trying ?? ''}`)
       if (s.kind === 'force') assumed = [...assumed, ...parseMarks(w, h, s.marks)]
       if (s.kind === 'suppose' || s.kind === 'force' || s.kind === 'break') f.assumed = assumed

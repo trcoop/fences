@@ -1,4 +1,5 @@
 import type { Mark } from '../puzzle'
+import type { Chain } from '../rules/types'
 
 export interface Placement {
   edge: number
@@ -50,6 +51,7 @@ export interface RuleHint extends Base {
   ruleId: string
   prep: Placement[]
   show: Highlight
+  chain?: Chain
 }
 
 /** No rule applies: assume one mark, follow the rules to a contradiction, so the other mark is right. */

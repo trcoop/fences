@@ -38,8 +38,8 @@ export function RuleExample({ ruleId }: { ruleId: string }) {
       if (!d) return null
       const dots = rule.scope === 'dot' ? [ex.at] : []
       return {
-        before: { cells: d.cells, dots },
-        after: { marks: withMarks(ex.marks, d.edges), hint: { cells: d.cells, dots, ghosts: d.edges } },
+        before: { cells: d.cells, dots, trail: d.chain?.dots },
+        after: { marks: withMarks(ex.marks, d.edges), hint: { cells: d.cells, dots, trail: d.chain?.dots, ghosts: d.edges } },
       }
     }
     // The 50/50: the assumption and where it breaks, then the other way.

@@ -9,7 +9,8 @@ import { ruleById } from './index'
 
 /** Marks are written as in parseMarks; [x, y] names a cell or a dot. */
 export type WhyStep = { text: string } & (
-  | { kind: 'look'; cells?: [number, number][] }
+  /** `one`: two edges ('h 1,1 v 1,1') of which exactly one must be a line. `trail`: dots passed so far. */
+  | { kind: 'look'; cells?: [number, number][]; one?: string; trail?: [number, number][] }
   /** The wrong choice. Starts again from the case's board. */
   /** `trying`: one of the cases to check under that wrong choice. */
   | { kind: 'suppose'; marks: string; trying?: string }
@@ -132,6 +133,16 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'so', marks: 'h 1,1=x', text: 'So there is no line between two inside squares.' },
   ] }],
 }
+
+DEMOS.chaining = [{ board: E.chaining, steps: [
+  { kind: 'look', trail: [[1, 1]], one: 'h 0,1 v 1,0', text: 'At this corner one edge is a line and one is crossed: exactly one line.' },
+  { kind: 'look', trail: [[1, 1]], one: 'h 1,1 v 1,1', text: 'The loop uses two edges at a dot, or none. One is used here, so exactly one of the opposite two is a line.' },
+  { kind: 'look', trail: [[1, 1], [2, 2]], cells: [[1, 1]], one: 'h 1,2 v 2,1', text: 'The 2 needs two lines. One is at this corner, so exactly one is at its far corner.' },
+  { kind: 'look', trail: [[1, 1], [2, 2]], one: 'h 2,2 v 2,2', text: 'Through the dot again: exactly one of these two.' },
+  { kind: 'look', trail: [[1, 1], [2, 2], [3, 3]], cells: [[2, 2]], one: 'h 2,3 v 3,2', text: 'The next 2 passes it to its far corner in the same way.' },
+  { kind: 'look', trail: [[1, 1], [2, 2], [3, 3]], one: 'h 3,3 v 3,3', text: 'And through the last dot. Exactly one of these two is a line, and one is already crossed.' },
+  { kind: 'so', marks: 'h 3,3=l', text: 'So the other one is a line.' },
+] }]
 
 /** The 50/50 demo is the real chain the hint engine finds on a small board. */
 function fiftyCase(): WhyCase {

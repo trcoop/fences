@@ -10,6 +10,9 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   expert: 'Expert',
 }
 
+/** Fewest chains a generated Hard puzzle needs. */
+export const minChains = (cells: number) => Math.max(2, Math.round(cells / 90))
+
 export const levelOf = (d: Difficulty) => DIFFICULTIES.indexOf(d)
 
 /**

@@ -9,6 +9,8 @@ export interface HintMarks {
   frame?: Box
   cells?: number[]
   dots?: number[]
+  /** A chain's path, dot to dot. */
+  trail?: number[]
   /** Existing marks the reasoning uses. */
   reasons?: number[]
   /** Marks the step would place (drawn as ghosts). */
@@ -56,7 +58,7 @@ function Ghosts({ w, h, list, cls }: { w: number; h: number; list: Placement[]; 
 
 /** Highlights for a hint: never takes a touch, so the board stays playable under it. */
 export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h: number; marks: HintMarks }) {
-  const { frame, cells = [], dots = [], reasons = [], ghosts = [], assumed = [], bad } = marks
+  const { frame, cells = [], dots = [], trail = [], reasons = [], ghosts = [], assumed = [], bad } = marks
   const pad = 0.32
   return (
     <g className="hint-layer" aria-hidden="true">
@@ -73,6 +75,9 @@ export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h
       {cells.map((c) => (
         <rect key={`c${c}`} className="hint-cell" x={(c % w) + 0.08} y={Math.floor(c / w) + 0.08} width={0.84} height={0.84} rx={0.16} />
       ))}
+      {trail.length > 1 && (
+        <path className="hint-trail" d={'M' + trail.map((d) => `${d % (w + 1)} ${Math.floor(d / (w + 1))}`).join('L')} />
+      )}
       {reasons.length > 0 && <path className="hint-reason" d={segs(w, h, reasons)} />}
       {dots.map((d) => (
         <circle key={`d${d}`} className="hint-dot" cx={d % (w + 1)} cy={Math.floor(d / (w + 1))} r={0.2} />

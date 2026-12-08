@@ -46,9 +46,11 @@ export const RULE_EXAMPLES: Record<string, RuleExample> = {
   'line-into-2': ex(['...', '.2.', '...'], 'h 0,1=l v 1,0=x v 2,2=x', [1, 1]),
   // Nothing touches the middle edge's dots, so only inside/outside can decide it.
   'inside-outside': ex(['...', '...'], 'h 1,0=l h 1,2=l', null),
+  // Two diagonal 2s: only chaining can decide the far edge.
+  chaining: ex(['....', '.2..', '..2.', '....'], 'h 0,1=l v 1,0=x v 3,3=x', null),
   // No rule applies here (beyond crossing the 0): try one way and see it fail.
   'fifty-fifty': ex(['..2..', '1.2..', '23..1', '.22.3', '.01..'], '', null),
 }
 
 /** A smaller board needing a 50/50, with a short chain (lesson and "Why?" demo). */
-export const SHORT_FIFTY: RuleExample = ex(['0.22', '120.', '..1.'], '', null)
+export const SHORT_FIFTY: RuleExample = ex(['.10.', '.2..', '.0.1', '22.0'], '', null)

@@ -5,6 +5,7 @@ import { contextFor } from '../context'
 import { parseMarks } from '../hints/examples'
 import type { Placement } from '../hints/types'
 import { findProblems } from '../problems'
+import { countSolutions } from '../solve'
 import type { Mark, Puzzle } from '../puzzle'
 import { LOOKAHEAD_RULE, RULES } from './index'
 import { whyDemo, type WhyCase } from './why'
@@ -46,6 +47,26 @@ function arrangements({ puzzle, marks }: WhyCase['board']) {
   }
   return found.sort()
 }
+
+describe('chaining demo', () => {
+  it('every "exactly one" it claims is forced by dots and numbers', () => {
+    const [{ board, steps }] = whyDemo('chaining')!
+    const { width: w, height: h } = board.puzzle
+    for (const s of steps) {
+      if (s.kind !== 'look' || !s.one) continue
+      const [a, b] = walked(w, h, s.one)
+      if (board.marks[a] && board.marks[b]) {
+        expect([board.marks[a], board.marks[b]].sort()).toEqual([1, 2])
+        continue
+      }
+      // Neither "both" nor "neither" can be part of any solution.
+      for (const mark of [1, 2] as Mark[]) {
+        const marks = apply(board.marks, [{ edge: a, mark }, { edge: b, mark }])
+        expect(countSolutions(board.puzzle, 1, marks), s.one).toBe(0)
+      }
+    }
+  })
+})
 
 describe('"Why?" demos are honest', () => {
   for (const { id } of [...RULES, LOOKAHEAD_RULE])
