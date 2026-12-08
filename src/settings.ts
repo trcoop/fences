@@ -5,7 +5,7 @@ export interface Settings {
   impossible: boolean
   /** Dim a clue once it has exactly its number of lines. */
   dimDone: boolean
-  /** Overview map while panning or zooming a large board. */
+  /** Overview map while panning or zooming a large board (off by default: it covers a corner). */
   overview: boolean
   /** Each separate line piece in its own colour. */
   pieceColors: boolean
@@ -16,7 +16,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   impossible: true,
   dimDone: true,
-  overview: true,
+  overview: false,
   pieceColors: false,
   autoCross: false,
 }

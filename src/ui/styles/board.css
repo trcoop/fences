@@ -116,15 +116,13 @@
   background: var(--surface);
   box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
   overflow: hidden;
-  touch-action: none;
-  cursor: grab;
   opacity: 0;
+  /* Never intercepts a touch, shown or not: taps under it reach the board. */
   pointer-events: none;
   transition: opacity 0.45s ease;
 }
 .minimap.is-shown {
   opacity: 1;
-  pointer-events: auto;
   transition-duration: 0.15s;
 }
 .mm-bg {

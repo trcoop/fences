@@ -36,7 +36,7 @@ export interface BoardAids {
   pieceColors: boolean
 }
 
-const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, overview: true, pieceColors: false }
+const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, overview: false, pieceColors: false }
 
 export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate }: Props) {
   const ref = useRef<HTMLDivElement>(null)
@@ -111,8 +111,6 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
           view={view}
           vp={vp}
           shown={nav.active}
-          onHold={nav.hold}
-          onMove={(c) => move({ ...view, tx: vp.w / 2 - c.x * view.s, ty: vp.h / 2 - c.y * view.s })}
         />
       )}
     </div>
