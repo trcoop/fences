@@ -99,15 +99,19 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   }
 
   // Confirms removals on the whole board; on failure, splits the group in half and retries each.
-  const confirm = (group: number[]) => {
-    if (solveWith(p, allow).solved) return
+  // Returns whether every removal stayed. `fails` means this exact position is already known not to solve.
+  const confirm = (group: number[], fails = false): boolean => {
+    if (!fails && solveWith(p, allow).solved) return true
     for (const c of group) clues[c] = saved[c]
-    if (group.length === 1) return
+    if (group.length === 1) return false
     const mid = group.length >> 1
-    for (const half of [group.slice(0, mid), group.slice(mid)]) {
-      for (const c of half) clues[c] = null
-      confirm(half)
-    }
+    const first = group.slice(0, mid), second = group.slice(mid)
+    for (const c of first) clues[c] = null
+    // If the whole first half stays out, removing the second recreates the position that just failed.
+    const allFirst = confirm(first)
+    for (const c of second) clues[c] = null
+    confirm(second, allFirst)
+    return false
   }
   const verify = () => {
     if (unverified.length) confirm(unverified)
