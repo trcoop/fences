@@ -37,11 +37,14 @@ The builder may drop the separate search solver if the rule solver alone proves 
 
 **Generator:** make a random single loop, derive all clues, remove clues while the puzzle stays solvable using only the rules allowed at that difficulty.
 
-**Difficulty:** the hardest rule required.
-- Easy: single-cell and single-dot rules.
-- Medium: adds common patterns (adjacent and diagonal 3s, corners).
-- Hard: adds avoiding an early closed loop and inside/outside reasoning.
-- Expert: adds short look-aheads ("if this were a line, within a few steps something breaks"). No nested guessing.
+**Difficulty:** defined by what the solver needs to know. A "50/50" is a short look-ahead: assume one mark, follow the rules until something breaks. Always take the shortest available; no nested guessing; no long chains at any level.
+- Beginner: the path can be followed with single-cell and single-dot rules.
+- Medium: adds intuitive patterns (adjacent and diagonal 3s, corners).
+- Hard: most rules, including early-loop avoidance and inside/outside, plus a few short 50/50s.
+- Expert: more short 50/50s, spread across regions that rules then join up.
+Look-ahead length limits and counts are constants, to be tuned from the owner's play.
+
+**Generation time:** up to about 1 minute is acceptable for the largest sizes, with a progress dialog and cancel. The built-in set includes large puzzles so they can be played without waiting.
 
 **Hints:** if the board contains a wrong mark, point that out first. Otherwise reveal in steps: where to look; the rule's name and explanation with the cells and edges highlighted; then apply the move. Each rule also has a small illustrated example.
 
