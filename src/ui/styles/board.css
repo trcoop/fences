@@ -116,6 +116,8 @@
 .lines.pc3 { stroke: var(--pc3); }
 .lines.pc4 { stroke: var(--pc4); }
 .lines.pc5 { stroke: var(--pc5); }
+.lines.pc6 { stroke: var(--pc6); }
+.lines.pc7 { stroke: var(--pc7); }
 .board.is-solved path.lines {
   stroke: var(--win);
 }

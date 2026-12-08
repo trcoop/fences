@@ -2,7 +2,7 @@ import type { Mark } from '../../engine/puzzle'
 import { linePath } from './paths'
 
 export const LEVEL_COLORS = 4
-export const PIECE_COLORS = 6
+export const PIECE_COLORS = 8
 
 /** Colour class for marks made after checkpoint `level` (cycling through the level palette). */
 export const levelClass = (level: number) => (level > 0 ? `lv${((level - 1) % LEVEL_COLORS) + 1}` : '')

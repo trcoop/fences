@@ -35,6 +35,8 @@
   --pc3: #8b3fd1;
   --pc4: #c2255c;
   --pc5: #8a6d00;
+  --pc6: #4a9e0f;
+  --pc7: #3b3a36;
   --radius: 18px;
   --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -75,6 +77,8 @@
     --pc3: #c39bff;
     --pc4: #ff7aa8;
     --pc5: #e3c25a;
+  --pc6: #a6e22e;
+  --pc7: #f2efe8;
     --accent-ink: #0d1330;
     --accent-soft: rgba(125, 155, 255, 0.14);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
