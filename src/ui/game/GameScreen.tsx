@@ -108,6 +108,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           onTap={closing(g.tap)}
           hint={hint.stage?.marks}
           focus={hint.focus}
+          panel={hint.state.kind !== 'closed'}
           zoom={zoom}
         />
         {mistakes.message && <Toast key={mistakes.message.id} text={mistakes.message.text} />}

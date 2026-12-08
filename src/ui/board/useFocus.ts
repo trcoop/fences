@@ -4,17 +4,24 @@ import { focusView, type Size, type View } from './view'
 
 const DURATION = 320
 
-/** Glides the board to show `focus.box` when its key changes (and after the viewport resizes). */
+/**
+ * Glides the board to show `focus.box` when its key changes, and at no other
+ * time: not when the board area resizes.
+ */
 export function useFocus(
-  focus: { box: Box; key: number } | undefined,
+  focus: { box: Box; key: string } | undefined,
+  ref: RefObject<HTMLDivElement | null>,
   board: Size,
-  vp: Size,
+  ready: boolean,
   viewRef: RefObject<View>,
   setView: (v: View) => void,
 ) {
   const key = focus?.key
   useEffect(() => {
-    if (!focus || vp.w === 0) return
+    if (!focus || !ready) return
+    // Measured now: the hint panel has just changed the layout.
+    const { width, height } = ref.current!.getBoundingClientRect()
+    const vp = { w: width, h: height }
     const from = viewRef.current
     const to = focusView(focus.box, board, vp, from)
     if (to.s === from.s && to.tx === from.tx && to.ty === from.ty) return
@@ -32,5 +39,5 @@ export function useFocus(
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [key, vp.w, vp.h, board])
+  }, [key, ready, board])
 }

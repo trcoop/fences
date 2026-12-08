@@ -38,8 +38,8 @@ export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) 
     state,
     stages,
     stage: state.kind === 'open' ? stages[state.stage] : null,
-    /** Pan/zoom target: once per hint, at its first stage. */
-    focus: state.kind === 'open' ? { box: state.hint.focus, key: state.key } : undefined,
+    /** Pan/zoom target: moves only when the player asks for a hint or steps through it. */
+    focus: state.kind === 'open' ? { box: state.hint.focus, key: `${state.key}:${state.stage}` } : undefined,
     show,
     next: useCallback(() => go(1), [go]),
     back: useCallback(() => go(-1), [go]),

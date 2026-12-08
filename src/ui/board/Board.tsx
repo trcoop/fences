@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { clueFinished } from '../../engine/aids'
 import { findProblems } from '../../engine/problems'
@@ -31,7 +31,9 @@ interface Props {
   /** Hint highlights, drawn over the marks. */
   hint?: HintMarks
   /** Pan/zoom to show this area; a new key moves there again. */
-  focus?: { box: Box; key: number }
+  focus?: { box: Box; key: string }
+  /** A panel beside the board is open. */
+  panel?: boolean
 }
 
 export interface BoardAids {
@@ -42,13 +44,19 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, hint, focus, zoom }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, hint, focus, panel, zoom }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
-  const { vp, view, viewRef, move, local } = useBoardView(ref, board, fitKey)
+  const { vp, view, viewRef, move, show, hold, local } = useBoardView(ref, board, fitKey)
 
-  useFocus(focus, board, vp, viewRef, move)
+  useFocus(focus, ref, board, vp.w > 0, viewRef, show)
+  // Opening and closing the panel both resize the board area.
+  useLayoutEffect(() => {
+    if (!panel) return
+    hold()
+    return hold
+  }, [panel, hold])
 
   // Aids (see settings): impossible states and finished clues show once they
   // have lasted a moment, and clear as soon as they don't.
@@ -65,6 +73,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
 
   const tapAt = (p: Pt) => {
     if (locked) return
+    hold()
     const v = viewRef.current
     const edge = hitEdge(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
     if (edge >= 0) {
