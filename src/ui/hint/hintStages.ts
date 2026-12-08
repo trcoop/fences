@@ -1,0 +1,103 @@
+import type { Hint, Placement, RuleHint } from '../../engine/hints/types'
+import type { Puzzle } from '../../engine/puzzle'
+import { LOOKAHEAD_RULE, ruleById } from '../../engine/rules/index'
+import type { HintMarks } from '../board/HintLayer'
+
+/** One step of revealing a hint. The last stage of each hint applies it. */
+export interface Stage {
+  title: string
+  text: string[]
+  marks: HintMarks
+  /** Rule to show an example of, if any. */
+  ruleId?: string
+}
+
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+function tally(ps: Placement[]): string {
+  const lines = ps.filter((p) => p.mark === 1).length
+  const xs = ps.filter((p) => p.mark === 2).length
+  return [lines && count(lines, 'line'), xs && count(xs, 'cross', 'crosses')].filter(Boolean).join(' and ')
+}
+
+const markName = (m: number) => (m === 1 ? 'a line' : 'a cross')
+
+/** "Look at the highlighted 3." and the like, from the player's own board. */
+function where(p: Puzzle, h: RuleHint): string {
+  if (h.ruleId === 'inside-outside') return 'Follow the highlighted cells from one side of the edge to the other.'
+  if (h.ruleId === 'no-early-loop') return 'Look at the highlighted line piece and its two ends.'
+  if (h.ruleId === 'dot-continue' && h.moves.length > 1) return 'Follow the line through the highlighted dots.'
+  const clues = h.show.cells.map((c) => p.clues[c]).filter((c) => c != null)
+  if (clues.length === 1) return `Look at the highlighted ${clues[0]}.`
+  if (clues.length > 1) return `Look at the highlighted ${clues[0]}s.`
+  if (h.show.dots.length) return 'Look at the highlighted dot.'
+  return 'Look at the highlighted area.'
+}
+
+/** The stages for a hint, from "where to look" to the step that applies it. */
+export function hintStages(p: Puzzle, h: Hint): Stage[] {
+  const look: Stage = {
+    title: 'Hint',
+    text: [h.kind === 'mistake' ? 'Something in the highlighted area is wrong.' : 'Look in the highlighted area. Can you see what must go there?'],
+    marks: { frame: h.focus },
+  }
+
+  if (h.kind === 'mistake') {
+    const n = h.wrong.length
+    return [
+      { ...look, title: n === 1 ? 'A mark is wrong' : `${n} marks are wrong` },
+      {
+        title: n === 1 ? 'This mark is wrong' : 'These marks are wrong',
+        text: ['Hints work from correct marks, so remove these first.'],
+        marks: { ghosts: h.moves },
+      },
+    ]
+  }
+
+  if (h.kind === 'rule') {
+    const rule = ruleById(h.ruleId)!
+    const text = [where(p, h), rule.explain, `So: ${tally(h.moves)}.`]
+    if (h.prep.length) text.push(`This also places ${count(h.prep.length, 'cross', 'crosses')} that were already decided (finished numbers and dots, dead ends).`)
+    return [
+      look,
+      {
+        title: rule.name,
+        text,
+        marks: { cells: h.show.cells, dots: h.show.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
+        ruleId: rule.id,
+      },
+    ]
+  }
+
+  const assumed: Placement[] = [h.assume]
+  const stages: Stage[] = [
+    look,
+    {
+      title: LOOKAHEAD_RULE.name,
+      text: [
+        'No single rule decides anything here, so try one way.',
+        `Suppose the highlighted edge is ${markName(h.assume.mark)}.`,
+      ],
+      marks: { assumed, ghosts: h.prep },
+      ruleId: LOOKAHEAD_RULE.id,
+    },
+  ]
+  h.steps.forEach((s, i) => {
+    const rule = ruleById(s.ruleId)
+    for (const m of h.steps[i - 1]?.moves ?? []) assumed.push(m)
+    stages.push({
+      title: `${LOOKAHEAD_RULE.name}: step ${i + 1} of ${h.steps.length}`,
+      text: [`Then ${rule ? rule.name.toLowerCase() : 'a rule'}: ${tally(s.moves) || 'it no longer fits'}.`],
+      marks: { assumed: [...assumed], cells: s.cells, ghosts: s.moves },
+      ruleId: s.ruleId,
+    })
+  })
+  const all = [h.assume, ...h.steps.flatMap((s) => s.moves)]
+  stages.push({
+    title: 'Contradiction',
+    text: [h.broken.reason, `So the edge can’t be ${markName(h.assume.mark)}: it must be ${markName(h.moves[0].mark)}.`],
+    marks: { assumed: all, bad: h.broken, ghosts: h.prep },
+    ruleId: LOOKAHEAD_RULE.id,
+  })
+  return stages
+}

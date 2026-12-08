@@ -14,11 +14,13 @@ const ROWS: { key: keyof Settings; label: string; hint: string }[] = [
 interface Props {
   onClose: () => void
   onTutorial: () => void
+  /** Open the rule guide. */
+  onRules?: () => void
   /** In a game: restart the puzzle (undoable). */
   onRestart?: () => void
 }
 
-export function SettingsSheet({ onClose, onTutorial, onRestart }: Props) {
+export function SettingsSheet({ onClose, onTutorial, onRules, onRestart }: Props) {
   const s = useSettings()
   return (
     <Sheet
@@ -41,6 +43,11 @@ export function SettingsSheet({ onClose, onTutorial, onRestart }: Props) {
         <button className="link-btn" onClick={onTutorial}>
           How to play
         </button>
+        {onRules && (
+          <button className="link-btn" onClick={onRules}>
+            Rule guide
+          </button>
+        )}
         {onRestart && (
           <button
             className="link-btn danger"

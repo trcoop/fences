@@ -18,6 +18,9 @@ import { useGame } from './useGame'
 import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
 import { WinSheet } from './WinSheet'
+import { HintPanel } from '../hint/HintPanel'
+import { RuleGuide } from '../hint/RuleGuide'
+import { useHint } from '../hint/useHint'
 
 interface Props {
   puzzle: Puzzle
@@ -32,6 +35,14 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
   const mistakes = useMistakeCheck(puzzle, game.marks)
+  const hint = useHint(puzzle, game.marks, g.place)
+  const [guideOpen, setGuideOpen] = useState(false)
+  // Any other change to the board closes the hint, so it never explains a position that is gone.
+  const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
+    hint.close()
+    fn(...a)
+  }
+  const toggleHint = useCallback(() => (hint.state.kind === 'closed' ? hint.show() : hint.close()), [hint])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   // Nothing to clear on an empty board: no confirmation, no restart.
@@ -39,7 +50,9 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
   const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
-  useShortcuts({ undo: g.undo, redo: g.redo, fit, back: onBack, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart })
+  const undo = useCallback(() => (hint.close(), g.undo()), [hint, g])
+  const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
+  useShortcuts({ undo, redo, fit, back: hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
@@ -64,6 +77,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
         }
       />
 
+      <div className="play">
       <div className="board-wrap">
         <Board
           puzzle={puzzle}
@@ -74,22 +88,41 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
           solved={solved}
           locked={solved}
           fitKey={fitKey}
-          onTap={g.tap}
+          onTap={closing(g.tap)}
+          hint={hint.stage?.marks}
+          focus={hint.focus}
         />
         {mistakes.message && <Toast key={mistakes.message.id} text={mistakes.message.text} />}
       </div>
+      {hint.state.kind !== 'closed' && !solved && (
+        <HintPanel
+          stage={hint.stage}
+          index={hint.state.kind === 'open' ? hint.state.stage : 0}
+          total={hint.stages.length}
+          status={hint.state.kind}
+          onNext={hint.next}
+          onBack={hint.back}
+          onApply={hint.apply}
+          onAnother={hint.show}
+          onClose={hint.close}
+          onGuide={() => setGuideOpen(true)}
+        />
+      )}
+      </div>
 
-      {level > 0 && !solved && <CheckpointBar level={level} onReturn={g.returnToCheckpoint} onKeep={g.keepCheckpoint} />}
+      {level > 0 && !solved && <CheckpointBar level={level} onReturn={closing(g.returnToCheckpoint)} onKeep={g.keepCheckpoint} />}
 
       <Toolbar
         canUndo={canUndo(game)}
         canRedo={canRedo(game)}
         canEdit={!solved}
-        onUndo={g.undo}
-        onRedo={g.redo}
+        onUndo={undo}
+        onRedo={redo}
         onCheckpoint={g.checkpoint}
         onCheck={mistakes.check}
         onFit={fit}
+        onHint={toggleHint}
+        hintOn={hint.state.kind !== 'closed'}
       />
 
       {g.showWin && <WinSheet next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
@@ -98,15 +131,21 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
           checkpoints={level}
           onCancel={() => setConfirmRestart(false)}
           onRestart={() => {
+            hint.close()
             g.restart()
             setConfirmRestart(false)
           }}
         />
       )}
+      {guideOpen && <RuleGuide onClose={() => setGuideOpen(false)} />}
       {settingsOpen && (
         <SettingsSheet
           onClose={() => setSettingsOpen(false)}
           onTutorial={onTutorial}
+          onRules={() => {
+            setSettingsOpen(false)
+            setGuideOpen(true)
+          }}
           onRestart={canRestart ? askRestart : undefined}
         />
       )}

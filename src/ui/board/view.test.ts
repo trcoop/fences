@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { edgeIndex } from '../../engine/board'
-import { clampView, fitView, hitEdge, zoomAt } from './view'
+import { clampView, fitView, focusView, hitEdge, zoomAt } from './view'
 
 describe('hitEdge', () => {
   it('picks the edge whose diamond holds the point', () => {
@@ -38,5 +38,22 @@ describe('view', () => {
   it('zooms around a fixed point', () => {
     const v = zoomAt({ s: 10, tx: 0, ty: 0 }, 2, 50, 50)
     expect((50 - v.tx) / v.s).toBeCloseTo(5)
+  })
+})
+
+describe('focusView', () => {
+  const board = { w: 30, h: 30 }
+  const vp = { w: 360, h: 400 }
+  const onScreen = (v: { s: number; tx: number; ty: number }, x: number, y: number) =>
+    x * v.s + v.tx >= 0 && x * v.s + v.tx <= vp.w && y * v.s + v.ty >= 0 && y * v.s + v.ty <= vp.h
+  it('zooms in on a small area of a big board and puts it on screen', () => {
+    const fit = fitView(board, vp)
+    const v = focusView({ x0: 25, y0: 25, x1: 27, y1: 26 }, board, vp, fit)
+    expect(v.s).toBeGreaterThan(fit.s)
+    expect(onScreen(v, 25, 25) && onScreen(v, 27, 26)).toBe(true)
+  })
+  it('leaves the view alone when the area is already readable and visible', () => {
+    const cur = { s: 40, tx: -100, ty: -100 }
+    expect(focusView({ x0: 5, y0: 5, x1: 6, y1: 6 }, board, vp, cur)).toEqual(cur)
   })
 })

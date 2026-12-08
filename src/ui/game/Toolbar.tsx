@@ -1,4 +1,4 @@
-import { CheckCircleIcon, FitIcon, FlagIcon, RedoIcon, UndoIcon } from '../components/icons'
+import { BulbIcon, CheckCircleIcon, FitIcon, FlagIcon, RedoIcon, UndoIcon } from '../components/icons'
 import { ToolButton } from './ToolButton'
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
   onCheckpoint: () => void
   onCheck: () => void
   onFit: () => void
+  onHint: () => void
+  hintOn: boolean
 }
 
 export function Toolbar(props: Props) {
@@ -26,6 +28,9 @@ export function Toolbar(props: Props) {
       </ToolButton>
       <ToolButton label="Check" onClick={props.onCheck} disabled={!props.canEdit}>
         <CheckCircleIcon />
+      </ToolButton>
+      <ToolButton label="Hint" onClick={props.onHint} disabled={!props.canEdit} pressed={props.hintOn}>
+        <BulbIcon />
       </ToolButton>
       <ToolButton label="Fit" onClick={props.onFit}>
         <FitIcon />

@@ -2,6 +2,7 @@ import { cellEdges, edgeCount, edgeIndex } from '../../engine/board'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { PUZZLES } from '../../engine/puzzles'
 import { isSolved } from '../../engine/rules'
+import { GOAL_TEXT } from '../hint/goal'
 
 export interface StepBoard {
   puzzle: Puzzle
@@ -43,7 +44,7 @@ const pan = PUZZLES.find((p) => p.width === 7) ?? PUZZLES[0]
 export const STEPS: Step[] = [
   {
     title: 'Draw one loop',
-    text: 'Join the dots into a single loop with no branches. Each number says how many of its four sides the loop uses. Tap the gap to close this loop.',
+    text: `${GOAL_TEXT} Each number says how many of its four sides the loop uses. Tap the gap to close this loop.`,
     praise: 'Solved. That’s the whole game.',
     board: { puzzle: goal, start: goalStart, done: (m) => isSolved(goal, m) },
   },

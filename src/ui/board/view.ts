@@ -81,3 +81,28 @@ export function hitEdge(w: number, h: number, bx: number, by: number): number {
   }
   return best
 }
+
+/** Readable zoom when showing a hint area (px per cell), unless the area needs less. */
+const FOCUS_CELL = 52
+const FOCUS_MIN = 26
+
+/**
+ * A view that shows `box` (board units) with some room around it: keeps the
+ * current zoom when the box already fits on screen readably, else zooms to it.
+ */
+export function focusView(box: { x0: number; y0: number; x1: number; y1: number }, board: Size, vp: Size, cur: View): View {
+  const pad = 1
+  const bw = box.x1 - box.x0 + 2 * pad, bh = box.y1 - box.y0 + 2 * pad
+  const fitsAt = (s: number) => bw * s <= vp.w && bh * s <= vp.h
+  const fitBox = Math.min(vp.w / bw, vp.h / bh)
+  let s = cur.s
+  if (!fitsAt(s) || s < FOCUS_MIN) s = Math.min(fitBox, Math.max(FOCUS_CELL, cur.s))
+  s = clampZoom(s, board, vp)
+  const inView = (t: number, a: number, b: number, room: number) => a * s + t >= 0 && b * s + t <= room
+  const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2
+  // Pan only along an axis where the box (with room) is off screen, or after a zoom change.
+  const keep = s === cur.s
+  const tx = keep && inView(cur.tx, box.x0 - pad, box.x1 + pad, vp.w) ? cur.tx : vp.w / 2 - cx * s
+  const ty = keep && inView(cur.ty, box.y0 - pad, box.y1 + pad, vp.h) ? cur.ty : vp.h / 2 - cy * s
+  return clampView({ s, tx, ty }, board, vp)
+}

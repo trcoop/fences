@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
-import { findMistakes, solutionOf } from '../../engine/aids'
+import { useCallback, useState } from 'react'
+import { findMistakes } from '../../engine/aids'
+import { cachedSolution } from './solution'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 
 interface Result {
@@ -12,12 +13,10 @@ interface Result {
 
 /** Check for mistakes on demand, against the puzzle's one solution. */
 export function useMistakeCheck(puzzle: Puzzle, marks: Mark[]) {
-  const solution = useRef<Mark[] | null | undefined>(undefined)
   const [result, setResult] = useState<Result | null>(null)
 
   const check = useCallback(() => {
-    if (solution.current === undefined) solution.current = solutionOf(puzzle)
-    const sol = solution.current
+    const sol = cachedSolution(puzzle)
     if (!sol) return setResult({ marks, wrong: [], message: 'This puzzle can’t be checked', id: Date.now() })
     const wrong = findMistakes(marks, sol)
     const message =

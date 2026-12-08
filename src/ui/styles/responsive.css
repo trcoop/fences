@@ -1,6 +1,11 @@
 @media (max-width: 380px) {
+  .toolbar {
+    gap: 0;
+    padding: 4px;
+  }
   .tool span {
-    font-size: 10.5px;
+    font-size: 10px;
+    letter-spacing: -0.01em;
   }
 }
 

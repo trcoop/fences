@@ -9,6 +9,9 @@ import { useBoardGestures } from './useBoardGestures'
 import { useBoardView } from './useBoardView'
 import { useSettled } from './useSettled'
 import { useWheelZoom } from './useWheelZoom'
+import { HintLayer, type HintMarks } from './HintLayer'
+import type { Box } from '../../engine/hints/types'
+import { useFocus } from './useFocus'
 import { hitEdge, type Pt, type View } from './view'
 
 interface Props {
@@ -25,6 +28,10 @@ interface Props {
   aids?: BoardAids
   /** Called when the player pans or zooms. */
   onNavigate?: () => void
+  /** Hint highlights, drawn over the marks. */
+  hint?: HintMarks
+  /** Pan/zoom to show this area; a new key moves there again. */
+  focus?: { box: Box; key: number }
 }
 
 export interface BoardAids {
@@ -35,7 +42,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate, hint, focus }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -44,6 +51,8 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
     setView(next)
     onNavigate?.()
   }, [setView, onNavigate])
+
+  useFocus(focus, board, vp, viewRef, setView)
 
   // Aids (see settings): impossible states and finished clues show once they
   // have lasted a moment, and clear as soon as they don't.
@@ -92,6 +101,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>
             <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} />
             <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} wrong={wrong} />
+            {hint && <HintLayer w={board.w} h={board.h} marks={hint} />}
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}
           </g>
         </svg>
