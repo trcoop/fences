@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { autoCrosses } from '../../engine/aids'
+import { autoCrosses, releaseAutos } from '../../engine/aids'
 import * as h from '../../engine/history'
 import type { GameState, Move } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
@@ -41,7 +41,7 @@ export function useDelayedAutoCross(puzzle: Puzzle, enabled: boolean, update: Up
       else flush()
       const got: { move?: Move } = {}
       update((s) => {
-        const next = h.apply(s, edge)
+        const next = releaseAutos(puzzle, h.apply(s, edge))
         got.move = next.past[next.past.length - 1]
         return next
       })
@@ -53,7 +53,7 @@ export function useDelayedAutoCross(puzzle: Puzzle, enabled: boolean, update: Up
       }, AUTO_CROSS_DELAY)
       pending.current = { move: m, edge, timer }
     },
-    [enabled, update, amend, cancel, flush],
+    [puzzle, enabled, update, amend, cancel, flush],
   )
 
   useEffect(() => {

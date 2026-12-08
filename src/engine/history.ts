@@ -13,7 +13,7 @@ export interface Move {
   to: Mark[]
   cp?: 'push' | 'pop'
   snaps?: Mark[][]
-  /** Edges crossed automatically because of tapping `edges[0]`. */
+  /** Edges whose mark after this step is an automatic cross, not the player's own. */
   autos?: number[]
 }
 
@@ -56,23 +56,28 @@ function push(s: GameState, move: Move): GameState {
   return { ...forward(s, move), past: [...s.past, move], future: [] }
 }
 
+/** Cycle one edge. Any new move clears redo history. */
+export function apply(s: GameState, edge: number): GameState {
+  return push(s, { edges: [edge], from: [s.marks[edge]], to: [cycleMark(s.marks[edge])] })
+}
+
 /**
- * Cycle one edge. `extra` (optional) names edges to cross as part of the same
- * step, given the marks after the cycle; only empty edges are crossed.
- * Tapping the same edge again first takes back the crosses its last tap added,
- * so passing through "line" on the way to "x" leaves nothing behind.
- * Any new move clears redo history.
+ * Which crosses are automatic and untouched since, after `past`: the latest step
+ * that set them did so automatically. `saved` holds the same for each checkpoint.
  */
-export function apply(s: GameState, edge: number, extra?: (marks: Mark[]) => number[]): GameState {
-  const last = s.past[s.past.length - 1]
-  const stale = last?.autos && last.edges[0] === edge ? last.autos : []
-  const to = cycleMark(s.marks[edge])
-  const after = setMarks(s.marks, [edge, ...stale], [to, ...stale.map((): Mark => 0)])
-  const autos = [...new Set(extra?.(after))].filter((e) => e !== edge && after[e] === 0)
-  const edges = [...new Set([edge, ...stale, ...autos])]
-  const next = setMarks(after, autos, autos.map((): Mark => 2))
-  const move: Move = { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => next[e]) }
-  return push(s, autos.length ? { ...move, autos } : move)
+export function autoState(past: Move[]): { auto: Set<number>; saved: Set<number>[] } {
+  const auto = new Set<number>()
+  const saved: Set<number>[] = []
+  for (const m of past) {
+    const own = new Set(m.autos)
+    for (const e of m.edges) {
+      if (own.has(e)) auto.add(e)
+      else auto.delete(e)
+    }
+    if (m.cp === 'push') saved.push(new Set(auto))
+    else if (m.cp === 'pop') saved.splice(saved.length - (m.snaps?.length ?? 0))
+  }
+  return { auto, saved }
 }
 
 /** Set several marks as one undoable step (a hint). Marks that are already right are left out. */
@@ -128,8 +133,13 @@ export function checkpoint(s: GameState): GameState {
 export function returnToCheckpoint(s: GameState): GameState {
   const top = s.checkpoints[s.checkpoints.length - 1]
   if (!top) return s
-  const edges = changedEdges(s.marks, top)
-  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => top[e]), cp: 'pop', snaps: [top] })
+  // Also restore which crosses were automatic when the checkpoint was made.
+  const { auto, saved } = autoState(s.past)
+  const then = saved[saved.length - 1] ?? new Set<number>()
+  const edges = [...new Set([...changedEdges(s.marks, top), ...[...auto, ...then].filter((e) => auto.has(e) !== then.has(e))])]
+  const autos = edges.filter((e) => then.has(e) && top[e] === 2)
+  const move: Move = { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => top[e]), cp: 'pop', snaps: [top] }
+  return push(s, autos.length ? { ...move, autos } : move)
 }
 
 /** Keep the marks made since the latest checkpoint, and remove it. */

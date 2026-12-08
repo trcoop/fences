@@ -73,13 +73,3 @@ describe('checkpoints', () => {
     expect(restart(checkpoint(newGame(2))).checkpoints).toEqual([])
   })
 })
-
-describe('apply with extra crosses', () => {
-  it('crosses empty edges in the same step and undoes them together', () => {
-    const g = apply(apply(newGame(4), 3), 3) // edge 3 is x
-    const a = apply(g, 0, () => [1, 3, 0, 1])
-    expect(a.marks).toEqual([1, 2, 0, 2])
-    expect(a.past.at(-1)!.edges).toEqual([0, 1])
-    expect(undo(a).marks).toEqual(g.marks)
-  })
-})

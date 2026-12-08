@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { autoCrosses, clueFinished } from './aids'
+import { autoCrosses, clueFinished, releaseAutos } from './aids'
 import { cellEdges, edgeCount, edgeIndex } from './board'
 import { addAutos, apply, checkpoint, newGame, restart, undo } from './history'
 import type { Mark, Puzzle } from './puzzle'
@@ -69,7 +69,7 @@ describe('addAutos (delayed auto-cross)', () => {
   it('a re-tap after they appeared still takes them back', () => {
     const s1 = tap()
     const s2 = addAutos(s1, s1.past[0], autoCrosses(q, s1.marks, top))
-    const s3 = apply(s2, top)
+    const s3 = releaseAutos(q, apply(s2, top))
     expect(s3.marks[top]).toBe(2)
     expect(s3.marks.filter((m) => m === 2)).toHaveLength(1)
   })

@@ -4,6 +4,7 @@ import type { GameState } from '../../engine/history'
 import type { Placement } from '../../engine/hints/types'
 import type { Puzzle } from '../../engine/puzzle'
 import { isSolved } from '../../engine/rules'
+import { releaseAutos } from '../../engine/aids'
 import { crossZeros } from '../../engine/zeros'
 import { loadGame, saveGame, saveLastPuzzle } from '../../storage'
 import { useDelayedAutoCross } from './useDelayedAutoCross'
@@ -79,6 +80,9 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     returnToCheckpoint: useMemo(() => instead(h.returnToCheckpoint), [instead]),
     keepCheckpoint: useMemo(() => after(h.keepCheckpoint), [after]),
     /** Place several marks as one undoable move (a hint). */
-    place: useCallback((ps: Placement[]) => after((s) => h.place(s, ps))(), [after]),
+    place: useCallback((ps: Placement[]) => after((s) => {
+      const next = h.place(s, ps)
+      return next === s ? s : releaseAutos(puzzle, next)
+    })(), [after, puzzle]),
   }
 }

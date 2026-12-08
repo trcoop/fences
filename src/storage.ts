@@ -65,6 +65,8 @@ function readMove(v: unknown, edges: number): Move | null {
     m.to.every(isMark)
   if (!ok) return null
   const move: Move = { edges: m.edges as number[], from: m.from as Mark[], to: m.to as Mark[] }
+  // Which marks were automatic crosses: needed to take them back later.
+  if (Array.isArray(m.autos)) move.autos = move.edges.filter((e) => (m.autos as unknown[]).includes(e))
   if (m.cp === undefined) return move
   if (m.cp === 'push') return { ...move, cp: 'push' }
   const snaps = decodeAll(m.snaps, edges)

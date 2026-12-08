@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { edgeCount } from './engine/board'
-import { apply, checkpoint, keepCheckpoint, newGame, returnToCheckpoint, undo } from './engine/history'
+import { addAutos, apply, checkpoint, keepCheckpoint, newGame, returnToCheckpoint, undo } from './engine/history'
 import type { Puzzle } from './engine/puzzle'
 import { loadGame, loadLastPuzzle, saveGame, saveLastPuzzle, storageKey } from './storage'
 
@@ -108,5 +108,14 @@ describe('storage', () => {
     expect(loadLastPuzzle()).toBeNull()
     saveLastPuzzle('p1')
     expect(loadLastPuzzle()).toBe('p1')
+  })
+})
+
+describe('automatic crosses', () => {
+  it('are still known as automatic after a reload', () => {
+    const t = apply(newGame(n), 0)
+    const game = addAutos(t, t.past[0], [1])
+    saveGame(p, game, false)
+    expect(loadGame(p).game.past[0].autos).toEqual([1])
   })
 })

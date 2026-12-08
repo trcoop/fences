@@ -1,4 +1,5 @@
 import { cellEdges, dotEdges, edgeEnds, edgeInfo } from './board'
+import { autoState, type GameState } from './history'
 import type { Mark, Puzzle } from './puzzle'
 import { solveWith } from './solver'
 import { uniqueSolutionWithin } from './solve'
@@ -12,10 +13,7 @@ export function autoCrosses(p: Puzzle, marks: Mark[], edge: number): number[] {
   if (marks[edge] !== 1) return []
   const { width: w, height: h } = p
   const groups: number[][] = []
-  const { dir, x, y } = edgeInfo(w, h, edge)
-  const cells = dir === 'h' ? [[x, y - 1], [x, y]] : [[x - 1, y], [x, y]]
-  for (const [cx, cy] of cells) {
-    if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue
+  for (const [cx, cy] of cellsBeside(w, h, edge)) {
     const clue = p.clues[cy * w + cx]
     const es = cellEdges(w, h, cx, cy)
     if (clue != null && es.filter((e) => marks[e] === 1).length === clue) groups.push(es)
@@ -27,6 +25,53 @@ export function autoCrosses(p: Puzzle, marks: Mark[], edge: number): number[] {
   const out = new Set<number>()
   for (const es of groups) for (const e of es) if (marks[e] === 0) out.add(e)
   return [...out]
+}
+
+/** Does a finished number or a full dot next to `edge` still call for a cross there? */
+function justified(p: Puzzle, marks: Mark[], edge: number): boolean {
+  const { width: w, height: h } = p
+  const lines = (es: number[]) => es.filter((e) => marks[e] === 1).length
+  return (
+    cellsBeside(w, h, edge).some(([x, y]) => {
+      const clue = p.clues[y * w + x]
+      return clue != null && lines(cellEdges(w, h, x, y)) >= clue
+    }) || edgeEnds(w, h, edge).some(([x, y]) => lines(dotEdges(w, h, x, y)) >= 2)
+  )
+}
+
+function cellsBeside(w: number, h: number, edge: number): [number, number][] {
+  const { dir, x, y } = edgeInfo(w, h, edge)
+  const cells: [number, number][] = dir === 'h' ? [[x, y - 1], [x, y]] : [[x - 1, y], [x, y]]
+  return cells.filter(([cx, cy]) => cx >= 0 && cy >= 0 && cx < w && cy < h)
+}
+
+/**
+ * After the latest move, if it stopped any edge being a line: clear the untouched
+ * automatic crosses around it that nothing else calls for, as part of that move
+ * (so undo brings them back).
+ */
+export function releaseAutos(p: Puzzle, s: GameState): GameState {
+  const move = s.past[s.past.length - 1]
+  const lost = move?.edges.filter((_, i) => move.from[i] === 1 && move.to[i] !== 1) ?? []
+  if (!lost.length) return s
+  const { width: w, height: h } = p
+  const near = new Set<number>()
+  for (const e of lost) {
+    for (const [x, y] of cellsBeside(w, h, e)) cellEdges(w, h, x, y).forEach((n) => near.add(n))
+    for (const [x, y] of edgeEnds(w, h, e)) dotEdges(w, h, x, y).forEach((n) => near.add(n))
+  }
+  const { auto } = autoState(s.past)
+  const free = [...near].filter((e) => auto.has(e) && !move.edges.includes(e) && s.marks[e] === 2 && !justified(p, s.marks, e))
+  if (!free.length) return s
+  const marks = s.marks.slice()
+  for (const e of free) marks[e] = 0
+  const amended = {
+    ...move,
+    edges: [...move.edges, ...free],
+    from: [...move.from, ...free.map((): Mark => 2)],
+    to: [...move.to, ...free.map((): Mark => 0)],
+  }
+  return { ...s, marks, past: [...s.past.slice(0, -1), amended] }
 }
 
 /** Line pieces: each connected group of line edges, ordered by their lowest edge. */
