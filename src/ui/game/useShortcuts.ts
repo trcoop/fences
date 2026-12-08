@@ -7,12 +7,14 @@ interface Actions {
   back: () => void
   checkpoint: () => void
   check: () => void
+  restart: () => void
 }
 
-/** Keyboard: Ctrl/Cmd+Z, Shift+Z or Y, F to fit, P checkpoint, C check, Escape to leave. */
-export function useShortcuts({ undo, redo, fit, back, checkpoint, check }: Actions) {
+/** Keyboard: Ctrl/Cmd+Z, Shift+Z or Y, F to fit, P checkpoint, C check, R restart (asks first), Escape to leave. */
+export function useShortcuts({ undo, redo, fit, back, checkpoint, check, restart }: Actions) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.sheet.is-modal')) return // the open dialog has the keyboard
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
       if (mod && k === 'z') {
@@ -25,9 +27,10 @@ export function useShortcuts({ undo, redo, fit, back, checkpoint, check }: Actio
       } else if (!mod && k === 'f') fit()
       else if (!mod && k === 'p') checkpoint()
       else if (!mod && k === 'c') check()
-      else if (k === 'escape' && !document.querySelector('.sheet.is-modal')) back()
+      else if (!mod && k === 'r') restart()
+      else if (k === 'escape') back()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo, fit, back, checkpoint, check])
+  }, [undo, redo, fit, back, checkpoint, check, restart])
 }

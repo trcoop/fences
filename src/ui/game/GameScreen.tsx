@@ -11,6 +11,7 @@ import { puzzleName } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
 import { CheckpointBar } from './CheckpointBar'
+import { RestartSheet } from './RestartSheet'
 import { Toolbar } from './Toolbar'
 import { useGame } from './useGame'
 import { useMistakeCheck } from './useMistakeCheck'
@@ -31,9 +32,13 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
   const { game, solved } = g
   const mistakes = useMistakeCheck(puzzle, game.marks)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
+  // Nothing to clear on an empty board: no confirmation, no restart.
+  const canRestart = game.marks.some((m) => m !== 0) || game.checkpoints.length > 0
+  const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
-  useShortcuts({ undo: g.undo, redo: g.redo, fit, back: onBack, checkpoint: g.checkpoint, check: mistakes.check })
+  useShortcuts({ undo: g.undo, redo: g.redo, fit, back: onBack, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
@@ -87,11 +92,21 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
       />
 
       {g.showWin && <WinSheet next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
+      {confirmRestart && (
+        <RestartSheet
+          checkpoints={level}
+          onCancel={() => setConfirmRestart(false)}
+          onRestart={() => {
+            g.restart()
+            setConfirmRestart(false)
+          }}
+        />
+      )}
       {settingsOpen && (
         <SettingsSheet
           onClose={() => setSettingsOpen(false)}
           onTutorial={onTutorial}
-          onRestart={game.marks.some((m) => m !== 0) || level > 0 ? g.restart : undefined}
+          onRestart={canRestart ? askRestart : undefined}
         />
       )}
     </div>

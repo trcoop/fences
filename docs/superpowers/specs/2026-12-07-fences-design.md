@@ -48,7 +48,7 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Hints:** if the board contains a wrong mark, point that out first. Otherwise reveal in steps: where to look; the rule's name and explanation with the cells and edges highlighted; then apply the move. Each rule also has a small illustrated example.
 
-**Checkpoints:** save the current state at any time; checkpoints stack. Marks made after one are drawn in that level's color. Return to a checkpoint in one tap (discarding later marks), or keep the attempt. Returning is itself undoable. Separate piece colors pause while a checkpoint is open, so the two color schemes never mix.
+**Checkpoints:** save the current state at any time; checkpoints stack. Marks made after one are drawn in that level's color. Return to a checkpoint in one tap (discarding later marks), or keep the attempt. Returning is itself undoable. Separate piece colors pause while a checkpoint is open, so the two color schemes never mix. Restart asks for confirmation first (not when the board is already empty) and clears all marks and checkpoints in one step; undo brings both back.
 
 **Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark.
 
