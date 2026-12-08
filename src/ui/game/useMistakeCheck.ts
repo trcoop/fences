@@ -1,32 +1,31 @@
 import { useCallback, useState } from 'react'
 import { findMistakes } from '../../engine/aids'
-import { cachedSolution } from './solution'
 import type { Mark, Puzzle } from '../../engine/puzzle'
+import { cachedSolution } from './solution'
 
 interface Result {
-  /** The marks that were checked; the result is shown only while they are unchanged. */
+  /** The marks that were checked; the result stands only while they are unchanged. */
   marks: Mark[]
-  wrong: number[]
-  message: string
-  id: number
+  correct: boolean | null
 }
 
-/** Check for mistakes on demand, against the puzzle's one solution. */
+/** Check on demand: says only whether everything marked agrees with the puzzle's one solution. */
 export function useMistakeCheck(puzzle: Puzzle, marks: Mark[], record: (correct: boolean, board: string) => void) {
   const [result, setResult] = useState<Result | null>(null)
 
-  const check = useCallback(() => {
-    const sol = cachedSolution(puzzle)
-    if (!sol) return setResult({ marks, wrong: [], message: 'This puzzle can’t be checked', id: Date.now() })
-    const wrong = findMistakes(marks, sol)
-    record(wrong.length === 0, marks.join(''))
-    const message =
-      wrong.length === 0 ? 'No mistakes so far' : wrong.length === 1 ? '1 mark is wrong' : `${wrong.length} marks are wrong`
-    setResult({ marks, wrong, message, id: Date.now() })
-  }, [puzzle, marks, record])
+  const check = useCallback(
+    (now: Mark[]) => {
+      const sol = cachedSolution(puzzle)
+      const correct = sol ? findMistakes(now, sol).length === 0 : null
+      if (correct !== null) record(correct, now.join(''))
+      setResult({ marks: now, correct })
+    },
+    [puzzle, record],
+  )
 
-  const current = result && result.marks === marks ? result : null
-  return { check, wrong: current?.wrong ?? NONE, message: current && { text: current.message, id: current.id } }
+  return {
+    check,
+    result: result && result.marks === marks ? result : null,
+    dismiss: useCallback(() => setResult(null), []),
+  }
 }
-
-const NONE: number[] = []

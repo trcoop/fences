@@ -18,11 +18,12 @@ export interface MarkGroup {
  * checkpoint's colour. Piece colours apply only while there is no checkpoint,
  * so the two never mix.
  */
-export function markGroups(w: number, h: number, marks: Mark[], levels: number[] | undefined, pieces: number[] | undefined): MarkGroup[] {
+export function markGroups(w: number, h: number, marks: Mark[], levels: number[] | undefined, pieces: number[] | undefined, locked?: Mark[]): MarkGroup[] {
   const cls = new Array<string>(marks.length).fill('')
   const hasLevels = levels?.some((l) => l > 0)
   if (levels && hasLevels) levels.forEach((l, e) => (cls[e] = levelClass(l)))
   else pieces?.forEach((c, e) => c >= 0 && (cls[e] = `pc${c}`))
+  locked?.forEach((m, e) => m && (cls[e] = 'locked'))
   const groups = new Map<string, Mark[]>()
   marks.forEach((m, e) => {
     if (m === 0) return

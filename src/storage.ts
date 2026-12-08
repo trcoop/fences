@@ -58,7 +58,7 @@ function readMove(v: unknown, edges: number): Move | null {
     Array.isArray(m.edges) &&
     Array.isArray(m.from) &&
     Array.isArray(m.to) &&
-    (m.edges.length > 0 || m.cp !== undefined) &&
+    (m.edges.length > 0 || m.cp !== undefined || m.lock !== undefined) &&
     m.edges.length === m.from.length &&
     m.edges.length === m.to.length &&
     m.edges.every((e) => Number.isInteger(e) && e >= 0 && e < edges) &&
@@ -68,6 +68,8 @@ function readMove(v: unknown, edges: number): Move | null {
   const move: Move = { edges: m.edges as number[], from: m.from as Mark[], to: m.to as Mark[] }
   // Which marks were automatic crosses: needed to take them back later.
   if (Array.isArray(m.autos)) move.autos = move.edges.filter((e) => (m.autos as unknown[]).includes(e))
+  const lock = decode(m.lock, edges)
+  if (lock) move.lock = lock
   if (m.cp === undefined) return move
   if (m.cp === 'push') return { ...move, cp: 'push' }
   const snaps = decodeAll(m.snaps, edges)
@@ -80,7 +82,7 @@ function readMoves(v: unknown, edges: number): Move[] | null {
   return out.every((m) => m) ? (out as Move[]) : null
 }
 
-const writeMove = (m: Move) => (m.snaps ? { ...m, snaps: m.snaps.map(encode) } : m)
+const writeMove = (m: Move) => ({ ...m, snaps: m.snaps?.map(encode), lock: m.lock && encode(m.lock) })
 
 export function loadGame(p: Puzzle): SavedGame {
   const edges = edgeCount(p.width, p.height)
@@ -99,7 +101,8 @@ export function loadGame(p: Puzzle): SavedGame {
     const checkpoints = d.checkpoints === undefined ? [] : decodeAll(d.checkpoints, edges)
     // Damaged checkpoints: keep the marks, drop checkpoints and the history that refers to them.
     if (!checkpoints) return { game: { ...newGame(edges), marks }, solved: d.solved === true }
-    return { game: { marks, past, future, checkpoints }, solved: d.solved === true }
+    const locked = decode(d.locked, edges)
+    return { game: { marks, past, future, checkpoints, ...(locked && { locked }) }, solved: d.solved === true }
   } catch {
     return fresh
   }
@@ -114,6 +117,7 @@ function serialize(game: GameState, solved: boolean, maxHistory: number): string
     past: past.map(writeMove),
     future: future.map(writeMove),
     checkpoints: game.checkpoints.map(encode),
+    locked: game.locked && encode(game.locked),
     solved,
   })
 }

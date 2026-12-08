@@ -6,7 +6,6 @@ import { countLines } from '../../progress'
 import { Board } from '../board/Board'
 import { IconButton } from '../components/IconButton'
 import { SettingsIcon } from '../components/icons'
-import { Toast } from '../components/Toast'
 import { TopBar } from '../components/TopBar'
 import { puzzleName } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
@@ -16,6 +15,7 @@ import { LevelNote } from './LevelNote'
 import { useTimer } from './useTimer'
 import { CheckpointBar } from './CheckpointBar'
 import { RestartSheet } from './RestartSheet'
+import { CheckResult } from './CheckResult'
 import { Toolbar } from './Toolbar'
 import { useAllowance } from './useAllowance'
 import { useGame } from './useGame'
@@ -47,7 +47,20 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     timer.aid()
     fn()
   }
-  const mistakes = { ...checker, check: aided(() => allow.checksLeft > 0 && checker.check()) }
+  const mistakes = {
+    ...checker,
+    check: aided(() => {
+      if (solved || allow.checksLeft === 0) return
+      hints.close()
+      checker.check(g.settle())
+    }),
+  }
+  const lockIn = () => {
+    const dropped = g.lockIn()
+    timer.shorten(dropped)
+    allow.shorten(dropped)
+    checker.dismiss()
+  }
   const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
@@ -102,7 +115,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           puzzle={puzzle}
           marks={game.marks}
           levels={g.levels}
-          wrong={mistakes.wrong}
+          lockedMarks={game.locked}
           aids={settings}
           solved={solved}
           locked={solved}
@@ -113,7 +126,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           panel={hint.state.kind !== 'closed'}
           zoom={zoom}
         />
-        {mistakes.message && <Toast key={mistakes.message.id} text={mistakes.message.text} />}
       </div>
       {hint.state.kind !== 'closed' && !solved && (
         <HintPanel
@@ -133,22 +145,31 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
 
       {level > 0 && !solved && <CheckpointBar level={level} onReturn={closing(g.returnToCheckpoint)} onKeep={g.keepCheckpoint} />}
 
-      <Toolbar
-        canUndo={canUndo(game)}
-        canRedo={canRedo(game)}
-        canEdit={!solved}
-        onUndo={undo}
-        onRedo={redo}
-        onCheckpoint={g.checkpoint}
-        onCheck={mistakes.check}
-        onFit={fit}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-        onHint={toggleHint}
-        hintsLeft={allow.hintsLeft}
-        checksLeft={allow.checksLeft}
-        hintOn={hint.state.kind !== 'closed'}
-      />
+      {mistakes.result && !solved ? (
+        <CheckResult
+          correct={mistakes.result.correct}
+          onLock={lockIn}
+          onToLock={game.locked ? g.toLock : undefined}
+          onClose={mistakes.dismiss}
+        />
+      ) : (
+        <Toolbar
+          canUndo={canUndo(game)}
+          canRedo={canRedo(game)}
+          canEdit={!solved}
+          onUndo={undo}
+          onRedo={redo}
+          onCheckpoint={g.checkpoint}
+          onCheck={mistakes.check}
+          onFit={fit}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onHint={toggleHint}
+          hintsLeft={allow.hintsLeft}
+          checksLeft={allow.checksLeft}
+          hintOn={hint.state.kind !== 'closed'}
+        />
+      )}
 
       {g.showWin && <WinSheet time={timer.read()} newBest={timer.newBest} next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
       {confirmRestart && (

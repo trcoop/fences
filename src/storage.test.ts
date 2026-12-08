@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { edgeCount } from './engine/board'
-import { addAutos, apply, checkpoint, keepCheckpoint, newGame, returnToCheckpoint, undo } from './engine/history'
+import { addAutos, apply, checkpoint, keepCheckpoint, lockIn, newGame, restart, returnToCheckpoint, undo } from './engine/history'
 import type { Puzzle } from './engine/puzzle'
 import { loadGame, loadLastPuzzle, saveGame, saveLastPuzzle, storageKey } from './storage'
 
@@ -21,6 +21,14 @@ beforeEach(() => {
 })
 
 describe('storage', () => {
+  it('keeps a lock, and the one a Restart cleared', () => {
+    const locked = lockIn(apply(newGame(n), 2))
+    saveGame(p, locked, false)
+    expect(loadGame(p).game.locked).toEqual(locked.locked)
+    saveGame(p, restart(locked), false)
+    expect(undo(loadGame(p).game).locked).toEqual(locked.locked)
+  })
+
   it('starts fresh when nothing is saved', () => {
     expect(loadGame(p)).toEqual({ game: newGame(n), solved: false })
   })

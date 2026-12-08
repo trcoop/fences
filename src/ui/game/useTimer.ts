@@ -47,6 +47,8 @@ export function useTimer(puzzle: Puzzle, game: GameState, solved: boolean) {
       clock.set({ aided: true })
       save()
     }, [clock, save]),
+    /** Locking dropped `n` steps from the history; that is not undoing. */
+    shorten: useCallback((n: number) => clock.set({ floor: Math.max(0, clock.get().floor - n) }), [clock]),
     restart: useCallback(
       (floor: number) => {
         clock.set(freshTimer(floor))

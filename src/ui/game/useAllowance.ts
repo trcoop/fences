@@ -31,6 +31,13 @@ export function useAllowance(puzzle: Puzzle, game: GameState) {
       [puzzle, set],
     ),
     useCheck: useCallback((correct: boolean, board: string) => set(takeCheck(puzzle, ref.current, correct, board)), [puzzle, set]),
+    shorten: useCallback(
+      (n: number) => {
+        const r = ref.current.restart
+        if (r && n) set({ ...ref.current, restart: { ...r, floor: r.floor - n } })
+      },
+      [set],
+    ),
     restart: useCallback((floor: number) => set(restartUses(ref.current, floor)), [set]),
   }
 }

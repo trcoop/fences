@@ -79,6 +79,15 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     checkpoint: useMemo(() => after(h.checkpoint), [after]),
     returnToCheckpoint: useMemo(() => instead(h.returnToCheckpoint), [instead]),
     keepCheckpoint: useMemo(() => after(h.keepCheckpoint), [after]),
+    /** The board with any pending auto-crosses in, for checking. */
+    settle: useCallback(() => (autos.flush(), gameRef.current.marks), [autos]),
+    /** Locks the board; returns how many history steps that dropped. */
+    lockIn: useCallback(() => {
+      const before = gameRef.current.past.length
+      update(h.lockIn)
+      return before - gameRef.current.past.length
+    }, [update]),
+    toLock: useMemo(() => instead((s) => (autoCross ? crossZeros(puzzle, h.goToLock(s)) : h.goToLock(s))), [instead, autoCross, puzzle]),
     /** Place several marks as one undoable move (a hint). */
     place: useCallback((ps: Placement[]) => after((s) => {
       const next = h.place(s, ps)
