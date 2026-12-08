@@ -13,6 +13,8 @@ export interface Move {
   to: Mark[]
   cp?: 'push' | 'pop'
   snaps?: Mark[][]
+  /** Edges crossed automatically because of tapping `edges[0]`. */
+  autos?: number[]
 }
 
 export interface GameState {
@@ -57,17 +59,20 @@ function push(s: GameState, move: Move): GameState {
 /**
  * Cycle one edge. `extra` (optional) names edges to cross as part of the same
  * step, given the marks after the cycle; only empty edges are crossed.
+ * Tapping the same edge again first takes back the crosses its last tap added,
+ * so passing through "line" on the way to "x" leaves nothing behind.
  * Any new move clears redo history.
  */
 export function apply(s: GameState, edge: number, extra?: (marks: Mark[]) => number[]): GameState {
-  const from = s.marks[edge]
-  const to = cycleMark(from)
-  const edges = [edge]
-  if (extra) {
-    const after = setMarks(s.marks, [edge], [to])
-    for (const e of extra(after)) if (e !== edge && after[e] === 0 && !edges.includes(e)) edges.push(e)
-  }
-  return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map((_, i) => (i === 0 ? to : 2)) })
+  const last = s.past[s.past.length - 1]
+  const stale = last?.autos && last.edges[0] === edge ? last.autos : []
+  const to = cycleMark(s.marks[edge])
+  const after = setMarks(s.marks, [edge, ...stale], [to, ...stale.map((): Mark => 0)])
+  const autos = [...new Set(extra?.(after))].filter((e) => e !== edge && after[e] === 0)
+  const edges = [...new Set([edge, ...stale, ...autos])]
+  const next = setMarks(after, autos, autos.map((): Mark => 2))
+  const move: Move = { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => next[e]) }
+  return push(s, autos.length ? { ...move, autos } : move)
 }
 
 function changedEdges(marks: Mark[], target: Mark[]): number[] {
