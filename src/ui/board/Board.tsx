@@ -8,7 +8,7 @@ import { Ripple } from './Ripple'
 import { useBoardGestures } from './useBoardGestures'
 import { useBoardView } from './useBoardView'
 import { useSettled } from './useSettled'
-import { useWheelZoom } from './useWheelZoom'
+import { useWheelZoom, type ZoomRequest } from './useWheelZoom'
 import { HintLayer, type HintMarks } from './HintLayer'
 import type { Box } from '../../engine/hints/types'
 import { useFocus } from './useFocus'
@@ -21,6 +21,8 @@ interface Props {
   locked: boolean
   fitKey: number
   onTap: (edge: number) => void
+  /** Zoom one step; a new key zooms again. */
+  zoom?: ZoomRequest
   /** Checkpoint level per edge. */
   levels?: number[]
   /** Edges to ring as wrong (from a mistake check). */
@@ -40,7 +42,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, hint, focus }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, hint, focus, zoom }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -86,7 +88,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
   }, [])
 
   const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt })
-  useWheelZoom({ ref, board, vp, viewRef, move, local })
+  useWheelZoom({ ref, board, vp, viewRef, move, local, zoom })
 
   return (
     <div ref={ref} className={`board${solved ? ' is-solved' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>

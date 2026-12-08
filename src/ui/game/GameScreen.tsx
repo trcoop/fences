@@ -61,9 +61,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
+  const [zoom, setZoom] = useState<{ dir: 1 | -1; key: number }>()
+  const zoomIn = useCallback(() => setZoom((z) => ({ dir: 1, key: (z?.key ?? 0) + 1 })), [])
+  const zoomOut = useCallback(() => setZoom((z) => ({ dir: -1, key: (z?.key ?? 0) + 1 })), [])
   const undo = useCallback(() => (hint.close(), g.undo()), [hint, g])
   const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
-  useShortcuts({ undo, redo, fit, back: hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
+  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
@@ -105,6 +108,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           onTap={closing(g.tap)}
           hint={hint.stage?.marks}
           focus={hint.focus}
+          zoom={zoom}
         />
         {mistakes.message && <Toast key={mistakes.message.id} text={mistakes.message.text} />}
       </div>
@@ -135,6 +139,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
         onCheckpoint={g.checkpoint}
         onCheck={mistakes.check}
         onFit={fit}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
         onHint={toggleHint}
         hintOn={hint.state.kind !== 'closed'}
       />

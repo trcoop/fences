@@ -106,3 +106,19 @@ export function focusView(box: { x0: number; y0: number; x1: number; y1: number 
   const ty = keep && inView(cur.ty, box.y0 - pad, box.y1 + pad, vp.h) ? cur.ty : vp.h / 2 - cy * s
   return clampView({ s, tx, ty }, board, vp)
 }
+
+type Wheel = Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode' | 'ctrlKey' | 'metaKey'>
+
+/** One + or - press. */
+export const ZOOM_STEP = 1.35
+
+/**
+ * Mac convention: pinch (sent as ctrl+wheel) or cmd/ctrl+scroll zooms; any other
+ * scroll or swipe pans. Wheel deltas can't tell a mouse from a trackpad.
+ */
+export function wheelAction(e: Wheel): { kind: 'zoom'; factor: number } | { kind: 'pan'; dx: number; dy: number } {
+  const unit = e.deltaMode === 1 ? 16 : 1
+  if (!e.ctrlKey && !e.metaKey) return { kind: 'pan', dx: -e.deltaX * unit, dy: -e.deltaY * unit }
+  const dy = Math.max(-50, Math.min(50, e.deltaY * unit))
+  return { kind: 'zoom', factor: Math.exp(-dy * 0.012) }
+}

@@ -8,8 +8,8 @@ Live at https://trcoop.github.io/fences/ once Pages is enabled (Settings > Pages
 ## Playing
 
 - Tap an edge to cycle it: line, then x, then empty.
-- Drag to move the board, pinch (or ctrl/trackpad pinch, or mouse wheel) to zoom. A drag or pinch never places a mark.
-- Undo, redo, fit and restart are in the toolbar; restart can be undone. On a computer: Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, F to fit, Esc to go back.
+- Drag to move the board, or scroll/swipe; pinch, Cmd/Ctrl+scroll or the + and - buttons zoom. A drag or pinch never places a mark.
+- Undo, redo, fit and restart are in the toolbar; restart can be undone. On a computer: Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, + and - to zoom, F or 0 to fit, Esc to go back.
 - Progress is saved on the device, per puzzle.
 
 ## Develop

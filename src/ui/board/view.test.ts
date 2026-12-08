@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { edgeIndex } from '../../engine/board'
-import { clampView, fitView, focusView, hitEdge, zoomAt } from './view'
+import { clampView, fitView, focusView, hitEdge, wheelAction, zoomAt } from './view'
 
 describe('hitEdge', () => {
   it('picks the edge whose diamond holds the point', () => {
@@ -55,5 +55,24 @@ describe('focusView', () => {
   it('leaves the view alone when the area is already readable and visible', () => {
     const cur = { s: 40, tx: -100, ty: -100 }
     expect(focusView({ x0: 5, y0: 5, x1: 6, y1: 6 }, board, vp, cur)).toEqual(cur)
+  })
+})
+
+describe('wheelAction', () => {
+  const ev = (o: Partial<WheelEvent>) => ({ deltaX: 0, deltaY: 0, deltaMode: 0, ctrlKey: false, metaKey: false, ...o })
+
+  it('pans on a plain scroll or swipe, however fast', () => {
+    expect(wheelAction(ev({ deltaY: 120 }))).toEqual({ kind: 'pan', dx: -0, dy: -120 })
+    expect(wheelAction(ev({ deltaX: 3, deltaY: -2 }))).toEqual({ kind: 'pan', dx: -3, dy: 2 })
+    expect(wheelAction(ev({ deltaY: 3, deltaMode: 1 }))).toEqual({ kind: 'pan', dx: -0, dy: -48 })
+  })
+
+  it('zooms on pinch (ctrl) or cmd+scroll, a bounded amount per event', () => {
+    for (const mod of [{ ctrlKey: true }, { metaKey: true }]) {
+      const out = wheelAction(ev({ deltaY: 4, ...mod }))
+      const huge = wheelAction(ev({ deltaY: -600, ...mod }))
+      expect(out.kind === 'zoom' && out.factor < 1).toBe(true)
+      expect(huge.kind === 'zoom' && huge.factor > 1 && huge.factor <= 2).toBe(true)
+    }
   })
 })

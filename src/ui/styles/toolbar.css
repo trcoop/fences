@@ -26,6 +26,12 @@
   color: var(--ink);
   transition: background 0.15s, opacity 0.2s, transform 0.1s;
 }
+/* Zoom buttons: for a mouse or trackpad; touch screens pinch. */
+@media not all and (pointer: fine) {
+  .tool.tool-fine {
+    display: none;
+  }
+}
 .tool span {
   font-size: 11.5px;
   white-space: nowrap;
