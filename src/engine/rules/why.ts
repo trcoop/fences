@@ -11,7 +11,8 @@ import { ruleById } from './index'
 export type WhyStep = { text: string } & (
   | { kind: 'look'; cells?: [number, number][] }
   /** The wrong choice. Starts again from the case's board. */
-  | { kind: 'suppose'; marks: string }
+  /** `trying`: one of the cases to check under that wrong choice. */
+  | { kind: 'suppose'; marks: string; trying?: string }
   /** What a rule then forces. */
   | { kind: 'force'; rule: string; marks: string }
   /** `odd`: lines crossed walking straight across the board, an impossible odd number. */
@@ -116,10 +117,13 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'so', marks: 'h 1,2=x', text: 'So that edge is a cross.' },
   ] }],
   'line-into-2': [{ board: E['line-into-2'], steps: [
-    { kind: 'suppose', marks: 'v 2,1=x', text: 'The x matters: without it the line could turn past the 2. With it, suppose the 2’s open side at the far corner is crossed too.' },
+    { kind: 'suppose', marks: 'h 2,2=x', trying: 'v 2,1=x h 1,2=x', text: 'Suppose the loop does not leave the far corner. It uses both of the 2’s sides there, or neither. First, neither.' },
     { kind: 'force', rule: 'cell-fill', marks: 'h 1,1=l v 1,1=l', text: 'The 2 then needs both of its other sides.' },
     { kind: 'break', dots: [[1, 1]], text: 'With the incoming line, three lines meet at this dot.' },
-    { kind: 'so', marks: 'v 2,1=l h 2,2=l', text: 'So that side is a line. The loop then has to carry on from that corner, and the only way left is to the right.' },
+    { kind: 'suppose', marks: 'h 2,2=x', trying: 'v 2,1=l h 1,2=l', text: 'Now try both.' },
+    { kind: 'force', rule: 'cell-done', marks: 'h 1,1=x v 1,1=x', text: 'The 2 is full, so its other sides are crossed.' },
+    { kind: 'break', dots: [[1, 1]], text: 'The incoming line has nowhere to go: a dead end.' },
+    { kind: 'so', marks: 'h 2,2=l', text: 'Both fail, so the loop does leave the far corner. Down is crossed, so it goes right.' },
   ] }],
   'inside-outside': [{ board: E['inside-outside'], steps: [
     { kind: 'look', cells: [[1, 0], [1, 1]], text: 'Each line has inside on one side and outside on the other. Beyond the board is outside, so both middle squares are inside.' },

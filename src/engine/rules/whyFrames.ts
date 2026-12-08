@@ -35,7 +35,7 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
     return steps.map((s) => {
       const f: WhyFrame = { kind: s.kind, tag: TAG[s.kind], text: s.text, puzzle, marks, assumed: [], ghosts: [], cells: [] }
       if (s.kind === 'look') f.cells = (s.cells ?? []).map(cell)
-      if (s.kind === 'suppose') assumed = parseMarks(w, h, s.marks)
+      if (s.kind === 'suppose') assumed = parseMarks(w, h, `${s.marks} ${s.trying ?? ''}`)
       if (s.kind === 'force') assumed = [...assumed, ...parseMarks(w, h, s.marks)]
       if (s.kind === 'suppose' || s.kind === 'force' || s.kind === 'break') f.assumed = assumed
       if (s.kind === 'arrange') f.assumed = parseMarks(w, h, s.marks)

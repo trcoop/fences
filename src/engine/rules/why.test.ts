@@ -68,7 +68,7 @@ describe('"Why?" demos are honest', () => {
               expect(base[p.edge]).toBe(0)
               if (right) expect(right, 'the supposition is the wrong choice').toContain(key({ edge: p.edge, mark: p.mark === 1 ? 2 : 1 }))
             }
-            now = apply(base, ps)
+            now = apply(base, s.kind === 'suppose' ? [...ps, ...parseMarks(w, h, s.trying ?? '')] : ps)
           } else if (s.kind === 'force') {
             const follows = deduced(s.rule, puzzle, now)
             for (const p of ps) expect(follows, `${s.rule} forces ${s.marks}`).toContain(key(p))

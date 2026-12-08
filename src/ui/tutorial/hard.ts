@@ -23,9 +23,9 @@ export const HARD: Step[] = [
   },
   {
     title: ruleName('line-into-2'),
-    text: 'You need two things: a line into a 2, AND an x on the way past it. A line alone is not enough, it could turn away. With both, the 2 uses one side at the far corner, and the loop leaves that corner one way. Draw both.',
+    text: 'You need two things: a line into a 2, AND an x on the way past it. A line alone is not enough, it could turn away. With both, the loop must leave the far corner by one of its outside edges. Down is x: draw the other.',
     praise: 'Tricky one. Well done!',
-    board: ruleBoard('line-into-2', 'v 2,1=l h 2,2=l'),
+    board: ruleBoard('line-into-2', 'h 2,2=l'),
   },
   {
     title: ruleName('inside-outside'),
