@@ -14,16 +14,15 @@ export function useSettled(keys: string[], delay: number): Set<string> {
   for (const k of keys) if (!map.has(k)) map.set(k, now)
 
   const settled = new Set<string>()
-  let next = Infinity
+  let due = Infinity // when the next key settles
   for (const [k, t] of map) {
     if (now - t >= delay) settled.add(k)
-    else next = Math.min(next, t + delay - now)
+    else due = Math.min(due, t + delay)
   }
-  const signature = keys.join(',')
   useEffect(() => {
-    if (next === Infinity) return
-    const id = setTimeout(() => tick((n) => n + 1), next + 16)
+    if (due === Infinity) return
+    const id = setTimeout(() => tick((n) => n + 1), due - performance.now() + 16)
     return () => clearTimeout(id)
-  }, [signature, next === Infinity])
+  }, [due])
   return useMemo(() => settled, [[...settled].join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
 }

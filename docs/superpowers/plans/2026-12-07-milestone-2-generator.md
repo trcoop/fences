@@ -9,12 +9,12 @@
 - `generate({width, height, difficulty, seed, onProgress}): Puzzle`
 
 ## Tasks
-- [ ] Rules and human-style solver, test-first. Every rule tested for soundness against the search solver on random small boards.
-- [ ] Generator: random single loop (varied, not blobby), clue removal within the level. Seeded and deterministic. Result must grade at the requested level, not below. Sizes 5 to 50 per side.
-- [ ] Benchmark script across sizes and levels; target 50x50 under 60s at every level (measure in Node, assume a phone is about 2-3x slower). Report real numbers; do not silently weaken a level.
-- [ ] Web Worker, new-puzzle screen (size, difficulty), progress dialog with cancel and error state.
-- [ ] Persist generated puzzles with their progress; allow deleting them; existing saved progress must not break the app.
-- [ ] Replace the five fixed puzzles with a generated, graded built-in set across sizes and levels, including large ones.
+- [x] Rules and human-style solver, test-first. Every rule tested for soundness against the search solver on random small boards.
+- [x] Generator: random single loop (varied, not blobby), clue removal within the level. Seeded and deterministic. Result must grade at the requested level, not below. Sizes 5 to 50 per side.
+- [x] Benchmark script across sizes and levels; target 50x50 under 60s at every level (measure in Node, assume a phone is about 2-3x slower). Report real numbers; do not silently weaken a level.
+- [x] Web Worker, new-puzzle screen (size, difficulty), progress dialog with cancel and error state.
+- [x] Persist generated puzzles with their progress; allow deleting them; existing saved progress must not break the app.
+- [x] Replace the five fixed puzzles with a generated, graded built-in set across sizes and levels, including large ones.
 
 ## Review Focus
 - Cancel then generate again: no stale result appears.

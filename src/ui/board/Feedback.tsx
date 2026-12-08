@@ -24,7 +24,7 @@ export const Feedback = memo(function Feedback({ puzzle, cells, dots, loop }: Pr
         <rect key={`c${c}`} className="bad-cell" x={(c % w) + 0.14} y={Math.floor(c / w) + 0.14} width={0.72} height={0.72} rx={0.18} />
       ))}
       {dots.map((d) => (
-        <circle key={`d${d}`} className="bad-dot" cx={d % (w + 1)} cy={Math.floor(d / (w + 1))} r={0.2} />
+        <circle key={`d${d}`} className="bad-dot" cx={d % (w + 1)} cy={Math.floor(d / (w + 1))} r={0.25} />
       ))}
       {loopPath && <path className="bad-loop" d={loopPath} />}
     </g>

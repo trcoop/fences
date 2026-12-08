@@ -46,7 +46,7 @@ export function GenerateSheet({ state, onCancel, onRetry }: Props) {
         {DIFFICULTY_LABEL[state.difficulty]} · {state.width} × {state.height}
         {state.attempt > 1 && ' · trying another loop'}
       </p>
-      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className="gen-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <span style={{ transform: `scaleX(${state.fraction})` }} />
       </div>
     </Sheet>
