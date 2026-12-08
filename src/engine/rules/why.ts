@@ -115,7 +115,7 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'so', marks: 'h 1,2=x', text: 'So that edge is a cross.' },
   ] }],
   'line-into-2': [{ board: E['line-into-2'], steps: [
-    { kind: 'suppose', marks: 'v 2,1=x', text: 'The line can’t turn past the 2: that way is crossed. Now suppose the 2’s open side at the far corner is crossed too.' },
+    { kind: 'suppose', marks: 'v 2,1=x', text: 'The x matters: without it the line could turn past the 2. With it, suppose the 2’s open side at the far corner is crossed too.' },
     { kind: 'force', rule: 'cell-fill', marks: 'h 1,1=l v 1,1=l', text: 'The 2 then needs both of its other sides.' },
     { kind: 'break', dots: [[1, 1]], text: 'With the incoming line, three lines meet at this dot.' },
     { kind: 'so', marks: 'v 2,1=l', text: 'So that side is a line.' },
