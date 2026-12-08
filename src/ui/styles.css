@@ -8,3 +8,8 @@
 @import './styles/new.css';
 @import './styles/motion.css';
 @import './styles/responsive.css';
+
+/* Hotfix: map off until it becomes an opt-in setting. */
+.minimap {
+  display: none !important;
+}
