@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { edgeCount } from './board'
+import type { Mark, Puzzle } from './puzzle'
+import { PUZZLES } from './puzzles'
+import { isSolved } from './rules'
+import { countSolutions, solve } from './solve'
+
+describe('countSolutions', () => {
+  it('finds the one solution of a tiny puzzle', () => {
+    const p: Puzzle = { id: 't', width: 2, height: 1, clues: [3, 3] }
+    expect(countSolutions(p, 2)).toBe(1)
+    const s = solve(p)
+    expect(s && isSolved(p, s)).toBe(true)
+  })
+
+  it('reports several solutions for an empty board', () => {
+    expect(countSolutions({ id: 'e', width: 2, height: 2, clues: [null, null, null, null] }, 2)).toBe(2)
+  })
+
+  it('reports no solution for a contradiction', () => {
+    expect(countSolutions({ id: 'c', width: 2, height: 1, clues: [4, 4] }, 2)).toBe(0)
+  })
+})
+
+describe('built-in puzzles', () => {
+  it('cover the planned sizes', () => {
+    expect(PUZZLES.map((p) => `${p.width}x${p.height}`)).toEqual(['5x5', '7x7', '10x10', '15x15', '25x25'])
+    expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(PUZZLES.length)
+  })
+
+  for (const p of PUZZLES) {
+    it(`${p.id} has exactly one solution`, () => {
+      expect(p.clues).toHaveLength(p.width * p.height)
+      expect(countSolutions(p, 2)).toBe(1)
+    })
+  }
+})
+
+describe('countSolutions agrees with brute force', () => {
+  function brute(p: Puzzle): number {
+    const n = edgeCount(p.width, p.height)
+    let count = 0
+    for (let bits = 0; bits < 1 << n; bits++) {
+      const m = Array.from({ length: n }, (_, i) => ((bits >> i) & 1 ? 1 : 0)) as Mark[]
+      if (isSolved(p, m)) count++
+    }
+    return count
+  }
+
+  it('on random small puzzles', () => {
+    let seed = 7
+    const rand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+    for (let t = 0; t < 40; t++) {
+      const w = 3, h = 2
+      const clues = Array.from({ length: w * h }, () => (rand() < 0.5 ? null : Math.floor(rand() * 4)))
+      const p: Puzzle = { id: 'r', width: w, height: h, clues }
+      expect(countSolutions(p, 1000)).toBe(brute(p))
+    }
+  })
+})
