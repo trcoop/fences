@@ -21,7 +21,9 @@ const PAD = 14
 /** The board's background extends half a cell past its outer dots. */
 const MARGIN = 0.5
 const FIT_MAX = 84 // px per cell when fitting small boards
-const ZOOM_MAX = 72
+/** Closest zoom: this many px per cell, or ZOOM_FIT times the fitted size if more. */
+const ZOOM_MAX = 160
+const ZOOM_FIT = 3
 export const TAP_SLOP = 8
 
 export function fitView(board: Size, vp: Size): View {
@@ -31,7 +33,7 @@ export function fitView(board: Size, vp: Size): View {
 
 export function zoomLimits(board: Size, vp: Size): [number, number] {
   const fit = fitView(board, vp).s
-  return [fit * 0.75, Math.max(fit * 1.25, ZOOM_MAX)]
+  return [fit * 0.75, Math.max(fit * ZOOM_FIT, ZOOM_MAX)]
 }
 
 export function clampZoom(s: number, board: Size, vp: Size): number {

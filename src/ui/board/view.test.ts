@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { edgeIndex } from '../../engine/board'
-import { clampView, fitView, focusView, hitEdge, wheelAction, zoomAt } from './view'
+import { clampView, clampZoom, fitView, focusView, hitEdge, wheelAction, ZOOM_STEP, zoomAt } from './view'
 
 describe('hitEdge', () => {
   it('picks the edge whose diamond holds the point', () => {
@@ -74,5 +74,22 @@ describe('wheelAction', () => {
       expect(out.kind === 'zoom' && out.factor < 1).toBe(true)
       expect(huge.kind === 'zoom' && huge.factor > 1 && huge.factor <= 2).toBe(true)
     }
+  })
+})
+
+describe('closest zoom', () => {
+  const vp = { w: 1200, h: 700 }
+
+  it('reaches 160 px a cell on a big board, and 3x the fit on a small one', () => {
+    expect(clampZoom(1e6, { w: 25, h: 25 }, vp)).toBe(160)
+    expect(clampZoom(1e6, { w: 5, h: 5 }, vp)).toBe(fitView({ w: 5, h: 5 }, vp).s * 3)
+  })
+
+  it('takes several presses of + to get there', () => {
+    const board = { w: 10, h: 10 }
+    let s = fitView(board, vp).s
+    let presses = 0
+    while (clampZoom(s * ZOOM_STEP, board, vp) > s) s = clampZoom(s * ZOOM_STEP, board, vp), presses++
+    expect(presses).toBeGreaterThanOrEqual(4)
   })
 })
