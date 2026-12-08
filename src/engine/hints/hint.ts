@@ -7,6 +7,7 @@ import type { Ctx } from '../rules/index'
 import { Solver } from '../solver'
 import { boxOf, edgeIn, explainFound } from './highlight'
 import { firstFind, trivialCrosses, type Found } from './scan'
+import { sealedEdges } from './sealed'
 import { RULES } from '../rules/index'
 import { dotContinue } from '../rules/dotContinue'
 import type { ChainStep, FiftyHint, Hint, Placement, RuleHint } from './types'
@@ -22,23 +23,42 @@ const rank = (f: Found | null) => (f ? RULES.indexOf(f.rule) : Infinity)
 /**
  * The next hint for the player's board, or null when it is solved (or nothing can be found).
  * `solution` (the puzzle's only solution) lets wrong marks be pointed out first.
+ * With `seal` (a real game, not a rule example) edges the loop can no longer use
+ * count as already crossed, so hints never point at them.
  */
-export function hintFor(p: Puzzle, marks: Mark[], solution: Mark[] | null): Hint | null {
+export function hintFor(p: Puzzle, marks: Mark[], solution: Mark[] | null, seal = solution !== null): Hint | null {
   if (isSolved(p, marks)) return null
-  const raw = contextFor(p, marks)
-  const g = raw.g
+  const real = contextFor(p, marks)
+  const g = real.g
 
   const wrong = solution ? findMistakes(marks, solution) : problemEdges(p, marks)
   if (wrong.length)
     return { kind: 'mistake', wrong, moves: wrong.map((edge) => ({ edge, mark: 0 })), focus: boxOf(g, { edges: wrong }) }
 
+  const sealed = (ctx: Ctx) => (seal ? sealedEdges(ctx) : [])
+  const known = withMarks(marks, sealed(real))
+  const raw = contextFor(p, known)
   // Plain crosses the player hasn't placed yet: brought along with a step that needs them.
-  const trivial = trivialCrosses(raw)
-  const closed = trivial.length ? contextFor(p, withMarks(marks, trivial)) : raw
+  const trivial: Placement[] = []
+  let closed = raw
+  for (;;) {
+    const more = trivialCrosses(closed)
+    if (!more.length) break
+    trivial.push(...more)
+    closed = contextFor(p, withMarks(closed.m as unknown as Mark[], more))
+    const cut = sealed(closed)
+    if (!cut.length) break
+    closed = contextFor(p, withMarks(closed.m as unknown as Mark[], cut))
+  }
   const onRaw = firstFind(raw)
   const onClosed = trivial.length ? firstFind(closed) : onRaw
-  if (onRaw && rank(onRaw) <= rank(onClosed)) return followLine(p, marks, ruleHint(p, raw, onRaw, []))
-  if (onClosed) return followLine(p, marks, ruleHint(p, raw, onClosed, trivial, closed))
+  // Only highlight marks the player can see.
+  const step = (h: RuleHint) => {
+    const out = followLine(p, known, h)
+    return { ...out, show: { ...out.show, edges: out.show.edges.filter((e) => marks[e] !== 0) } }
+  }
+  if (onRaw && rank(onRaw) <= rank(onClosed)) return step(ruleHint(p, raw, onRaw, []))
+  if (onClosed) return step(ruleHint(p, raw, onClosed, trivial, closed))
 
   const fifty = fiftyHint(p, closed, trivial)
   if (fifty) return fifty

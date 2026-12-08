@@ -16,7 +16,7 @@ export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) 
   const stages = useMemo(() => (state.kind === 'open' ? hintStages(puzzle, state.hint) : []), [puzzle, state])
 
   const show = useCallback(() => {
-    const hint = hintFor(puzzle, marks, cachedSolution(puzzle))
+    const hint = hintFor(puzzle, marks, cachedSolution(puzzle), true)
     setState(hint ? { kind: 'open', hint, stage: 0, key: Date.now() } : { kind: 'none' })
   }, [puzzle, marks])
 
