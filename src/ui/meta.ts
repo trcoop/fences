@@ -1,9 +1,6 @@
-const NAMES: Record<string, string> = {
-  'starter-5': 'Starter',
-  'easy-7': 'Warm-up',
-  'ten-10': 'Classic',
-  'fifteen-15': 'Large',
-  'big-25': 'Grand',
-}
+import { DIFFICULTY_LABEL } from '../engine/difficulty'
+import type { Puzzle } from '../engine/puzzle'
 
-export const puzzleName = (id: string) => NAMES[id] ?? id
+/** A puzzle is named by its level; its size is shown beside the name. */
+export const puzzleName = (p: Puzzle) => (p.difficulty ? DIFFICULTY_LABEL[p.difficulty] : 'Puzzle')
+export const puzzleSize = (p: Puzzle) => `${p.width} × ${p.height}`

@@ -16,6 +16,7 @@
   --win: #1f9a6a;
   --bad: #d23a2f;
   --bad-soft: rgba(210, 58, 47, 0.12);
+  --bad-ink: #ffffff;
   --win-glow: rgba(31, 154, 106, 0.35);
   --accent: #2f55d4;
   --accent-ink: #ffffff;
@@ -51,6 +52,7 @@
     --win: #4fd39b;
     --bad: #ff6b5e;
     --bad-soft: rgba(255, 107, 94, 0.16);
+    --bad-ink: #2a0b08;
     --win-glow: rgba(79, 211, 155, 0.35);
     --accent: #7d9bff;
     --accent-ink: #0d1330;
@@ -80,6 +82,10 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
+  /* An app, not a page: no text selection or iOS callout menu while dragging. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   overscroll-behavior: none;
   overflow: hidden;
 }
@@ -94,6 +100,13 @@ button {
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 button:focus-visible {

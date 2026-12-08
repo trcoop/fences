@@ -1,10 +1,16 @@
 import { useMemo } from 'react'
-import type { Puzzle } from '../../engine/puzzle'
-import { puzzleStatus } from '../../progress'
+import type { Mark, Puzzle } from '../../engine/puzzle'
+import { puzzleStatus, type Status } from '../../progress'
 import { loadGame } from '../../storage'
 
+export interface PuzzleRow {
+  p: Puzzle
+  marks: Mark[]
+  status: Status
+}
+
 /** Each puzzle with its saved marks and status. */
-export function usePuzzleRows(puzzles: Puzzle[]) {
+export function usePuzzleRows(puzzles: Puzzle[]): PuzzleRow[] {
   return useMemo(
     () =>
       puzzles.map((p) => {

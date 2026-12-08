@@ -73,6 +73,16 @@ export function saveGame(p: Puzzle, game: GameState, solved: boolean): void {
   write(storageKey(p.id), JSON.stringify({ v: VERSION, marks: game.marks, past, future, solved }))
 }
 
+/** Forgets a puzzle's progress (and that it was the last one played). */
+export function removeGame(id: string): void {
+  try {
+    localStorage.removeItem(storageKey(id))
+    if (localStorage.getItem(LAST_KEY) === id) localStorage.removeItem(LAST_KEY)
+  } catch {
+    // Nothing to do.
+  }
+}
+
 export function loadLastPuzzle(): string | null {
   return read(LAST_KEY)
 }

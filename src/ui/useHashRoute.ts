@@ -1,31 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PUZZLES } from '../engine/puzzles'
 
-/** Routes live in the hash (#/p/<id>) so reloads and the back button work on Pages. */
-function readRoute(): string | null {
+/** Routes live in the hash so reloads and the back button work on Pages. */
+export type Route = { kind: 'list' } | { kind: 'new' } | { kind: 'puzzle'; id: string }
+
+function readRoute(): Route {
+  if (location.hash === '#/new') return { kind: 'new' }
   const m = location.hash.match(/^#\/p\/([\w-]+)$/)
-  return m && PUZZLES.some((p) => p.id === m[1]) ? m[1] : null
+  return m ? { kind: 'puzzle', id: m[1] } : { kind: 'list' }
 }
 
-/** The open puzzle's id (null on the list), with navigation to and from it. */
+/** The current screen, with navigation that always lets Back return to the list. */
 export function useHashRoute() {
-  const [id, setId] = useState(readRoute)
+  const [route, setRoute] = useState(readRoute)
 
   useEffect(() => {
-    const onHash = () => setId(readRoute())
+    const onHash = () => setRoute(readRoute())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // From the list we push a history entry; from a game we replace it, so Back always returns to the list.
+  // From the list we push a history entry; from any other screen we replace it.
   const pushed = useRef(false)
-  const open = useCallback((next: string) => {
-    if (readRoute()) location.replace(`#/p/${next}`)
+  const go = useCallback((hash: string) => {
+    if (readRoute().kind !== 'list') location.replace(hash)
     else {
       pushed.current = true
-      location.hash = `#/p/${next}`
+      location.hash = hash
     }
   }, [])
+  const open = useCallback((id: string) => go(`#/p/${id}`), [go])
+  const openNew = useCallback(() => go('#/new'), [go])
 
   const back = useCallback(() => {
     if (pushed.current) {
@@ -34,5 +38,5 @@ export function useHashRoute() {
     } else location.replace('#')
   }, [])
 
-  return { id, open, back }
+  return { route, open, openNew, back }
 }

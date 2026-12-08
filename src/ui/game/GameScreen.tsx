@@ -28,7 +28,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen }: Props) {
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
       <TopBar
-        title={puzzleName(puzzle.id)}
+        title={puzzleName(puzzle)}
         subtitle={
           <>
             {puzzle.width} × {puzzle.height}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { edgeCount } from './board'
 import type { Mark, Puzzle } from './puzzle'
+import { DIFFICULTIES } from './difficulty'
+import { grade } from './grade'
 import { PUZZLES } from './puzzles'
 import { isSolved } from './rules'
 import { countSolutions, solve } from './solve'
@@ -23,15 +25,17 @@ describe('countSolutions', () => {
 })
 
 describe('built-in puzzles', () => {
-  it('cover the planned sizes', () => {
-    expect(PUZZLES.map((p) => `${p.width}x${p.height}`)).toEqual(['5x5', '7x7', '10x10', '15x15', '25x25'])
+  it('cover every level, with large boards', () => {
+    expect(new Set(PUZZLES.map((p) => p.difficulty))).toEqual(new Set(DIFFICULTIES))
+    expect(Math.max(...PUZZLES.map((p) => p.width))).toBe(50)
     expect(new Set(PUZZLES.map((p) => p.id)).size).toBe(PUZZLES.length)
   })
 
+  // The rule solver only finishes puzzles with one solution, so this also proves uniqueness.
   for (const p of PUZZLES) {
-    it(`${p.id} has exactly one solution`, () => {
+    it(`${p.id} grades at its level`, () => {
       expect(p.clues).toHaveLength(p.width * p.height)
-      expect(countSolutions(p, 2)).toBe(1)
+      expect(grade(p)?.difficulty).toBe(p.difficulty)
     })
   }
 })

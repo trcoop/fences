@@ -1,7 +1,7 @@
 import type { Puzzle } from '../../engine/puzzle'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
-import { puzzleName } from '../meta'
+import { puzzleName, puzzleSize } from '../meta'
 
 interface Props {
   next: Puzzle | null
@@ -21,7 +21,7 @@ export function WinSheet({ next, onDismiss, onBack, onOpen }: Props) {
           </Button>
           {next ? (
             <Button variant="primary" onClick={() => onOpen(next.id)}>
-              Next: {puzzleName(next.id)}
+              Next: {puzzleName(next)} {puzzleSize(next)}
             </Button>
           ) : (
             <Button variant="primary" onClick={onBack}>

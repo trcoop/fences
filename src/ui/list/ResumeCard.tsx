@@ -10,7 +10,7 @@ export function ResumeCard({ puzzle, marks, onOpen }: { puzzle: Puzzle; marks: M
       <span className="resume-text">
         <small>Continue</small>
         <strong>
-          {puzzleName(puzzle.id)} · {puzzle.width} × {puzzle.height}
+          {puzzleName(puzzle)} · {puzzle.width} × {puzzle.height}
         </strong>
       </span>
       <ChevronIcon />

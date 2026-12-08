@@ -1,149 +1,46 @@
 /**
- * Generates the fixed puzzles in src/engine/puzzles.ts.
+ * Generates the built-in puzzles in src/engine/puzzles.ts with the game's own
+ * generator, so each one is graded at its level.
  * Run: npm run gen:puzzles
- *
- * Method: grow a random region of cells with no holes and no diagonal pinches,
- * so its border is one loop; derive every clue; then remove clues in random
- * order while the puzzle keeps exactly one solution (and stays cheap to prove).
  */
 import { writeFileSync } from 'node:fs'
-import type { Puzzle } from '../src/engine/puzzle'
-import { countSolutionsWithin } from '../src/engine/solve'
+import type { Difficulty } from '../src/engine/difficulty'
+import { generate } from '../src/engine/generate'
+import { grade } from '../src/engine/grade'
 
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-function shuffle<T>(a: T[], r: () => number): T[] {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-
-function makeRegion(w: number, h: number, r: () => number): boolean[] {
-  const inside = new Array(w * h).fill(false)
-  const at = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && inside[y * w + x]
-  const target = Math.floor(w * h * (0.5 + r() * 0.1))
-
-  // No 2x2 block (including the virtual outside ring) in a checkerboard pattern.
-  const pinchFree = (x: number, y: number) => {
-    for (const [cx, cy] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) {
-      const a = at(cx, cy), b = at(cx + 1, cy), c = at(cx, cy + 1), d = at(cx + 1, cy + 1)
-      if (a === d && b === c && a !== b) return false
-    }
-    return true
-  }
-  // Every outside cell still reaches the board's border.
-  const noHoles = () => {
-    const seen = new Array(w * h).fill(false)
-    const stack: number[] = []
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++)
-        if ((x === 0 || y === 0 || x === w - 1 || y === h - 1) && !inside[y * w + x]) {
-          seen[y * w + x] = true
-          stack.push(y * w + x)
-        }
-    while (stack.length) {
-      const i = stack.pop()!
-      const x = i % w, y = Math.floor(i / w)
-      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
-        const j = ny * w + nx
-        if (!seen[j] && !inside[j]) { seen[j] = true; stack.push(j) }
-      }
-    }
-    return inside.every((v, i) => v || seen[i])
-  }
-
-  inside[Math.floor(r() * h) * w + Math.floor(r() * w)] = true
-  let count = 1
-  let stuck = 0
-  while (count < target && stuck < w * h * 20) {
-    const frontier: number[] = []
-    for (let i = 0; i < w * h; i++) {
-      if (inside[i]) continue
-      const x = i % w, y = Math.floor(i / w)
-      if (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1)) frontier.push(i)
-    }
-    const i = frontier[Math.floor(r() * frontier.length)]
-    inside[i] = true
-    if (pinchFree(i % w, Math.floor(i / w)) && noHoles()) { count++; stuck = 0 }
-    else { inside[i] = false; stuck++ }
-  }
-  return inside
-}
-
-function cluesFor(w: number, h: number, inside: boolean[]): number[] {
-  const at = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && inside[y * w + x]
-  const clues: number[] = []
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const me = at(x, y)
-      clues.push([[x, y - 1], [x, y + 1], [x - 1, y], [x + 1, y]].filter(([a, b]) => at(a, b) !== me).length)
-    }
-  return clues
-}
-
-function generate(id: string, w: number, h: number, seed: number, budget: number): Puzzle {
-  const r = rng(seed)
-  const inside = makeRegion(w, h, r)
-  const p: Puzzle = { id, width: w, height: h, clues: cluesFor(w, h, inside) }
-  for (const i of shuffle([...Array(w * h).keys()], r)) {
-    const keep = p.clues[i]
-    p.clues[i] = null
-    if (countSolutionsWithin(p, 2, budget) !== 1) p.clues[i] = keep
-  }
-  return p
-}
-
-const specs: [string, number, number, number, number][] = [
-  ['starter-5', 5, 5, 11, 40],
-  ['easy-7', 7, 7, 23, 60],
-  ['ten-10', 10, 10, 37, 120],
-  ['fifteen-15', 15, 15, 41, 200],
-  ['big-25', 25, 25, 53, 300],
+const SET: [Difficulty, number, number][] = [
+  ['beginner', 5, 5], ['beginner', 7, 7], ['beginner', 10, 10], ['beginner', 15, 15],
+  ['medium', 7, 7], ['medium', 10, 10], ['medium', 15, 15], ['medium', 20, 20],
+  ['hard', 10, 10], ['hard', 15, 15], ['hard', 20, 20], ['hard', 30, 30],
+  ['expert', 10, 10], ['expert', 20, 20], ['expert', 30, 30], ['expert', 50, 50],
 ]
 
-const puzzles = specs.map(([id, w, h, seed, budget]) => {
-  const t = Date.now()
-  const p = generate(id, w, h, seed, budget)
-  const n = p.clues.filter((c) => c != null).length
-  console.log(`${id}: ${n}/${w * h} clues, ${Date.now() - t}ms`)
-  return p
-})
-
-const rows = (p: Puzzle) =>
-  Array.from({ length: p.height }, (_, y) =>
-    p.clues.slice(y * p.width, (y + 1) * p.width).map((c) => (c == null ? '.' : String(c))).join(''),
-  )
-
-const body = puzzles
-  .map((p) => `  fromRows('${p.id}', [\n${rows(p).map((r) => `    '${r}',`).join('\n')}\n  ]),`)
-  .join('\n')
-
-writeFileSync(
-  new URL('../src/engine/puzzles.ts', import.meta.url),
-  `// Generated by scripts/generate-puzzles.ts. Do not edit by hand.
+let out = `// Generated by scripts/generate-puzzles.ts. Do not edit by hand.
+import type { Difficulty } from './difficulty'
 import type { Puzzle } from './puzzle'
 
-function fromRows(id: string, rows: string[]): Puzzle {
+function fromRows(id: string, difficulty: Difficulty, rows: string[]): Puzzle {
   return {
     id,
     width: rows[0].length,
     height: rows.length,
+    difficulty,
     clues: rows.join('').split('').map((c) => (c === '.' ? null : Number(c))),
   }
 }
 
+/** Built-in puzzles, easiest first. */
 export const PUZZLES: Puzzle[] = [
-${body}
-]
-`,
-)
+`
+for (const [d, w, h] of SET) {
+  const t = performance.now()
+  const p = generate({ width: w, height: h, difficulty: d, seed: 2026 + w * 100 + h })
+  const g = grade(p)
+  if (g?.difficulty !== d) throw new Error(`${d} ${w}x${h} graded ${g?.difficulty}`)
+  console.log(`${d} ${w}x${h}: ${((performance.now() - t) / 1000).toFixed(2)}s`)
+  const rows: string[] = []
+  for (let y = 0; y < h; y++) rows.push(p.clues.slice(y * w, y * w + w).map((c) => (c == null ? '.' : c)).join(''))
+  out += `  fromRows('b-${d}-${w}x${h}', '${d}', [\n${rows.map((r) => `    '${r}',`).join('\n')}\n  ]),\n`
+}
+out += ']\n'
+writeFileSync(new URL('../src/engine/puzzles.ts', import.meta.url), out)

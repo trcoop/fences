@@ -63,3 +63,12 @@
 .btn.ghost {
   background: var(--bg-2);
 }
+.btn.danger {
+  background: var(--bad);
+  color: var(--bad-ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}

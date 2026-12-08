@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { cellEdges } from '../../engine/board'
 import { findProblems } from '../../engine/problems'
@@ -52,6 +52,20 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
       setRipple({ edge, key: Date.now() })
     }
   }
+
+  // iOS Safari: keep drags and double taps from selecting text, zooming the page
+  // or opening the callout menu. Taps, pans and pinches run on pointer events,
+  // which still fire when the touch defaults are prevented.
+  useEffect(() => {
+    const el = ref.current!
+    const stop = (e: Event) => e.preventDefault()
+    const opts = { passive: false }
+    const events = ['selectstart', 'contextmenu', 'dblclick', 'touchstart', 'touchmove', 'gesturestart'] as const
+    for (const t of events) el.addEventListener(t, stop, opts)
+    return () => {
+      for (const t of events) el.removeEventListener(t, stop)
+    }
+  }, [])
 
   const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt })
   useWheelZoom({ ref, board, vp, viewRef, move, local })
