@@ -12,11 +12,14 @@ const unlockedKey = (level: number) => `${PREFIX}lesson-unlocked:${level}`
 const seenKey = (level: number) => `${PREFIX}lesson-seen:${level}`
 const noteKey = (level: number) => `${PREFIX}lesson-note:${level}`
 
-const allSolved = (level: number) =>
-  PUZZLES.filter((p) => p.difficulty === DIFFICULTIES[level]).every((p) => {
+/** False while a level has no built-in puzzles. */
+const allSolved = (level: number) => {
+  const set = PUZZLES.filter((p) => p.difficulty === DIFFICULTIES[level])
+  return set.length > 0 && set.every((p) => {
     const { game, solved } = loadGame(p)
     return puzzleStatus(p, game.marks, solved) === 'solved'
   })
+}
 
 export function isUnlocked(level: number): boolean {
   if (level === 0 || read(unlockedKey(level)) === '1') return true

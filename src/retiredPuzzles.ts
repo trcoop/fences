@@ -14,7 +14,7 @@ function fromRows(id: string, difficulty: Difficulty, rows: string[]): Puzzle {
 }
 
 export const RETIRED_PUZZLES: Puzzle[] = [
-  fromRows('b-hard-30x30', 'hard', [
+  fromRows('b-hard-30x30', 'medium', [
     '........0...2.11.122...1...1.2',
     '.........01..........23..0.1.1',
     '.....0.0.2.....0.00222....3222',

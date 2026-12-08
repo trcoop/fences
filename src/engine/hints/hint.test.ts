@@ -79,7 +79,7 @@ describe('hintFor', () => {
 
 describe('following hints solves every built-in level', () => {
   // The smallest built-in puzzle of each difficulty.
-  const picks = ['beginner', 'medium', 'hard', 'expert'].map((d) => PUZZLES.find((q) => q.difficulty === d)!)
+  const picks = ['beginner', 'easy', 'medium', 'hard', 'expert'].map((d) => PUZZLES.find((q) => q.difficulty === d)!)
   for (const p of picks)
     it(p.id, () => {
       const sol = solutionOf(p)!

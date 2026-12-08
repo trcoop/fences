@@ -122,7 +122,7 @@ const BROKEN_REASONS = {
 }
 
 function fiftyHint(p: Puzzle, closed: Ctx, trivial: Placement[]): FiftyHint | null {
-  const solver = new Solver(p, { level: 3, lookLength: 12, lookCount: Infinity }).startFrom(closed, [])
+  const solver = new Solver(p, { level: 4, lookLength: 12, lookCount: Infinity }).startFrom(closed, [])
   const ff = solver.fiftyFifty()
   if (!ff) return null
   const steps: ChainStep[] = ff.steps.map((s) => ({ ruleId: s.ruleId, moves: s.edges, cells: s.cells }))

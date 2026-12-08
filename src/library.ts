@@ -1,6 +1,7 @@
 import { DIFFICULTIES, type Difficulty } from './engine/difficulty'
 import { MAX_SIZE, MIN_SIZE } from './engine/generate'
 import type { Puzzle } from './engine/puzzle'
+import { migrateLevels } from './migrate'
 import { removeGame } from './storage'
 
 /**
@@ -9,6 +10,8 @@ import { removeGame } from './storage'
  */
 const KEY = 'fences:v1:generated'
 
+// Saved difficulties must be renamed before anything reads them.
+migrateLevels()
 let list: Puzzle[] = load()
 const listeners = new Set<() => void>()
 

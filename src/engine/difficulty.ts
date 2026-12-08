@@ -1,9 +1,10 @@
-export type Difficulty = 'beginner' | 'medium' | 'hard' | 'expert'
+export type Difficulty = 'beginner' | 'easy' | 'medium' | 'hard' | 'expert'
 
-export const DIFFICULTIES: Difficulty[] = ['beginner', 'medium', 'hard', 'expert']
+export const DIFFICULTIES: Difficulty[] = ['beginner', 'easy', 'medium', 'hard', 'expert']
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   beginner: 'Beginner',
+  easy: 'Easy',
   medium: 'Medium',
   hard: 'Hard',
   expert: 'Expert',
@@ -38,11 +39,13 @@ export function allowance(d: Difficulty, cells: number): Allowance {
   switch (d) {
     case 'beginner':
       return { level: 0, lookLength: 0, lookCount: 0 }
-    case 'medium':
+    case 'easy':
       return { level: 1, lookLength: 0, lookCount: 0 }
+    case 'medium':
+      return { level: 2, lookLength: 0, lookCount: 0 }
     case 'hard':
-      return { level: 2, lookLength: LOOKAHEAD.hardMaxLength, lookCount: per(LOOKAHEAD.hardPer100Cells) }
+      return { level: 3, lookLength: LOOKAHEAD.hardMaxLength, lookCount: per(LOOKAHEAD.hardPer100Cells) }
     case 'expert':
-      return { level: 3, lookLength: LOOKAHEAD.expertMaxLength, lookCount: per(LOOKAHEAD.expertPer100Cells) }
+      return { level: 4, lookLength: LOOKAHEAD.expertMaxLength, lookCount: per(LOOKAHEAD.expertPer100Cells) }
   }
 }

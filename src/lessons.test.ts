@@ -31,10 +31,12 @@ describe('lesson unlocking', () => {
     expect(unlockedLevels()).toEqual([0])
     save(last, true)
     expect(unlockedLevels()).toEqual([0, 1])
-    of('medium').forEach((p) => save(p, true))
+    of('easy').forEach((p) => save(p, true))
     expect(unlockedLevels()).toEqual([0, 1, 2])
-    of('hard').forEach((p) => save(p, true))
+    of('medium').forEach((p) => save(p, true))
     expect(unlockedLevels()).toEqual([0, 1, 2, 3])
+    of('hard').forEach((p) => save(p, true))
+    expect(unlockedLevels()).toEqual([0, 1, 2, 3, 4])
   })
 
   it('never re-locks when progress is cleared or removed', () => {

@@ -12,8 +12,9 @@ const OPTIONS_KEY = 'fences:v1:new-options'
 
 const ABOUT: Record<Difficulty, string> = {
   beginner: 'Every step follows from one number or one dot.',
-  medium: 'Common patterns: corners, pairs of 3s, lines running into 1s and 3s.',
-  hard: 'Look further: whole-loop and inside/outside reasoning, a few short 50/50s.',
+  easy: 'Common patterns: corners, pairs of 3s, lines running into 1s and 3s.',
+  medium: 'Look further: whole-loop and inside/outside reasoning.',
+  hard: 'Follow chains across several numbers, and a few short 50/50s.',
   expert: 'More 50/50s, and longer ones to think through.',
 }
 
@@ -30,7 +31,7 @@ function loadOptions(): Options {
   } catch {
     // Fall through to defaults.
   }
-  return { w: '10', h: '10', difficulty: 'medium' }
+  return { w: '10', h: '10', difficulty: 'easy' }
 }
 
 const valid = (s: string) => /^\d+$/.test(s) && Number(s) >= MIN_SIZE && Number(s) <= MAX_SIZE

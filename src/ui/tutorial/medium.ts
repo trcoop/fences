@@ -3,33 +3,21 @@ import type { Step } from './types'
 
 export const MEDIUM: Step[] = [
   {
-    title: ruleName('closed-corner'),
-    text: 'The loop can’t leave this corner, so it must turn through it. A 3 can’t skip two sides: draw both corner sides. (For a 1, x both.)',
-    praise: 'Exactly!',
-    board: ruleBoard('closed-corner', 'h 0,0=l v 0,0=l'),
+    title: ruleName('no-early-loop'),
+    text: 'Joining these two ends would make a little loop and leave the 1 out. Put an x there.',
+    praise: 'Right. Only one loop!',
+    board: ruleBoard('no-early-loop', 'h 1,2=x'),
   },
   {
-    title: ruleName('line-into-3'),
-    text: 'A line touches a corner of this 3. Draw the two far sides, and x the way up from that corner.',
-    praise: 'Great!',
-    board: ruleBoard('line-into-3', 'h 1,2=l v 2,1=l v 1,0=x'),
+    title: ruleName('line-into-2'),
+    text: 'You need two things: a line into a 2, AND an x on the way past it. A line alone is not enough, it could turn away. With both, the loop must leave the far corner by one of its outside edges. Down is x: draw the other.',
+    praise: 'Tricky one. Well done!',
+    board: ruleBoard('line-into-2', 'h 2,2=l'),
   },
   {
-    title: ruleName('line-into-1'),
-    text: 'The line at the corner must go along the 1. That is its one line, so x the two far sides.',
-    praise: 'Yes!',
-    board: ruleBoard('line-into-1', 'h 1,2=x v 2,1=x'),
-  },
-  {
-    title: ruleName('adjacent-3s'),
-    text: 'Draw the side the 3s share and both far sides. Then x the two sides that carry straight on from the middle line.',
-    praise: 'Super. You’ll see this one a lot.',
-    board: ruleBoard('adjacent-3s', 'v 1,1=l v 2,1=l v 3,1=l v 2,0=x v 2,2=x'),
-  },
-  {
-    title: ruleName('diagonal-3s'),
-    text: 'These 3s touch at a corner. Each one needs its two sides farthest from the other. Draw all four.',
-    praise: 'You’re ready for Medium!',
-    board: ruleBoard('diagonal-3s', 'h 1,1=l v 1,1=l h 2,3=l v 3,2=l'),
+    title: ruleName('inside-outside'),
+    text: 'Both middle squares have a line between them and the outside, so both are inside the loop. No line goes between two insides: x the side they share.',
+    praise: 'Yes! Inside next to inside means x.',
+    board: { ...ruleBoard('inside-outside', 'h 1,1=x'), show: { cells: [1, 4] } },
   },
 ]

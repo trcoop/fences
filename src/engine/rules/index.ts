@@ -38,7 +38,7 @@ export const LOOKAHEAD_RULE = {
   name: '50/50',
   explain:
     'Try one way: assume this mark and follow the rules for a few steps. It leads to a contradiction, so the other way must be right.',
-  level: 2,
+  level: 3,
 }
 
 export const ruleById = (id: string) => RULES.find((r) => r.id === id) ?? (id === LOOKAHEAD_RULE.id ? LOOKAHEAD_RULE : undefined)

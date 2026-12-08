@@ -59,7 +59,7 @@ export const PUZZLES: Puzzle[] = [
     '221222.1.2.2.0.',
     '.33....3...3...',
   ]),
-  fromRows('b-medium-7x7', 'medium', [
+  fromRows('b-medium-7x7', 'easy', [
     '.3.1.1.',
     '.3111..',
     '...2.3.',
@@ -68,7 +68,7 @@ export const PUZZLES: Puzzle[] = [
     '02...2.',
     '.0.131.',
   ]),
-  fromRows('b-medium-10x10', 'medium', [
+  fromRows('b-medium-10x10', 'easy', [
     '.332...3..',
     '.0111111.3',
     '...222..3.',
@@ -80,7 +80,7 @@ export const PUZZLES: Puzzle[] = [
     '..11.0.0.2',
     '3.2233.2..',
   ]),
-  fromRows('b-medium-15x15', 'medium', [
+  fromRows('b-medium-15x15', 'easy', [
     '...222..3...31.',
     '2312...1....10.',
     '...2232..31...0',
@@ -97,7 +97,7 @@ export const PUZZLES: Puzzle[] = [
     '.....2.122.200.',
     '.3312..3...3...',
   ]),
-  fromRows('b-medium-20x20', 'medium', [
+  fromRows('b-medium-20x20', 'easy', [
     '2.11..1..2..13.12..1',
     '1..0.1.1.021.2.1..33',
     '2.01.2..20.3.1.0..2.',
@@ -119,7 +119,7 @@ export const PUZZLES: Puzzle[] = [
     '00.1.....1..........',
     '.1.22..222310.......',
   ]),
-  fromRows('b-hard-10x10', 'hard', [
+  fromRows('b-hard-10x10', 'medium', [
     '.332...3..',
     '.0111111.3',
     '........3.',
