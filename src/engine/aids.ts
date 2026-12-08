@@ -72,3 +72,15 @@ export function findMistakes(marks: Mark[], solution: Mark[]): number[] {
   marks.forEach((m, e) => m !== 0 && m !== solution[e] && out.push(e))
   return out
 }
+
+/**
+ * Is clue cell `c` finished (for dimming)? It has exactly its number of lines;
+ * a 0 counts only once all four sides are crossed.
+ */
+export function clueFinished(p: Puzzle, marks: Mark[], c: number): boolean {
+  const clue = p.clues[c]
+  if (clue == null) return false
+  const es = cellEdges(p.width, p.height, c % p.width, Math.floor(c / p.width))
+  if (clue === 0) return es.every((e) => marks[e] === 2)
+  return es.filter((e) => marks[e] === 1).length === clue
+}

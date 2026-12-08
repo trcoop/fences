@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
-import { cellEdges } from '../../engine/board'
+import { clueFinished } from '../../engine/aids'
 import { findProblems } from '../../engine/problems'
 import { BoardArt } from './BoardArt'
 import { Feedback } from './Feedback'
@@ -108,9 +108,7 @@ function feedbackKeys(p: Puzzle, marks: Mark[]): string[] {
   const keys = [...cells.map((c) => `c${c}`), ...dots.map((d) => `d${d}`), ...loop.map((e) => `l${e}`)]
   const bad = new Set(cells)
   p.clues.forEach((clue, c) => {
-    if (clue == null || bad.has(c)) return
-    const lines = cellEdges(p.width, p.height, c % p.width, Math.floor(c / p.width)).filter((e) => marks[e] === 1).length
-    if (lines === clue) keys.push(`k${c}`)
+    if (clue != null && !bad.has(c) && clueFinished(p, marks, c)) keys.push(`k${c}`)
   })
   return keys
 }
