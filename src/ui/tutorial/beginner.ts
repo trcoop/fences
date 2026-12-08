@@ -35,12 +35,6 @@ export const BEGINNER: Step[] = [
     board: { puzzle: puzzle(2, 1, [null, null]), start: blank(2, 1), done: (_, s) => s.line && s.cross && s.cleared },
   },
   {
-    title: 'Why x’s help',
-    text: 'The 0 wants no lines. Put an x on its two empty sides (tap twice). Now where can the line go? Draw it.',
-    praise: 'See? The x’s showed you where the line had to go.',
-    board: moveBoard(why, parseMarks(2, 2, 'v 1,0=x h 1,1=x v 1,1=l'), { show: { dots: [why.at] } }),
-  },
-  {
     title: 'The number is full',
     text: 'This 2 already has 2 lines. Put an x on its other sides.',
     praise: 'Yes! No more lines for that 2.',
@@ -69,6 +63,12 @@ export const BEGINNER: Step[] = [
     text: 'A line can’t just stop. This one has only one way to go. Draw it.',
     praise: 'You know all the Beginner tricks!',
     board: ruleBoard('dot-continue', 'v 1,1=l'),
+  },
+  {
+    title: 'Put it together',
+    text: 'Here is why x’s help. The 0 wants no lines. Put an x on its two empty sides (tap twice). Now where can the line go? Draw it.',
+    praise: 'See? The x’s showed you where the line had to go.',
+    board: moveBoard(why, parseMarks(2, 2, 'v 1,0=x h 1,1=x v 1,1=l'), { show: { dots: [why.at] } }),
   },
   {
     title: 'Zoom and move',
