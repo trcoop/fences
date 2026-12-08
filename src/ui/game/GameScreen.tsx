@@ -5,7 +5,7 @@ import { hasPlayerMarks } from '../../engine/zeros'
 import { countLines } from '../../progress'
 import { Board } from '../board/Board'
 import { IconButton } from '../components/IconButton'
-import { SettingsIcon } from '../components/icons'
+import { SettingsIcon, UndoToIcon } from '../components/icons'
 import { TopBar } from '../components/TopBar'
 import { puzzleName } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
@@ -13,12 +13,14 @@ import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
 import { LevelNote } from './LevelNote'
 import { useTimer } from './useTimer'
-import { ActionRow } from './ActionRow'
-import { HistoryRow } from './HistoryRow'
-import { MarkRow } from './MarkRow'
 import { RestartSheet } from './RestartSheet'
 import { CheckResult } from './CheckResult'
+import { CheckpointControls } from './CheckpointControls'
+import { Pill } from './Pill'
+import { LockPill } from './LockPill'
+import { MainTools } from './MainTools'
 import { Toolbar } from './Toolbar'
+import { ViewControls } from './ViewControls'
 import { useAllowance } from './useAllowance'
 import { useGame } from './useGame'
 import { useMistakeCheck } from './useMistakeCheck'
@@ -49,13 +51,11 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     timer.aid()
     fn()
   }
-  const [markOpen, setMarkOpen] = useState(false)
   const mistakes = {
     ...checker,
     check: aided(() => {
       if (solved || allow.checksLeft === 0) return
       hints.close()
-      setMarkOpen(false)
       checker.check(g.settle())
     }),
   }
@@ -64,14 +64,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     timer.shorten(dropped)
     allow.shorten(dropped)
     checker.dismiss()
-    setMarkOpen(false)
   }
   const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
   const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
     hint.close()
-    setMarkOpen(false)
     fn(...a)
   }
   const toggleHint = useCallback(() => (hint.state.kind === 'closed' ? hint.show() : hint.close()), [hint])
@@ -85,12 +83,19 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const [zoom, setZoom] = useState<{ dir: 1 | -1; key: number }>()
   const zoomIn = useCallback(() => setZoom((z) => ({ dir: 1, key: (z?.key ?? 0) + 1 })), [])
   const zoomOut = useCallback(() => setZoom((z) => ({ dir: -1, key: (z?.key ?? 0) + 1 })), [])
-  const undo = useCallback(() => (hint.close(), setMarkOpen(false), g.undo()), [hint, g])
-  const redo = useCallback(() => (hint.close(), setMarkOpen(false), g.redo()), [hint, g])
-  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: markOpen ? () => setMarkOpen(false) : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
+  const undo = useCallback(() => (hint.close(), g.undo()), [hint, g])
+  const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
+  const result = mistakes.result
+  const checkpoint = useCallback(() => (mistakes.dismiss(), hint.close(), g.checkpoint()), [mistakes, hint, g])
+  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
+  const { locked } = game
+  const awayFromLock = !!locked && game.marks.some((m, e) => m !== locked[e])
+  const toLock = closing(g.toLock)
+  // Beside Checkpoint, the lock action that fits now; none while a checkpoint is open (Revert or Keep it first).
+  const lockPill = level > 0 ? null : result?.correct ? <LockPill kind="lock" onClick={lockIn} /> : awayFromLock ? <LockPill kind="back" onClick={toLock} /> : null
 
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
@@ -150,41 +155,43 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
       </div>
 
       <Toolbar
-        top={
-          mistakes.result?.shown && !solved ? (
+        context={
+          solved ? null : result?.shown ? (
             <CheckResult
-              correct={mistakes.result.correct}
-              onLock={lockIn}
-              onToLock={game.locked ? closing(g.toLock) : undefined}
-              onClose={mistakes.dismiss}
-            />
-          ) : markOpen && !solved ? (
-            <MarkRow
-              level={level}
-              onCheckpoint={closing(g.checkpoint)}
-              onRevert={closing(g.returnToCheckpoint)}
-              onKeep={closing(g.keepCheckpoint)}
-              onLock={mistakes.result?.correct ? lockIn : undefined}
-              onToLock={game.locked ? closing(g.toLock) : undefined}
-              onClose={() => setMarkOpen(false)}
+              correct={result.correct}
+              action={
+                result.correct ? (
+                  <LockPill kind="lock" onClick={lockIn} />
+                ) : result.correct === false && awayFromLock ? (
+                  <LockPill kind="back" onClick={toLock} />
+                ) : result.correct === false && level > 0 ? (
+                  <Pill label="Revert" icon={<UndoToIcon />} level={level} onClick={closing(g.returnToCheckpoint)} />
+                ) : null
+              }
             />
           ) : (
-            <ActionRow
-              canEdit={!solved}
-              canRestart={canRestart}
-              hintOn={hint.state.kind !== 'closed'}
-              hintsLeft={allow.hintsLeft}
-              checksLeft={allow.checksLeft}
-              level={level}
-              onHint={toggleHint}
-              onCheck={mistakes.check}
-              onMark={() => setMarkOpen(true)}
-              onRestart={askRestart}
-            />
+            <>
+              <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
+              {lockPill}
+            </>
           )
         }
-        bottom={
-          <HistoryRow canUndo={canUndo(game)} canRedo={canRedo(game)} onUndo={undo} onRedo={redo} onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />
+        view={<ViewControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />}
+        tools={
+          <MainTools
+            canEdit={!solved}
+            canRestart={canRestart}
+            canUndo={canUndo(game)}
+            canRedo={canRedo(game)}
+            hintOn={hint.state.kind !== 'closed'}
+            hintsLeft={allow.hintsLeft}
+            checksLeft={allow.checksLeft}
+            onRestart={askRestart}
+            onHint={toggleHint}
+            onCheck={mistakes.check}
+            onUndo={undo}
+            onRedo={redo}
+          />
         }
       />
 

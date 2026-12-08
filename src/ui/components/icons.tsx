@@ -64,3 +64,6 @@ export const LockIcon = () => (
 export const UndoToIcon = () => (
   <svg {...base}><path d="M5 4v16" /><path d="M20 12H9" /><path d="m13 8-4 4 4 4" /></svg>
 )
+export const AlertIcon = () => (
+  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5" /><path d="M12 16.5h.01" /></svg>
+)

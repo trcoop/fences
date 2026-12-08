@@ -1,32 +1,30 @@
+import type { ReactNode } from 'react'
+import { AlertIcon, CheckCircleIcon, HelpIcon } from '../components/icons'
+
 interface Props {
   /** Null if the puzzle has no single answer to check against. */
   correct: boolean | null
-  onLock: () => void
-  /** Present when there is a lock to go back to. */
-  onToLock?: () => void
-  onClose: () => void
+  /** The one thing to do next, if any. */
+  action?: ReactNode
 }
 
 const TEXT = { true: 'All correct', false: 'Something’s wrong', null: 'Can’t be checked' }
+const ICON = { true: <CheckCircleIcon />, false: <AlertIcon />, null: <HelpIcon /> }
+const TONE = { true: 'is-good', false: 'is-bad', null: '' }
 
-/** What Check found, with the one thing to do next. Never says which marks. */
-export function CheckResult({ correct, onLock, onToLock, onClose }: Props) {
+/**
+ * What Check found, never which marks, in the context line. It stays until the
+ * board changes; there is nothing to close.
+ */
+export function CheckResult({ correct, action }: Props) {
+  const k = `${correct}` as const
   return (
-    <div className="tray" role="status">
-      <strong className={correct === false ? 'tray-text is-bad' : 'tray-text'}>{TEXT[`${correct}`]}</strong>
-      {correct && (
-        <button className="cp-btn primary" onClick={onLock}>
-          Lock it in
-        </button>
-      )}
-      {correct === false && onToLock && (
-        <button className="cp-btn primary" onClick={onToLock}>
-          Back to lock
-        </button>
-      )}
-      <button className="tray-close" onClick={onClose} aria-label="Dismiss">
-        ×
-      </button>
-    </div>
+    <>
+      <strong className={`check-result ${TONE[k]}`} role="status">
+        {ICON[k]}
+        {TEXT[k]}
+      </strong>
+      {action}
+    </>
   )
 }

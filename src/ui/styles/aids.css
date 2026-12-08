@@ -1,4 +1,4 @@
-/* ---------- Board wrapper, check result ---------- */
+/* ---------- Board wrapper ---------- */
 
 .board-wrap {
   flex: 1;
@@ -6,47 +6,6 @@
   display: flex;
   flex-direction: column;
   position: relative;
-}
-
-.cp-btn {
-  white-space: nowrap;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 13px;
-  font-size: 15px;
-  font-weight: 650;
-  background: var(--bg-2);
-  transition: transform 0.1s;
-}
-.cp-btn.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.cp-btn:active {
-  transform: scale(0.96);
-}
-
-.tray {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.tray-text {
-  flex: 1;
-  padding-left: 10px;
-  font-size: 15px;
-  white-space: nowrap;
-}
-.tray-text.is-bad {
-  color: var(--bad);
-}
-.tray-close {
-  width: 40px;
-  height: 40px;
-  font-size: 22px;
-  color: var(--ink-2);
 }
 
 /* ---------- Modal sheet and settings ---------- */

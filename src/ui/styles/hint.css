@@ -13,7 +13,7 @@
   }
   .play .hint-panel {
     width: min(340px, 40vw);
-    max-height: none;
+    max-height: calc(100% - 16px);
     margin: 8px 12px 8px 0;
     align-self: center;
   }

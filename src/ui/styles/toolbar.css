@@ -1,59 +1,54 @@
+/* ---------- Toolbar: a context line over the main tools ---------- */
+
 .toolbar {
+  --pill-bg: color-mix(in srgb, var(--ink) 7%, transparent);
   flex: none;
   align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 6px 12px calc(10px + var(--safe-b));
-  width: min(420px, calc(100% - 24px));
-  padding: 6px;
-  border-radius: 22px;
+  width: min(440px, calc(100% - 20px - var(--safe-l) - var(--safe-r)));
+  margin: 4px 0 calc(8px + var(--safe-b));
+  padding: 2px 6px 4px;
+  border-radius: 26px;
   background: var(--surface);
   box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
   position: relative;
   z-index: 2;
 }
-/* Fixed row heights: swapping the top row must never move the board. */
-.tool-top,
-.tool-bottom {
+
+/* Fixed heights: what the lines hold may change, the board never moves. */
+.tool-context {
+  height: 46px;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  padding-left: 4px;
+  border-bottom: 1px solid var(--hair);
 }
-.tool-top {
-  height: 52px;
-}
-.tool-top .tool {
-  height: 52px;
-}
-.tool-top .tool,
-.tool-bottom .tool {
-  flex: 1 1 0;
-}
-.tool-bottom .tool {
-  background: var(--bg-2);
-}
-.tool-bottom .tool.tool-small {
-  flex: 0 0 46px;
-  background: none;
-}
-.tool-small span {
-  display: none;
-}
-.tool-top .tray-close {
-  flex: none;
-  width: 34px;
-  height: 52px;
-}
-.tool-level {
-  color: #fff;
-}
-.tool-level.lv1 { background: var(--lv1); }
-.tool-level.lv2 { background: var(--lv2); }
-.tool-level.lv3 { background: var(--lv3); }
-.tool-level.lv4 { background: var(--lv4); }
-.tool {
+.tool-context-items {
+  flex: 1;
   min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tool-view {
+  flex: none;
+  display: flex;
+}
+.tool-main {
   height: 58px;
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
+/* ----- Main tools ----- */
+
+.tool {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -61,48 +56,177 @@
   gap: 3px;
   border-radius: 16px;
   color: var(--ink);
-  transition: background 0.15s, opacity 0.2s, transform 0.1s;
+  transition: background 0.15s, opacity 0.2s;
 }
-/* Zoom buttons: for a mouse or trackpad; touch screens pinch. */
-@media not all and (pointer: fine) {
-  .tool.tool-fine {
-    display: none;
-  }
+.tool-icon {
+  position: relative;
+  display: grid;
+  transition: transform 0.12s;
 }
-.tool span {
-  font-size: 11.5px;
-  white-space: nowrap;
+.tool-label {
+  font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--ink-2);
 }
+.tool:active:not(:disabled) .tool-icon {
+  transform: scale(0.88);
+}
 .tool:active:not(:disabled) {
-  background: var(--bg-2);
-  transform: scale(0.95);
+  background: var(--pill-bg);
 }
 @media (hover: hover) {
   .tool:hover:not(:disabled) {
-    background: var(--bg-2);
+    background: var(--pill-bg);
   }
+}
+.tool[aria-pressed='true'] {
+  color: var(--accent);
+}
+.tool[aria-pressed='true'] .tool-label {
+  color: var(--accent);
 }
 .tool:disabled {
   opacity: 0.3;
   cursor: default;
 }
-.tool {
-  position: relative;
-}
 /* How many are left (limited levels only). */
-.tool-left {
+.tool-count {
   position: absolute;
-  top: 3px;
-  right: calc(50% - 26px);
+  top: -6px;
+  left: 16px;
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
   border-radius: 9px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 11px;
+  background: var(--ink-2);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--surface);
+  font-size: 10.5px;
+  font-weight: 700;
   line-height: 17px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.tool-sep {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  margin: 0 2px;
+  background: var(--hair);
+}
+
+/* ----- Context line: pills, the check result, view buttons ----- */
+
+.pill {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+}
+.pill-face {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px 0 10px;
+  border-radius: 17px;
+  background: var(--pill-bg);
+  font-size: 14px;
+  font-weight: 620;
+  white-space: nowrap;
+  transition: transform 0.12s, background 0.15s;
+}
+.pill-face svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.pill:active .pill-face {
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  .pill:hover .pill-face {
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
+  }
+}
+.pill.is-primary .pill-face {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Checkpoint pills wear the colour the level's marks are drawn in. */
+.pill.lv1 { --tone: var(--lv1); }
+.pill.lv2 { --tone: var(--lv2); }
+.pill.lv3 { --tone: var(--lv3); }
+.pill.lv4 { --tone: var(--lv4); }
+.pill.is-level {
+  color: var(--tone);
+}
+.pill.is-level .pill-face {
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+@media (hover: hover) {
+  .pill.is-level:hover .pill-face {
+    background: color-mix(in srgb, var(--tone) 20%, transparent);
+  }
+}
+.pill-level {
+  font-variant-numeric: tabular-nums;
+}
+
+.check-result {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px 0 6px;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  animation: fade-in 0.2s ease-out;
+}
+.check-result svg {
+  flex: none;
+}
+.check-result.is-good {
+  color: var(--win);
+}
+.check-result.is-bad {
+  color: var(--bad);
+}
+.check-result + .pill {
+  margin-left: auto;
+}
+
+.view-btn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--ink-2);
+  transition: background 0.15s;
+}
+.view-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.view-btn:active {
+  background: var(--pill-bg);
+}
+@media (hover: hover) {
+  .view-btn:hover {
+    background: var(--pill-bg);
+    color: var(--ink);
+  }
+}
+/* Zoom buttons: for a mouse or trackpad; touch screens pinch. */
+@media not all and (pointer: fine) {
+  .view-btn.is-fine {
+    display: none;
+  }
 }

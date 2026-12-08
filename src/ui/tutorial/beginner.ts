@@ -68,6 +68,6 @@ export const BEGINNER: Step[] = [
   },
   {
     title: 'Helpers',
-    text: 'Stuck? Ask for a Hint. Check says whether your marks are right; if they are, you can lock them in. Mark saves a checkpoint to try something and come back. Above Beginner, hints and wrong checks are limited. Big board? Pinch, or use + and − on a computer, to zoom. Settings has this lesson again.',
+    text: 'Stuck? Ask for a Hint. Check says whether your marks are right; if they are, you can lock them in. Checkpoint saves your place so you can try something, then Revert or Keep it. Above Beginner, hints and wrong checks are limited. Big board? Pinch, or use + and − on a computer, to zoom. Settings has this lesson again.',
   },
 ]

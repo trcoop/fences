@@ -1,14 +1,22 @@
 @media (max-width: 380px) {
   .toolbar {
-    padding: 4px;
+    padding-left: 4px;
+    padding-right: 4px;
   }
-  .tool-top,
-  .tool-bottom {
-    gap: 0;
+  .pill-face {
+    padding: 0 11px 0 9px;
+    font-size: 13.5px;
   }
-  .tool span {
-    font-size: 10px;
-    letter-spacing: -0.01em;
+  .tool-context-items {
+    gap: 4px;
+  }
+  /* A check result and its action share the line: text only. */
+  .check-result {
+    font-size: 14px;
+  }
+  .check-result svg,
+  .check-result + .pill svg {
+    display: none;
   }
 }
 
@@ -25,27 +33,32 @@
   .game .topbar p {
     display: block;
   }
-  /* The two rows sit side by side. */
+  /* The two lines sit side by side, icons only in the main tools. */
   .toolbar {
     flex-direction: row;
-    width: min(600px, calc(100% - 24px));
+    align-items: center;
+    width: min(760px, calc(100% - 20px - var(--safe-l) - var(--safe-r)));
     margin-bottom: calc(6px + var(--safe-b));
-    padding: 4px;
+    padding: 0 4px 0 6px;
   }
-  .tool-top,
-  .tool-bottom {
-    flex: 1 1 0;
-    height: 40px;
+  .tool-context {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border-bottom: 0;
+    border-right: 1px solid var(--hair);
+    padding-right: 2px;
   }
-  .tool,
-  .tool-top .tool,
-  .tool-top .tray-close {
-    height: 40px;
+  .tool-main {
+    flex: none;
+    height: 48px;
+    padding: 0 0 0 4px;
   }
-  .tool span {
+  .tool {
+    flex: 0 0 48px;
+    height: 44px;
+  }
+  .tool-label {
     display: none;
-  }
-  .tool-left {
-    top: 0;
   }
 }

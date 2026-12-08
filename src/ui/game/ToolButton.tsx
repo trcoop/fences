@@ -1,11 +1,25 @@
 import type { ReactNode } from 'react'
 
-export function ToolButton(props: { label: string; onClick: () => void; disabled?: boolean; pressed?: boolean; fineOnly?: boolean; small?: boolean; left?: number; children: ReactNode }) {
+interface Props {
+  label: string
+  onClick: () => void
+  disabled?: boolean
+  pressed?: boolean
+  /** How many are left; not shown when unlimited. */
+  left?: number
+  children: ReactNode
+}
+
+/** A main toolbar button: icon over a short label, with an optional count. */
+export function ToolButton({ label, onClick, disabled, pressed, left, children }: Props) {
+  const counted = left !== undefined && Number.isFinite(left)
   return (
-    <button className={['tool', props.fineOnly && 'tool-fine', props.small && 'tool-small'].filter(Boolean).join(' ')} onClick={props.onClick} disabled={props.disabled} aria-label={props.left !== undefined && Number.isFinite(props.left) ? `${props.label}, ${props.left} left` : props.label} aria-pressed={props.pressed}>
-      {props.children}
-      <span>{props.label}</span>
-      {props.left !== undefined && Number.isFinite(props.left) && <b className="tool-left">{props.left}</b>}
+    <button className="tool" onClick={onClick} disabled={disabled} aria-label={counted ? `${label}, ${left} left` : label} aria-pressed={pressed}>
+      <span className="tool-icon">
+        {children}
+        {counted && <b className="tool-count">{left}</b>}
+      </span>
+      <span className="tool-label">{label}</span>
     </button>
   )
 }
