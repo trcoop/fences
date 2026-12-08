@@ -17,6 +17,7 @@ import { useTimer } from './useTimer'
 import { CheckpointBar } from './CheckpointBar'
 import { RestartSheet } from './RestartSheet'
 import { Toolbar } from './Toolbar'
+import { useAllowance } from './useAllowance'
 import { useGame } from './useGame'
 import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
@@ -38,14 +39,15 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
   const timer = useTimer(puzzle, game, solved)
-  const checker = useMistakeCheck(puzzle, game.marks)
-  const hints = useHint(puzzle, game.marks, g.place)
+  const allow = useAllowance(puzzle, game)
+  const checker = useMistakeCheck(puzzle, game.marks, allow.useCheck)
+  const hints = useHint(puzzle, game.marks, g.place, allow.useHint)
   // Using either one marks the time as helped.
   const aided = (fn: () => void) => () => {
     timer.aid()
     fn()
   }
-  const mistakes = { ...checker, check: aided(checker.check) }
+  const mistakes = { ...checker, check: aided(() => allow.checksLeft > 0 && checker.check()) }
   const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
@@ -143,6 +145,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         onHint={toggleHint}
+        hintsLeft={allow.hintsLeft}
+        checksLeft={allow.checksLeft}
         hintOn={hint.state.kind !== 'closed'}
       />
 
@@ -154,6 +158,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           onRestart={() => {
             hint.close()
             timer.restart(restartGame(game).past.length)
+            allow.restart(restartGame(game).past.length)
             g.restart()
             setConfirmRestart(false)
           }}

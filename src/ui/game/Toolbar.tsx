@@ -14,6 +14,8 @@ interface Props {
   onZoomOut: () => void
   onHint: () => void
   hintOn: boolean
+  hintsLeft: number
+  checksLeft: number
 }
 
 export function Toolbar(props: Props) {
@@ -28,10 +30,10 @@ export function Toolbar(props: Props) {
       <ToolButton label="Checkpoint" onClick={props.onCheckpoint} disabled={!props.canEdit}>
         <FlagIcon />
       </ToolButton>
-      <ToolButton label="Check" onClick={props.onCheck} disabled={!props.canEdit}>
+      <ToolButton label="Check" onClick={props.onCheck} disabled={!props.canEdit || props.checksLeft === 0} left={props.checksLeft}>
         <CheckCircleIcon />
       </ToolButton>
-      <ToolButton label="Hint" onClick={props.onHint} disabled={!props.canEdit} pressed={props.hintOn}>
+      <ToolButton label="Hint" onClick={props.onHint} disabled={!props.canEdit} pressed={props.hintOn} left={props.hintsLeft}>
         <BulbIcon />
       </ToolButton>
       <ToolButton label="Zoom out" onClick={props.onZoomOut} fineOnly>

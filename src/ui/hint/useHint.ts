@@ -5,20 +5,23 @@ import type { Mark, Puzzle } from '../../engine/puzzle'
 import { cachedSolution } from '../game/solution'
 import { hintStages } from './hintStages'
 
-type State = { kind: 'closed' } | { kind: 'open'; hint: Hint; stage: number; key: number } | { kind: 'done' | 'none' }
+type State = { kind: 'closed' } | { kind: 'open'; hint: Hint; stage: number; key: number } | { kind: 'done' | 'none' | 'out' }
 
 /**
  * The hint being shown and how far it is revealed. Any other change to the board
  * closes it (call `close`), so it never explains a position that is gone.
  */
-export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) => void) {
+export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) => void, pay: (sig: string) => boolean) {
   const [state, setState] = useState<State>({ kind: 'closed' })
   const stages = useMemo(() => (state.kind === 'open' ? hintStages(puzzle, state.hint) : []), [puzzle, state])
 
   const show = useCallback(() => {
     const hint = hintFor(puzzle, marks, cachedSolution(puzzle), true)
-    setState(hint ? { kind: 'open', hint, stage: 0, key: Date.now() } : { kind: 'none' })
-  }, [puzzle, marks])
+    if (!hint) return setState({ kind: 'none' })
+    // The same step asked for again is the same hint.
+    const sig = hint.moves.map((m) => `${m.edge}:${m.mark}`).sort().join()
+    setState(pay(sig) ? { kind: 'open', hint, stage: 0, key: Date.now() } : { kind: 'out' })
+  }, [puzzle, marks, pay])
 
   const go = useCallback(
     (by: number) =>
