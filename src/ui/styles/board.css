@@ -107,39 +107,6 @@
   transform-origin: center;
 }
 
-.minimap {
-  position: absolute;
-  right: calc(12px + var(--safe-r));
-  top: 8px;
-  padding: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
-  overflow: hidden;
-  opacity: 0;
-  /* Never intercepts a touch, shown or not: taps under it reach the board. */
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-.minimap.is-shown {
-  opacity: 1;
-  transition-duration: 0.15s;
-}
-.mm-bg {
-  fill: var(--surface-2);
-}
-.mm-lines {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 0.45;
-  stroke-linecap: round;
-}
-.mm-view {
-  fill: var(--accent-soft);
-  stroke: var(--accent);
-  stroke-width: 0.35;
-}
-
 /* Checkpoint levels (marks made after checkpoint 1, 2, ...) and line pieces. */
 .lines.lv1, .xs.lv1 { stroke: var(--lv1); }
 .lines.lv2, .xs.lv2 { stroke: var(--lv2); }

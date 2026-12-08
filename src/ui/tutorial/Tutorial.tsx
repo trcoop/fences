@@ -5,7 +5,7 @@ import { Board } from '../board/Board'
 import { Button } from '../components/Button'
 import { STEPS, type Seen, type StepBoard } from './steps'
 
-const NO_AIDS = { impossible: true, dimDone: true, overview: false, pieceColors: false }
+const NO_AIDS = { impossible: true, dimDone: true, pieceColors: false }
 const NOTHING_SEEN: Seen = { line: false, cross: false, cleared: false, navigated: false }
 
 /** A short, interactive guide. Skip is on every step. */

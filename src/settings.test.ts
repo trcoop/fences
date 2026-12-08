@@ -13,8 +13,8 @@ beforeEach(() => {
 })
 
 describe('settings', () => {
-  it('defaults: impossible and dim on; map, auto-cross and piece colours off', () => {
-    expect(loadSettings()).toEqual({ impossible: true, dimDone: true, overview: false, pieceColors: false, autoCross: false })
+  it('defaults: impossible and dim on; auto-cross and piece colours off', () => {
+    expect(loadSettings()).toEqual({ impossible: true, dimDone: true, pieceColors: false, autoCross: false })
     expect(DEFAULT_SETTINGS).toEqual(loadSettings())
   })
 
@@ -28,10 +28,10 @@ describe('settings', () => {
   })
 
   it('ignores bad saved values', () => {
-    localStorage.setItem('fences:v1:settings', '{"dimDone":"no","overview":false')
+    localStorage.setItem('fences:v1:settings', '{"dimDone":"no","autoCross":true')
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS)
-    localStorage.setItem('fences:v1:settings', '{"dimDone":"no","overview":true}')
-    expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, overview: true })
+    localStorage.setItem('fences:v1:settings', '{"dimDone":"no","autoCross":true,"overview":true}')
+    expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, autoCross: true })
   })
 
   it('remembers that the tutorial was seen', () => {

@@ -4,11 +4,9 @@ import { cellEdges } from '../../engine/board'
 import { findProblems } from '../../engine/problems'
 import { BoardArt } from './BoardArt'
 import { Feedback } from './Feedback'
-import { Minimap } from './Minimap'
 import { Ripple } from './Ripple'
 import { useBoardGestures } from './useBoardGestures'
 import { useBoardView } from './useBoardView'
-import { useRecentActivity } from './useRecentActivity'
 import { useSettled } from './useSettled'
 import { useWheelZoom } from './useWheelZoom'
 import { hitEdge, type Pt, type View } from './view'
@@ -32,24 +30,20 @@ interface Props {
 export interface BoardAids {
   impossible: boolean
   dimDone: boolean
-  overview: boolean
   pieceColors: boolean
 }
 
-const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, overview: false, pieceColors: false }
+const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
 export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
   const { vp, view, viewRef, move: setView, local } = useBoardView(ref, board, fitKey)
-  // The overview map shows only while the player pans or zooms, then fades out.
-  const nav = useRecentActivity(1500)
   const move = useCallback((next: View) => {
     setView(next)
-    nav.poke()
     onNavigate?.()
-  }, [setView, nav.poke, onNavigate])
+  }, [setView, onNavigate])
 
   // Aids (see settings): impossible states and finished clues show once they
   // have lasted a moment, and clear as soon as they don't.
@@ -91,8 +85,6 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
   const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt })
   useWheelZoom({ ref, board, vp, viewRef, move, local })
 
-  const overflow = view.tx < -1 || view.ty < -1 || view.tx + board.w * view.s > vp.w + 1 || view.ty + board.h * view.s > vp.h + 1
-
   return (
     <div ref={ref} className={`board${solved ? ' is-solved' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>
       {vp.w > 0 && (
@@ -103,15 +95,6 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wr
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}
           </g>
         </svg>
-      )}
-      {aids.overview && overflow && marks.includes(1) && (
-        <Minimap
-          puzzle={puzzle}
-          marks={marks}
-          view={view}
-          vp={vp}
-          shown={nav.active}
-        />
       )}
     </div>
   )
