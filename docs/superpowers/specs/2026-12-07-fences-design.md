@@ -50,11 +50,11 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Checkpoints:** save the current state at any time; checkpoints stack. Marks made after one are drawn in that level's color. Return to a checkpoint in one tap (discarding later marks), or keep the attempt. Returning is itself undoable.
 
-**Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark. Overview map on large boards.
+**Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark. Overview map on large boards, shown only while panning or zooming (or touching the map) and fading out about 1.5s later; hidden while no lines are drawn, and never blocks taps when hidden.
 
 **Tutorial:** opens automatically on a first visit (remembered on the device), with an obvious Skip on every step, and can be replayed from the menu. Short and interactive: the player taps a tiny board to learn the goal, the line/x/empty cycle, zoom, and one or two starter rules.
 
-**Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand.
+**Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand, show overview map (on/off).
 
 **Other:** timer pauses when hidden; best times per size and difficulty, with hint use noted; light and dark; all state saved on the device.
 

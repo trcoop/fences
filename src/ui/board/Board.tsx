@@ -1,12 +1,13 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { BoardArt } from './BoardArt'
 import { Minimap } from './Minimap'
 import { Ripple } from './Ripple'
 import { useBoardGestures } from './useBoardGestures'
 import { useBoardView } from './useBoardView'
+import { useRecentActivity } from './useRecentActivity'
 import { useWheelZoom } from './useWheelZoom'
-import { hitEdge, type Pt } from './view'
+import { hitEdge, type Pt, type View } from './view'
 
 interface Props {
   puzzle: Puzzle
@@ -21,7 +22,13 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
-  const { vp, view, viewRef, move, local } = useBoardView(ref, board, fitKey)
+  const { vp, view, viewRef, move: setView, local } = useBoardView(ref, board, fitKey)
+  // The overview map shows only while the player pans or zooms, then fades out.
+  const nav = useRecentActivity(1500)
+  const move = useCallback((next: View) => {
+    setView(next)
+    nav.poke()
+  }, [setView, nav.poke])
 
   const tapAt = (p: Pt) => {
     if (locked) return
@@ -48,8 +55,16 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
           </g>
         </svg>
       )}
-      {overflow && (
-        <Minimap puzzle={puzzle} marks={marks} view={view} vp={vp} onMove={(c) => move({ ...view, tx: vp.w / 2 - c.x * view.s, ty: vp.h / 2 - c.y * view.s })} />
+      {overflow && marks.includes(1) && (
+        <Minimap
+          puzzle={puzzle}
+          marks={marks}
+          view={view}
+          vp={vp}
+          shown={nav.active}
+          onHold={nav.hold}
+          onMove={(c) => move({ ...view, tx: vp.w / 2 - c.x * view.s, ty: vp.h / 2 - c.y * view.s })}
+        />
       )}
     </div>
   )

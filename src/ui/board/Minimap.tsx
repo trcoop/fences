@@ -8,13 +8,17 @@ interface Props {
   marks: Mark[]
   view: View
   vp: Size
+  /** Hidden maps fade out and let taps through to the board. */
+  shown: boolean
+  onHold: (held: boolean) => void
   onMove: (centre: Pt) => void
 }
 
 const MAX = 112
 
-/** Small overview of the whole board with the visible area outlined. Tap or drag to move. */
-export function Minimap({ puzzle, marks, view, vp, onMove }: Props) {
+/** Small overview of the whole board with the visible area outlined. Tap or drag to move.
+ * Shown only while navigating (see Board). */
+export function Minimap({ puzzle, marks, view, vp, shown, onHold, onMove }: Props) {
   const { width: w, height: h } = puzzle
   const k = MAX / Math.max(w, h)
   const lines = useMemo(() => linePath(w, h, marks, 1), [w, h, marks])
@@ -26,21 +30,28 @@ export function Minimap({ puzzle, marks, view, vp, onMove }: Props) {
 
   const handle = (e: React.PointerEvent<SVGSVGElement>) => {
     e.stopPropagation()
-    if (e.type === 'pointerdown') e.currentTarget.setPointerCapture(e.pointerId)
-    else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+    if (e.type === 'pointerdown') {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      onHold(true)
+    } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
     const r = e.currentTarget.getBoundingClientRect()
     onMove({ x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h })
   }
 
   return (
     <svg
-      className="minimap"
+      className={`minimap${shown ? ' is-shown' : ''}`}
+      aria-hidden={!shown}
       width={w * k}
       height={h * k}
       viewBox={`0 0 ${w} ${h}`}
       onPointerDown={handle}
       onPointerMove={handle}
-      onPointerUp={(e) => e.stopPropagation()}
+      onPointerUp={(e) => {
+        e.stopPropagation()
+        onHold(false)
+      }}
+      onPointerCancel={() => onHold(false)}
       aria-label="Board overview"
     >
       <rect className="mm-bg" x={0} y={0} width={w} height={h} />
