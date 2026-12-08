@@ -1,0 +1,67 @@
+import { edgeIndex } from '../engine/board'
+
+/** Screen transform: screen = board * s + (tx, ty). One board unit is one cell. */
+export interface View {
+  s: number
+  tx: number
+  ty: number
+}
+
+export interface Size {
+  w: number
+  h: number
+}
+
+const PAD = 14
+/** The board's background extends half a cell past its outer dots. */
+const MARGIN = 0.5
+const FIT_MAX = 84 // px per cell when fitting small boards
+const ZOOM_MAX = 72
+export const TAP_SLOP = 8
+
+export function fitView(board: Size, vp: Size): View {
+  const s = Math.max(1, Math.min((vp.w - 2 * PAD) / (board.w + 2 * MARGIN), (vp.h - 2 * PAD) / (board.h + 2 * MARGIN), FIT_MAX))
+  return { s, tx: (vp.w - board.w * s) / 2, ty: (vp.h - board.h * s) / 2 }
+}
+
+export function zoomLimits(board: Size, vp: Size): [number, number] {
+  const fit = fitView(board, vp).s
+  return [fit * 0.75, Math.max(fit * 1.25, ZOOM_MAX)]
+}
+
+/** Keep the board on screen: small boards stay inside, big ones cover the viewport. */
+export function clampView(v: View, board: Size, vp: Size): View {
+  const [lo, hi] = zoomLimits(board, vp)
+  const s = Math.min(hi, Math.max(lo, v.s))
+  const axis = (t: number, len: number, room: number) => {
+    const a = PAD + MARGIN * s, b = room - len - PAD - MARGIN * s
+    return Math.min(Math.max(a, b), Math.max(Math.min(a, b), t))
+  }
+  return { s, tx: axis(v.tx, board.w * s, vp.w), ty: axis(v.ty, board.h * s, vp.h) }
+}
+
+/** Zoom by `factor` keeping the screen point (px, py) fixed. */
+export function zoomAt(v: View, factor: number, px: number, py: number): View {
+  const s = v.s * factor
+  return { s, tx: px - ((px - v.tx) / v.s) * s, ty: py - ((py - v.ty) / v.s) * s }
+}
+
+/**
+ * The edge whose diamond (between its two dots and the two neighbouring cell
+ * centres) contains board point (bx, by), or -1.
+ */
+export function hitEdge(w: number, h: number, bx: number, by: number): number {
+  let best = -1
+  let bestD = 0.5
+  const hx = Math.floor(bx), hy = Math.round(by)
+  if (hx >= 0 && hx < w && hy >= 0 && hy <= h) {
+    const d = Math.abs(bx - (hx + 0.5)) + Math.abs(by - hy)
+    if (d <= bestD) { best = edgeIndex(w, h, 'h', hx, hy); bestD = d }
+  }
+  const vx = Math.round(bx), vy = Math.floor(by)
+  if (vx >= 0 && vx <= w && vy >= 0 && vy < h) {
+    const d = Math.abs(bx - vx) + Math.abs(by - (vy + 0.5))
+    if (d < bestD) best = edgeIndex(w, h, 'v', vx, vy)
+  }
+  return best
+}
