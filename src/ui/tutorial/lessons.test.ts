@@ -27,7 +27,7 @@ describe('lesson boards', () => {
   })
 
   it('why x’s help: the crosses force the line', () => {
-    const b = boards.find((b) => b.title === 'Why x’s help')!
+    const b = boards.find((b) => b.title === 'Put it together')!
     const { width: w, height: h } = b.puzzle
     const crosses = b.expect!.filter((p) => p.mark === 2)
     const at = parseMarks(w, h, 'v 1,1=l')
