@@ -1,4 +1,3 @@
-import { linePieces } from '../../engine/aids'
 import type { Mark } from '../../engine/puzzle'
 import { linePath } from './paths'
 
@@ -19,11 +18,11 @@ export interface MarkGroup {
  * checkpoint's colour. Piece colours apply only while there is no checkpoint,
  * so the two never mix.
  */
-export function markGroups(w: number, h: number, marks: Mark[], levels: number[] | undefined, pieces: boolean): MarkGroup[] {
+export function markGroups(w: number, h: number, marks: Mark[], levels: number[] | undefined, pieces: number[] | undefined): MarkGroup[] {
   const cls = new Array<string>(marks.length).fill('')
   const hasLevels = levels?.some((l) => l > 0)
   if (levels && hasLevels) levels.forEach((l, e) => (cls[e] = levelClass(l)))
-  else if (pieces) linePieces(w, h, marks).forEach((piece, i) => piece.forEach((e) => (cls[e] = `pc${i % PIECE_COLORS}`)))
+  else pieces?.forEach((c, e) => c >= 0 && (cls[e] = `pc${c}`))
   const groups = new Map<string, Mark[]>()
   marks.forEach((m, e) => {
     if (m === 0) return

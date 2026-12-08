@@ -3,6 +3,7 @@ import type { Mark, Puzzle } from '../../engine/puzzle'
 import { Clues } from './Clues'
 import { markGroups } from './markGroups'
 import { dotPath } from './paths'
+import { usePieceColors } from './usePieceColors'
 
 interface Props {
   puzzle: Puzzle
@@ -16,7 +17,8 @@ interface Props {
 export const BoardArt = memo(function BoardArt({ puzzle, marks, done, levels, pieceColors = false }: Props) {
   const { width: w, height: h } = puzzle
   const dots = useMemo(() => dotPath(w, h), [w, h])
-  const groups = useMemo(() => markGroups(w, h, marks, levels, pieceColors), [w, h, marks, levels, pieceColors])
+  const pieces = usePieceColors(w, h, marks, pieceColors)
+  const groups = useMemo(() => markGroups(w, h, marks, levels, pieces), [w, h, marks, levels, pieces])
   return (
     <>
       <rect className="board-bg" x={-0.5} y={-0.5} width={w + 1} height={h + 1} rx={0.35} />
