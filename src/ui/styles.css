@@ -671,3 +671,8 @@ p {
     display: none;
   }
 }
+
+/* Hotfix: the map covered the top-right edges. */
+.minimap {
+  display: none;
+}
