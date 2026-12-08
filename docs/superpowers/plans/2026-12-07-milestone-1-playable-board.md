@@ -36,18 +36,18 @@
 - `History` with `apply(marks, edge)`, `undo`, `redo`, immutable
 - 5 fixed puzzles (5x5, 7x7, 10x10, 15x15, 25x25), each verified by a test to have exactly one solution using a small backtracking `countSolutions(p, limit)` in `src/engine/solve.ts`. Generate them with a script; do not hand-type clues.
 
-- [ ] Failing tests (including two loops => not solved, redo cleared, uniqueness), implement, pass, commit.
+- [x] Failing tests (including two loops => not solved, redo cleared, uniqueness), implement, pass, commit.
 
 ## Task 2: Board and game screen
 **Files:** `src/ui/*`, `src/App.tsx`, `src/storage.ts` and test
-- [ ] SVG board: dots, clues, lines, x marks; each edge's hit area is the diamond between its two dots and adjacent cell centers.
-- [ ] Pinch/drag on touch, wheel/trackpad and drag on desktop, fit button, zoom limits; movement over 8px or a second pointer cancels the tap.
-- [ ] Overview map when the board exceeds the viewport.
-- [ ] Puzzle list showing in-progress and solved; undo, redo, restart (undoable); win state.
-- [ ] `storage.ts`: versioned localStorage per puzzle (marks, history); test that bad data yields a fresh state.
-- [ ] Commit.
+- [x] SVG board: dots, clues, lines, x marks; each edge's hit area is the diamond between its two dots and adjacent cell centers.
+- [x] Pinch/drag on touch, wheel/trackpad and drag on desktop, fit button, zoom limits; movement over 8px or a second pointer cancels the tap.
+- [x] Overview map when the board exceeds the viewport.
+- [x] Puzzle list showing in-progress and solved; undo, redo, restart (undoable); win state.
+- [x] `storage.ts`: versioned localStorage per puzzle (marks, history); test that bad data yields a fresh state.
+- [x] Commit.
 
 ## Task 3: Install and deploy
-- [ ] vite-plugin-pwa manifest and icons (including apple-touch-icon).
-- [ ] `.github/workflows/deploy.yml`: test, build, deploy to Pages. Commit.
-- [ ] README: how to run, test, install on iPhone.
+- [x] vite-plugin-pwa manifest and icons (including apple-touch-icon).
+- [x] `.github/workflows/deploy.yml`: test, build, deploy to Pages. Commit.
+- [x] README: how to run, test, install on iPhone.
