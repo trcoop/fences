@@ -55,7 +55,7 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Checkpoints:** save the current state at any time (Mark menu); checkpoints stack. Marks made after one are drawn in that level's color. Return to a checkpoint in one tap (discarding later marks), or keep the attempt. Returning is itself undoable. Separate piece colors pause while a checkpoint is open, so the two color schemes never mix. Restart asks for confirmation first (not when the board is already empty) and clears all marks and checkpoints in one step; undo brings both back.
 
-**Check and lock:** Check says only "All correct" or "Something's wrong", never which marks. After a correct check the player can lock the marks in: they draw solid, cannot be tapped, and survive undo, redo, checkpoint revert and reload. After a wrong check, "Go to lock" clears everything unlocked (undoable). Only Restart removes a lock (undoing it brings it back).
+**Check and lock:** Check says only "All correct" or "Something's wrong", never which marks. After a correct check the player can lock the marks in: they draw solid, cannot be tapped, and survive undo, redo, checkpoint revert and reload. After a wrong check, "Back to lock" (also "To lock" in the Mark menu) clears everything unlocked (undoable). Only Restart removes a lock (undoing it brings it back).
 
 **Limits (src/allowance.ts):** Beginner is unlimited. Elsewhere, hints by board area: up to 7x7: 3, 10x10: 4, 15x15: 5, 25x25: 7, larger: 10. A hint is one request; stepping through it, re-opening it unchanged, and "no safe step" cost nothing. Correct checks are free; 3 wrong ones are allowed. Saved per puzzle; Restart restores them. Top-ups (a later purchase) have a field. Lessons are unaffected.
 

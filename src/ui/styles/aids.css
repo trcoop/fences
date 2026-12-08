@@ -9,6 +9,7 @@
 }
 
 .cp-btn {
+  white-space: nowrap;
   height: 40px;
   padding: 0 16px;
   border-radius: 13px;

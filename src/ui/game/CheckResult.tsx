@@ -21,7 +21,7 @@ export function CheckResult({ correct, onLock, onToLock, onClose }: Props) {
       )}
       {correct === false && onToLock && (
         <button className="cp-btn primary" onClick={onToLock}>
-          Go back to lock
+          Back to lock
         </button>
       )}
       <button className="tray-close" onClick={onClose} aria-label="Dismiss">
