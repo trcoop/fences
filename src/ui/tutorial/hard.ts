@@ -23,7 +23,7 @@ export const HARD: Step[] = [
   },
   {
     title: ruleName('line-into-2'),
-    text: 'A line comes into this 2, so the 2 uses one side at the far corner too. One far side is already x: draw the other.',
+    text: 'A line comes into this 2, and the way past it is x’d, so the line must use one side of the 2. Then the 2 uses one side at the far corner too. One far side is already x: draw the other.',
     praise: 'Tricky one. Well done!',
     board: ruleBoard('line-into-2', 'v 2,1=l'),
   },

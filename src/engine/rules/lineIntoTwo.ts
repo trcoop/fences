@@ -6,7 +6,7 @@ export const lineIntoTwo: Rule = {
   id: 'line-into-2',
   name: 'Line through a 2',
   explain:
-    'A line reaches a corner of a 2 and must go on along exactly one of its sides there. So the 2 uses exactly one side at the opposite corner too, and the loop leaves that corner by exactly one outside edge.',
+    'A line reaches a corner of a 2, and the other way out of that corner (not along the 2) is a cross. So the line must go on along exactly one side of the 2. That means the 2 uses exactly one side at the opposite corner too, and the loop leaves that corner by exactly one outside edge.',
   level: 2,
   scope: 'cell',
   find(ctx, c) {
