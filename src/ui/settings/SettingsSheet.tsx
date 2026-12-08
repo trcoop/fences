@@ -8,7 +8,7 @@ const ROWS: { key: keyof Settings; label: string; hint: string }[] = [
   { key: 'impossible', label: 'Highlight impossible states', hint: 'Judged from your marks only, never the answer' },
   { key: 'dimDone', label: 'Dim finished clues', hint: 'A clue with exactly its number of lines fades' },
   { key: 'pieceColors', label: 'Colour separate line pieces', hint: 'Paused while a checkpoint is open' },
-  { key: 'autoCross', label: 'Auto-cross finished clues and dots', hint: 'Undone together with the move that caused it' },
+  { key: 'autoCross', label: 'Auto-cross finished clues and dots', hint: 'Also crosses around 0s. Crosses appear after a moment and undo with the move' },
 ]
 
 interface Props {

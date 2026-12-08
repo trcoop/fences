@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { canRedo, canUndo } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
+import { hasPlayerMarks } from '../../engine/zeros'
 import { countLines } from '../../progress'
 import { Board } from '../board/Board'
 import { IconButton } from '../components/IconButton'
@@ -34,7 +35,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   // Nothing to clear on an empty board: no confirmation, no restart.
-  const canRestart = game.marks.some((m) => m !== 0) || game.checkpoints.length > 0
+  const canRestart = hasPlayerMarks(puzzle, game.marks) || game.checkpoints.length > 0
   const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])

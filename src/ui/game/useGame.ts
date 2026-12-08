@@ -1,21 +1,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { autoCrosses } from '../../engine/aids'
 import * as h from '../../engine/history'
 import type { GameState } from '../../engine/history'
+import type { Placement } from '../../engine/hints/types'
 import type { Puzzle } from '../../engine/puzzle'
 import { isSolved } from '../../engine/rules'
+import { crossZeros } from '../../engine/zeros'
 import { loadGame, saveGame, saveLastPuzzle } from '../../storage'
+import { useDelayedAutoCross } from './useDelayedAutoCross'
 
 /** One puzzle's game: moves, checkpoints, autosave, and when to announce a win. */
 export function useGame(puzzle: Puzzle, autoCross: boolean) {
   const [initial] = useState(() => loadGame(puzzle))
-  const [game, setGame] = useState<GameState>(initial.game)
+  const [game, setGame] = useState<GameState>(() => (autoCross ? crossZeros(puzzle, initial.game) : initial.game))
+  const gameRef = useRef(game)
   const [everSolved, setEverSolved] = useState(initial.solved)
   const solved = isSolved(puzzle, game.marks)
   const [showWin, setShowWin] = useState(false)
   const wasSolved = useRef(solved)
-  const cross = useRef(autoCross)
-  cross.current = autoCross
+
+  /** Every change goes through here, so rapid taps between renders build on each other. */
+  const update = useCallback((fn: (s: GameState) => GameState) => {
+    const next = fn(gameRef.current)
+    if (next === gameRef.current) return
+    gameRef.current = next
+    setGame(next)
+  }, [])
+
+  const autos = useDelayedAutoCross(puzzle, autoCross, update)
+
+  // Turning auto-cross on crosses the 0s at once (not an undo step).
+  useEffect(() => {
+    if (autoCross) update((s) => crossZeros(puzzle, s))
+  }, [autoCross, puzzle, update])
 
   useEffect(() => saveLastPuzzle(puzzle.id), [puzzle.id])
 
@@ -32,21 +48,37 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
 
   const levels = useMemo(() => h.markLevels(game), [game.marks, game.checkpoints]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Pending auto-crosses go into their own tap first; `fn` follows. */
+  const after = useCallback(
+    (fn: (s: GameState) => GameState) => () => {
+      autos.flush()
+      update(fn)
+    },
+    [autos, update],
+  )
+  /** Pending auto-crosses are dropped: the board is about to change under them. */
+  const instead = useCallback(
+    (fn: (s: GameState) => GameState) => () => {
+      autos.cancel()
+      update(fn)
+    },
+    [autos, update],
+  )
+
   return {
     game,
     levels,
     solved,
     showWin,
     dismissWin: useCallback(() => setShowWin(false), []),
-    tap: useCallback(
-      (edge: number) => setGame((g) => h.apply(g, edge, cross.current ? (m) => autoCrosses(puzzle, m, edge) : undefined)),
-      [puzzle],
-    ),
-    undo: useCallback(() => setGame(h.undo), []),
-    redo: useCallback(() => setGame(h.redo), []),
-    restart: useCallback(() => setGame(h.restart), []),
-    checkpoint: useCallback(() => setGame(h.checkpoint), []),
-    returnToCheckpoint: useCallback(() => setGame(h.returnToCheckpoint), []),
-    keepCheckpoint: useCallback(() => setGame(h.keepCheckpoint), []),
+    tap: autos.tap,
+    undo: useMemo(() => instead(h.undo), [instead]),
+    redo: useMemo(() => instead(h.redo), [instead]),
+    restart: useMemo(() => instead((s) => (autoCross ? crossZeros(puzzle, h.restart(s)) : h.restart(s))), [instead, autoCross, puzzle]),
+    checkpoint: useMemo(() => after(h.checkpoint), [after]),
+    returnToCheckpoint: useMemo(() => instead(h.returnToCheckpoint), [instead]),
+    keepCheckpoint: useMemo(() => after(h.keepCheckpoint), [after]),
+    /** Place several marks as one undoable move (a hint). */
+    place: useCallback((ps: Placement[]) => after((s) => h.place(s, ps))(), [after]),
   }
 }
