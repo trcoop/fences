@@ -1,0 +1,64 @@
+/* ---------- Game ---------- */
+
+.game {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: fade-in 0.25s ease-out both;
+}
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) 6px calc(10px + var(--safe-l));
+  position: relative;
+  z-index: 2;
+}
+.topbar .title {
+  flex: 1;
+  text-align: center;
+}
+.topbar h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.topbar p {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+  transition: color 0.3s;
+}
+.game.is-solved .topbar p {
+  color: var(--win);
+  font-weight: 650;
+}
+.sep {
+  margin: 0 6px;
+}
+.topbar-spacer {
+  width: 44px;
+  flex: none;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+.icon-btn:active {
+  background: var(--bg-2);
+}
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--bg-2);
+  }
+}

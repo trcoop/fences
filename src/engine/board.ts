@@ -13,6 +13,11 @@ export function edgeIndex(w: number, h: number, dir: Dir, x: number, y: number):
   return dir === 'h' ? y * w + x : w * (h + 1) + y * (w + 1) + x
 }
 
+/** Dots are numbered row by row, w+1 per row. */
+export function dotIndex(w: number, x: number, y: number): number {
+  return y * (w + 1) + x
+}
+
 export function edgeInfo(w: number, h: number, e: number): { dir: Dir; x: number; y: number } {
   const hCount = w * (h + 1)
   if (e < hCount) return { dir: 'h', x: e % w, y: Math.floor(e / w) }

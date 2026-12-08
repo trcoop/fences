@@ -1,14 +1,14 @@
 import { useMemo } from 'react'
-import type { Mark, Puzzle } from '../engine/puzzle'
-import { linePath } from './Board'
-import type { Size, View } from './view'
+import type { Mark, Puzzle } from '../../engine/puzzle'
+import { linePath } from './paths'
+import type { Pt, Size, View } from './view'
 
 interface Props {
   puzzle: Puzzle
   marks: Mark[]
   view: View
   vp: Size
-  onMove: (centre: { x: number; y: number }) => void
+  onMove: (centre: Pt) => void
 }
 
 const MAX = 112

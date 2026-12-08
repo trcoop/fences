@@ -1,0 +1,27 @@
+@media (max-width: 360px) {
+  .tool {
+    width: 62px;
+  }
+}
+
+/* Short screens (phone in landscape): slimmer bars, more board. */
+@media (max-height: 500px) {
+  .topbar {
+    padding-top: calc(2px + var(--safe-t));
+    padding-bottom: 0;
+  }
+  .topbar p {
+    display: none;
+  }
+  .toolbar {
+    margin-bottom: calc(6px + var(--safe-b));
+    padding: 4px;
+  }
+  .tool {
+    height: 40px;
+    width: 56px;
+  }
+  .tool span {
+    display: none;
+  }
+}

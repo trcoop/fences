@@ -1,0 +1,97 @@
+.board {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.board-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.board-bg {
+  fill: var(--board);
+  filter: drop-shadow(0 0.04px 0.08px rgba(0, 0, 0, 0.08));
+}
+.dots {
+  fill: none;
+  stroke: var(--dot);
+  stroke-width: 0.13;
+  stroke-linecap: round;
+}
+.clues text {
+  fill: var(--clue);
+  font-size: 0.56px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.lines {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.5s ease;
+}
+.xs {
+  fill: none;
+  stroke: var(--x);
+  stroke-width: 0.055;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.board.is-solved {
+  cursor: default;
+}
+.board.is-solved .lines {
+  stroke: var(--win);
+  animation: win-glow 1.4s ease-out 1;
+}
+.board.is-solved .xs {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.ripple {
+  fill: var(--accent);
+  opacity: 0;
+  animation: ripple 0.32s ease-out;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.minimap {
+  position: absolute;
+  right: calc(12px + var(--safe-r));
+  top: 8px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  animation: fade-in 0.2s ease-out both;
+}
+.mm-bg {
+  fill: var(--surface-2);
+}
+.mm-lines {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+.mm-view {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 0.35;
+}

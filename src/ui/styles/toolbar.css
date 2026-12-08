@@ -1,0 +1,43 @@
+.toolbar {
+  flex: none;
+  align-self: center;
+  display: flex;
+  gap: 4px;
+  margin: 6px 12px calc(12px + var(--safe-b));
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
+  position: relative;
+  z-index: 2;
+}
+.tool {
+  width: 72px;
+  height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 16px;
+  color: var(--ink);
+  transition: background 0.15s, opacity 0.2s, transform 0.1s;
+}
+.tool span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.tool:active:not(:disabled) {
+  background: var(--bg-2);
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  .tool:hover:not(:disabled) {
+    background: var(--bg-2);
+  }
+}
+.tool:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

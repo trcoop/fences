@@ -1,10 +1,15 @@
-import { edgeIndex } from '../engine/board'
+import { edgeIndex } from '../../engine/board'
 
 /** Screen transform: screen = board * s + (tx, ty). One board unit is one cell. */
 export interface View {
   s: number
   tx: number
   ty: number
+}
+
+export interface Pt {
+  x: number
+  y: number
 }
 
 export interface Size {
@@ -29,10 +34,14 @@ export function zoomLimits(board: Size, vp: Size): [number, number] {
   return [fit * 0.75, Math.max(fit * 1.25, ZOOM_MAX)]
 }
 
+export function clampZoom(s: number, board: Size, vp: Size): number {
+  const [lo, hi] = zoomLimits(board, vp)
+  return Math.min(hi, Math.max(lo, s))
+}
+
 /** Keep the board on screen: small boards stay inside, big ones cover the viewport. */
 export function clampView(v: View, board: Size, vp: Size): View {
-  const [lo, hi] = zoomLimits(board, vp)
-  const s = Math.min(hi, Math.max(lo, v.s))
+  const s = clampZoom(v.s, board, vp)
   const axis = (t: number, len: number, room: number) => {
     const a = PAD + MARGIN * s, b = room - len - PAD - MARGIN * s
     return Math.min(Math.max(a, b), Math.max(Math.min(a, b), t))
@@ -44,6 +53,13 @@ export function clampView(v: View, board: Size, vp: Size): View {
 export function zoomAt(v: View, factor: number, px: number, py: number): View {
   const s = v.s * factor
   return { s, tx: px - ((px - v.tx) / v.s) * s, ty: py - ((py - v.ty) / v.s) * s }
+}
+
+export const panBy = (v: View, dx: number, dy: number): View => ({ ...v, tx: v.tx + dx, ty: v.ty + dy })
+
+/** Distance between two screen points and the point halfway. */
+export function span(a: Pt, b: Pt): { d: number; mid: Pt } {
+  return { d: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
 }
 
 /**

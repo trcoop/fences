@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { edgeIndex } from '../engine/board'
+import { edgeIndex } from '../../engine/board'
 import { clampView, fitView, hitEdge, zoomAt } from './view'
 
 describe('hitEdge', () => {

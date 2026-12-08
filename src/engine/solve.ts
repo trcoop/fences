@@ -1,4 +1,4 @@
-import { cellEdges, dotEdges, edgeCount, edgeEnds, edgeIndex } from './board'
+import { cellEdges, dotEdges, dotIndex, edgeCount, edgeEnds, edgeIndex } from './board'
 import type { Mark, Puzzle } from './puzzle'
 import { isSolved } from './rules'
 
@@ -37,8 +37,8 @@ function geometry(p: Puzzle): Geometry {
   const edgeCells: number[][] = Array.from({ length: edges }, () => [])
   for (let e = 0; e < edges; e++) {
     const [[ax, ay], [bx, by]] = edgeEnds(w, h, e)
-    edgeDots[2 * e] = ay * (w + 1) + ax
-    edgeDots[2 * e + 1] = by * (w + 1) + bx
+    edgeDots[2 * e] = dotIndex(w, ax, ay)
+    edgeDots[2 * e + 1] = dotIndex(w, bx, by)
   }
   const cells: number[][] = []
   for (let y = 0; y < h; y++)

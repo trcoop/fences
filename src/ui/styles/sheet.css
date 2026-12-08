@@ -1,0 +1,65 @@
+/* ---------- Sheet ---------- */
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px calc(16px + var(--safe-b));
+  pointer-events: none;
+  z-index: 10;
+}
+.sheet-card {
+  pointer-events: auto;
+  width: min(420px, 100%);
+  background: var(--surface);
+  border-radius: 26px;
+  padding: 26px 22px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--hair);
+  animation: sheet-up 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation-delay: 0.35s;
+}
+.win-badge {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--win);
+  box-shadow: 0 8px 20px -6px var(--win-glow);
+}
+.sheet-card h2 {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.sheet-card p {
+  color: var(--ink-2);
+  font-size: 15px;
+  margin: 6px 0 20px;
+}
+.sheet-actions {
+  display: flex;
+  gap: 10px;
+}
+.btn {
+  flex: 1;
+  height: 50px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 650;
+  transition: transform 0.1s, filter 0.15s;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn.ghost {
+  background: var(--bg-2);
+}

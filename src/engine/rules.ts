@@ -1,4 +1,4 @@
-import { cellEdges, edgeCount, edgeEnds } from './board'
+import { cellEdges, dotIndex, edgeCount, edgeEnds } from './board'
 import type { Mark, Puzzle } from './puzzle'
 
 export function cycleMark(m: Mark): Mark {
@@ -30,8 +30,8 @@ export function isSolved(p: Puzzle, marks: Mark[]): boolean {
     if (marks[e] !== 1) continue
     lines++
     const [[ax, ay], [bx, by]] = edgeEnds(w, h, e)
-    const a = ay * (w + 1) + ax
-    const b = by * (w + 1) + bx
+    const a = dotIndex(w, ax, ay)
+    const b = dotIndex(w, bx, by)
     deg[a]++
     deg[b]++
     adj[a].push(b)
