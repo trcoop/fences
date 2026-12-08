@@ -13,7 +13,9 @@ import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
 import { LevelNote } from './LevelNote'
 import { useTimer } from './useTimer'
-import { CheckpointBar } from './CheckpointBar'
+import { ActionRow } from './ActionRow'
+import { HistoryRow } from './HistoryRow'
+import { MarkRow } from './MarkRow'
 import { RestartSheet } from './RestartSheet'
 import { CheckResult } from './CheckResult'
 import { Toolbar } from './Toolbar'
@@ -47,11 +49,13 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     timer.aid()
     fn()
   }
+  const [markOpen, setMarkOpen] = useState(false)
   const mistakes = {
     ...checker,
     check: aided(() => {
       if (solved || allow.checksLeft === 0) return
       hints.close()
+      setMarkOpen(false)
       checker.check(g.settle())
     }),
   }
@@ -60,28 +64,30 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     timer.shorten(dropped)
     allow.shorten(dropped)
     checker.dismiss()
+    setMarkOpen(false)
   }
   const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
   const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
     hint.close()
+    setMarkOpen(false)
     fn(...a)
   }
   const toggleHint = useCallback(() => (hint.state.kind === 'closed' ? hint.show() : hint.close()), [hint])
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   // Nothing to clear on an empty board: no confirmation, no restart.
-  const canRestart = hasPlayerMarks(puzzle, game.marks) || game.checkpoints.length > 0
+  const canRestart = hasPlayerMarks(puzzle, game.marks) || game.checkpoints.length > 0 || !!game.locked || allow.spent
   const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
   const [zoom, setZoom] = useState<{ dir: 1 | -1; key: number }>()
   const zoomIn = useCallback(() => setZoom((z) => ({ dir: 1, key: (z?.key ?? 0) + 1 })), [])
   const zoomOut = useCallback(() => setZoom((z) => ({ dir: -1, key: (z?.key ?? 0) + 1 })), [])
-  const undo = useCallback(() => (hint.close(), g.undo()), [hint, g])
-  const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
-  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
+  const undo = useCallback(() => (hint.close(), setMarkOpen(false), g.undo()), [hint, g])
+  const redo = useCallback(() => (hint.close(), setMarkOpen(false), g.redo()), [hint, g])
+  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: markOpen ? () => setMarkOpen(false) : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint: g.checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
@@ -143,33 +149,44 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
       )}
       </div>
 
-      {level > 0 && !solved && <CheckpointBar level={level} onReturn={closing(g.returnToCheckpoint)} onKeep={g.keepCheckpoint} />}
-
-      {mistakes.result && !solved ? (
-        <CheckResult
-          correct={mistakes.result.correct}
-          onLock={lockIn}
-          onToLock={game.locked ? g.toLock : undefined}
-          onClose={mistakes.dismiss}
-        />
-      ) : (
-        <Toolbar
-          canUndo={canUndo(game)}
-          canRedo={canRedo(game)}
-          canEdit={!solved}
-          onUndo={undo}
-          onRedo={redo}
-          onCheckpoint={g.checkpoint}
-          onCheck={mistakes.check}
-          onFit={fit}
-          onZoomIn={zoomIn}
-          onZoomOut={zoomOut}
-          onHint={toggleHint}
-          hintsLeft={allow.hintsLeft}
-          checksLeft={allow.checksLeft}
-          hintOn={hint.state.kind !== 'closed'}
-        />
-      )}
+      <Toolbar
+        top={
+          mistakes.result?.shown && !solved ? (
+            <CheckResult
+              correct={mistakes.result.correct}
+              onLock={lockIn}
+              onToLock={game.locked ? closing(g.toLock) : undefined}
+              onClose={mistakes.dismiss}
+            />
+          ) : markOpen && !solved ? (
+            <MarkRow
+              level={level}
+              onCheckpoint={closing(g.checkpoint)}
+              onRevert={closing(g.returnToCheckpoint)}
+              onKeep={closing(g.keepCheckpoint)}
+              onLock={mistakes.result?.correct ? lockIn : undefined}
+              onToLock={game.locked ? closing(g.toLock) : undefined}
+              onClose={() => setMarkOpen(false)}
+            />
+          ) : (
+            <ActionRow
+              canEdit={!solved}
+              canRestart={canRestart}
+              hintOn={hint.state.kind !== 'closed'}
+              hintsLeft={allow.hintsLeft}
+              checksLeft={allow.checksLeft}
+              level={level}
+              onHint={toggleHint}
+              onCheck={mistakes.check}
+              onMark={() => setMarkOpen(true)}
+              onRestart={askRestart}
+            />
+          )
+        }
+        bottom={
+          <HistoryRow canUndo={canUndo(game)} canRedo={canRedo(game)} onUndo={undo} onRedo={redo} onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />
+        }
+      />
 
       {g.showWin && <WinSheet time={timer.read()} newBest={timer.newBest} next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
       {confirmRestart && (
@@ -178,8 +195,10 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           onCancel={() => setConfirmRestart(false)}
           onRestart={() => {
             hint.close()
-            timer.restart(restartGame(game).past.length)
-            allow.restart(restartGame(game).past.length)
+            const after = restartGame(game).past.length
+            timer.restart(after)
+            // With nothing on the board to clear, there is no Restart step to undo.
+            allow.restart(after > game.past.length ? after : 0)
             g.restart()
             setConfirmRestart(false)
           }}
@@ -194,7 +213,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             setSettingsOpen(false)
             setGuideOpen(true)
           }}
-          onRestart={canRestart ? askRestart : undefined}
         />
       )}
     </div>

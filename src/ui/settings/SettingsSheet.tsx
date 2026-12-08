@@ -16,11 +16,9 @@ interface Props {
   onTutorial: () => void
   /** Open the rule guide. */
   onRules?: () => void
-  /** In a game: restart the puzzle (undoable). */
-  onRestart?: () => void
 }
 
-export function SettingsSheet({ onClose, onTutorial, onRules, onRestart }: Props) {
+export function SettingsSheet({ onClose, onTutorial, onRules }: Props) {
   const s = useSettings()
   return (
     <Sheet
@@ -46,17 +44,6 @@ export function SettingsSheet({ onClose, onTutorial, onRules, onRestart }: Props
         {onRules && (
           <button className="link-btn" onClick={onRules}>
             Rule guide
-          </button>
-        )}
-        {onRestart && (
-          <button
-            className="link-btn danger"
-            onClick={() => {
-              onRestart()
-              onClose()
-            }}
-          >
-            Restart puzzle
           </button>
         )}
       </div>

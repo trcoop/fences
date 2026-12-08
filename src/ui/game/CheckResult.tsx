@@ -12,7 +12,7 @@ const TEXT = { true: 'All correct', false: 'Something’s wrong', null: 'Can’t
 /** What Check found, with the one thing to do next. Never says which marks. */
 export function CheckResult({ correct, onLock, onToLock, onClose }: Props) {
   return (
-    <div className="toolbar tray" role="status">
+    <div className="tray" role="status">
       <strong className={correct === false ? 'tray-text is-bad' : 'tray-text'}>{TEXT[`${correct}`]}</strong>
       {correct && (
         <button className="cp-btn primary" onClick={onLock}>

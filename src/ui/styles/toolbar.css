@@ -2,9 +2,10 @@
   flex: none;
   align-self: center;
   display: flex;
+  flex-direction: column;
   gap: 4px;
-  margin: 6px 12px calc(12px + var(--safe-b));
-  max-width: calc(100% - 24px);
+  margin: 6px 12px calc(10px + var(--safe-b));
+  width: min(420px, calc(100% - 24px));
   padding: 6px;
   border-radius: 22px;
   background: var(--surface);
@@ -12,9 +13,45 @@
   position: relative;
   z-index: 2;
 }
+/* Fixed row heights: swapping the top row must never move the board. */
+.tool-top,
+.tool-bottom {
+  display: flex;
+  gap: 4px;
+}
+.tool-top {
+  height: 52px;
+}
+.tool-top .tool {
+  height: 52px;
+}
+.tool-top .tool,
+.tool-bottom .tool {
+  flex: 1 1 0;
+}
+.tool-bottom .tool {
+  background: var(--bg-2);
+}
+.tool-bottom .tool.tool-small {
+  flex: 0 0 46px;
+  background: none;
+}
+.tool-small span {
+  display: none;
+}
+.tool-top .tray-close {
+  flex: none;
+  width: 34px;
+  height: 52px;
+}
+.tool-level {
+  color: #fff;
+}
+.tool-level.lv1 { background: var(--lv1); }
+.tool-level.lv2 { background: var(--lv2); }
+.tool-level.lv3 { background: var(--lv3); }
+.tool-level.lv4 { background: var(--lv4); }
 .tool {
-  width: 72px;
-  flex: 0 1 72px;
   min-width: 0;
   height: 58px;
   display: flex;

@@ -7,6 +7,8 @@ interface Result {
   /** The marks that were checked; the result stands only while they are unchanged. */
   marks: Mark[]
   correct: boolean | null
+  /** Still announced (dismissing keeps the result, so Mark can lock it). */
+  shown: boolean
 }
 
 /** Check on demand: says only whether everything marked agrees with the puzzle's one solution. */
@@ -18,7 +20,7 @@ export function useMistakeCheck(puzzle: Puzzle, marks: Mark[], record: (correct:
       const sol = cachedSolution(puzzle)
       const correct = sol ? findMistakes(now, sol).length === 0 : null
       if (correct !== null) record(correct, now.join(''))
-      setResult({ marks: now, correct })
+      setResult({ marks: now, correct, shown: true })
     },
     [puzzle, record],
   )
@@ -26,6 +28,6 @@ export function useMistakeCheck(puzzle: Puzzle, marks: Mark[], record: (correct:
   return {
     check,
     result: result && result.marks === marks ? result : null,
-    dismiss: useCallback(() => setResult(null), []),
+    dismiss: useCallback(() => setResult((r) => r && { ...r, shown: false }), []),
   }
 }

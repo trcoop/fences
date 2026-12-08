@@ -1,7 +1,10 @@
 @media (max-width: 380px) {
   .toolbar {
-    gap: 0;
     padding: 4px;
+  }
+  .tool-top,
+  .tool-bottom {
+    gap: 0;
   }
   .tool span {
     font-size: 10px;
@@ -22,15 +25,27 @@
   .game .topbar p {
     display: block;
   }
+  /* The two rows sit side by side. */
   .toolbar {
+    flex-direction: row;
+    width: min(600px, calc(100% - 24px));
     margin-bottom: calc(6px + var(--safe-b));
     padding: 4px;
   }
-  .tool {
+  .tool-top,
+  .tool-bottom {
+    flex: 1 1 0;
     height: 40px;
-    width: 56px;
+  }
+  .tool,
+  .tool-top .tool,
+  .tool-top .tray-close {
+    height: 40px;
   }
   .tool span {
     display: none;
+  }
+  .tool-left {
+    top: 0;
   }
 }

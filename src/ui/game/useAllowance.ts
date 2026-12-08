@@ -19,6 +19,8 @@ export function useAllowance(puzzle: Puzzle, game: GameState) {
   useEffect(() => set(afterUndo(ref.current, game.past.length, game.future.length > 0)), [game, set])
 
   return {
+    /** Something has been used, which Restart would give back. */
+    spent: uses.hints > 0 || uses.checks > 0,
     hintsLeft: hintsLeft(puzzle, uses),
     checksLeft: checksLeft(puzzle, uses),
     /** True if the hint may be shown (and pays for it). */

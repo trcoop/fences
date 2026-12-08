@@ -58,3 +58,9 @@ export const BulbIcon = () => (
 export const ClockIcon = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 )
+export const LockIcon = () => (
+  <svg {...base}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+)
+export const UndoToIcon = () => (
+  <svg {...base}><path d="M5 4v16" /><path d="M20 12H9" /><path d="m13 8-4 4 4 4" /></svg>
+)

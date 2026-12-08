@@ -1,4 +1,4 @@
-/* ---------- Board wrapper, checkpoints, check result ---------- */
+/* ---------- Board wrapper, check result ---------- */
 
 .board-wrap {
   flex: 1;
@@ -8,37 +8,6 @@
   position: relative;
 }
 
-.cp-bar {
-  flex: none;
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 12px 0;
-  padding: 5px 5px 5px 14px;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
-  position: relative;
-  z-index: 2;
-  animation: fade-up 0.2s ease-out;
-}
-.cp-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex: none;
-}
-.cp-swatch.lv1 { background: var(--lv1); }
-.cp-swatch.lv2 { background: var(--lv2); }
-.cp-swatch.lv3 { background: var(--lv3); }
-.cp-swatch.lv4 { background: var(--lv4); }
-.cp-label {
-  font-size: 14px;
-  font-weight: 650;
-  margin-right: 6px;
-  white-space: nowrap;
-}
 .cp-btn {
   height: 40px;
   padding: 0 16px;
@@ -57,10 +26,11 @@
 }
 
 .tray {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
   gap: 8px;
-  height: 70px;
-  min-width: min(360px, calc(100% - 24px));
 }
 .tray-text {
   flex: 1;
