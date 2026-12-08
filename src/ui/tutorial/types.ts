@@ -7,7 +7,6 @@ export interface Seen {
   line: boolean
   cross: boolean
   cleared: boolean
-  navigated: boolean
 }
 
 export interface StepBoard {

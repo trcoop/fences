@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { clueFinished } from '../../engine/aids'
 import { findProblems } from '../../engine/problems'
@@ -12,7 +12,7 @@ import { useWheelZoom } from './useWheelZoom'
 import { HintLayer, type HintMarks } from './HintLayer'
 import type { Box } from '../../engine/hints/types'
 import { useFocus } from './useFocus'
-import { hitEdge, type Pt, type View } from './view'
+import { hitEdge, type Pt } from './view'
 
 interface Props {
   puzzle: Puzzle
@@ -26,8 +26,6 @@ interface Props {
   /** Edges to ring as wrong (from a mistake check). */
   wrong?: number[]
   aids?: BoardAids
-  /** Called when the player pans or zooms. */
-  onNavigate?: () => void
   /** Hint highlights, drawn over the marks. */
   hint?: HintMarks
   /** Pan/zoom to show this area; a new key moves there again. */
@@ -42,17 +40,13 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate, hint, focus }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, hint, focus }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
-  const { vp, view, viewRef, move: setView, local } = useBoardView(ref, board, fitKey)
-  const move = useCallback((next: View) => {
-    setView(next)
-    onNavigate?.()
-  }, [setView, onNavigate])
+  const { vp, view, viewRef, move, local } = useBoardView(ref, board, fitKey)
 
-  useFocus(focus, board, vp, viewRef, setView)
+  useFocus(focus, board, vp, viewRef, move)
 
   // Aids (see settings): impossible states and finished clues show once they
   // have lasted a moment, and clear as soon as they don't.

@@ -5,7 +5,7 @@ import { Board } from '../board/Board'
 import type { Seen, StepBoard } from './types'
 
 const AIDS = { impossible: true, dimDone: true, pieceColors: false }
-const NOTHING_SEEN: Seen = { line: false, cross: false, cleared: false, navigated: false }
+const NOTHING_SEEN: Seen = { line: false, cross: false, cleared: false }
 
 export function TutorialBoard({ step, onDone }: { step: StepBoard; onDone: () => void }) {
   const [marks, setMarks] = useState<Mark[]>(step.start)
@@ -19,7 +19,6 @@ export function TutorialBoard({ step, onDone }: { step: StepBoard; onDone: () =>
       return next
     })
   }, [])
-  const navigate = useCallback(() => setSeen((s) => (s.navigated ? s : { ...s, navigated: true })), [])
 
   const finished = step.done(marks, seen)
   useEffect(() => {
@@ -28,7 +27,7 @@ export function TutorialBoard({ step, onDone }: { step: StepBoard; onDone: () =>
 
   return (
     <div className="tut-board">
-      <Board puzzle={step.puzzle} marks={marks} solved={false} locked={false} fitKey={0} onTap={tap} aids={AIDS} onNavigate={navigate} hint={finished ? undefined : step.show} />
+      <Board puzzle={step.puzzle} marks={marks} solved={false} locked={false} fitKey={0} onTap={tap} aids={AIDS} hint={finished ? undefined : step.show} />
     </div>
   )
 }

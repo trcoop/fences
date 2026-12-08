@@ -1,7 +1,6 @@
 import { edgeCount, edgeIndex } from '../../engine/board'
 import { parseMarks } from '../../engine/hints/examples'
 import type { Mark, Puzzle } from '../../engine/puzzle'
-import { PUZZLES } from '../../engine/puzzles'
 import { isSolved } from '../../engine/rules'
 import { ex, moveBoard, ruleBoard } from './moveBoard'
 import type { Step } from './types'
@@ -17,9 +16,6 @@ for (const e of [1, edgeIndex(2, 2, 'h', 0, 2), edgeIndex(2, 2, 'h', 1, 2), edge
 
 // A line comes in from the left; crossing the 0's sides leaves one way on.
 const why = ex(['.0', '..'], 'h 0,1=l h 1,0=x v 2,0=x', [1, 1], 'dot')
-
-// Any real puzzle will do for moving around; the player may try it too.
-const pan = PUZZLES.find((p) => p.width === 7) ?? PUZZLES[0]
 
 export const BEGINNER: Step[] = [
   {
@@ -71,13 +67,7 @@ export const BEGINNER: Step[] = [
     board: moveBoard(why, parseMarks(2, 2, 'v 1,0=x h 1,1=x v 1,1=l'), { show: { dots: [why.at] } }),
   },
   {
-    title: 'Zoom and move',
-    text: 'Pinch to zoom and drag to move. On a computer, scroll. Dragging never draws.',
-    praise: 'Nice. Fit (at the bottom) shows the whole board again.',
-    board: { puzzle: pan, start: blank(pan.width, pan.height), done: (_, s) => s.navigated },
-  },
-  {
     title: 'Helpers',
-    text: 'Stuck? Ask for a Hint. Check finds mistakes. Checkpoint saves your place so you can try something and come back. Settings has this lesson again.',
+    text: 'Stuck? Ask for a Hint. Check finds mistakes. Checkpoint saves your place so you can try something and come back. Big board? Pinch, or use + and − on a computer, to zoom. Settings has this lesson again.',
   },
 ]
