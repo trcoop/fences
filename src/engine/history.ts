@@ -75,6 +75,35 @@ export function apply(s: GameState, edge: number, extra?: (marks: Mark[]) => num
   return push(s, autos.length ? { ...move, autos } : move)
 }
 
+/** Set several marks as one undoable step (a hint). Marks that are already right are left out. */
+export function place(s: GameState, placements: { edge: number; mark: Mark }[]): GameState {
+  const edges: number[] = [], to: Mark[] = []
+  for (const { edge, mark } of placements)
+    if (s.marks[edge] !== mark && !edges.includes(edge)) (edges.push(edge), to.push(mark))
+  if (!edges.length) return s
+  return push(s, { edges, from: edges.map((e) => s.marks[e]), to })
+}
+
+/**
+ * Delayed auto-cross: add `autos` (only edges still empty) to `move`, the tap
+ * that caused them, so one undo removes both. Does nothing unless that tap is
+ * still the latest move: after an undo, restart or any other move, late crosses
+ * would land on a changed board.
+ */
+export function addAutos(s: GameState, move: Move, autos: number[]): GameState {
+  if (s.past[s.past.length - 1] !== move) return s
+  const add = [...new Set(autos)].filter((e) => s.marks[e] === 0 && !move.edges.includes(e))
+  if (!add.length) return s
+  const amended: Move = {
+    ...move,
+    edges: [...move.edges, ...add],
+    from: [...move.from, ...add.map((): Mark => 0)],
+    to: [...move.to, ...add.map((): Mark => 2)],
+    autos: [...(move.autos ?? []), ...add],
+  }
+  return { ...s, marks: setMarks(s.marks, add, add.map((): Mark => 2)), past: [...s.past.slice(0, -1), amended] }
+}
+
 function changedEdges(marks: Mark[], target: Mark[]): number[] {
   const edges: number[] = []
   marks.forEach((m, e) => m !== target[e] && edges.push(e))

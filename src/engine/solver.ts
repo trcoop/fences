@@ -392,6 +392,30 @@ export class Solver implements Ctx {
     this.trail.length = 0
     return best && { ruleId: LOOKAHEAD_RULE.id, edges: [best], cells: [], length: bestLen }
   }
+
+  /**
+   * The shortest 50/50 from the current position, for hints: the assumed mark
+   * and the rule steps that follow from it, the last of which breaks the position.
+   */
+  fiftyFifty(): { assume: { edge: number; mark: Mark }; steps: Deduction[] } | null {
+    const d = this.lookahead()
+    if (!d) return null
+    const { edge, mark } = d.edges[0]
+    const assume = { edge, mark: (mark === LINE ? CROSS : LINE) as Mark }
+    const steps: Deduction[] = []
+    this.logging = true
+    if (this.set(edge, assume.mark))
+      for (let i = 1; i <= d.length!; i++) {
+        const x = this.step(true)
+        if (!x) break
+        steps.push(x)
+        if (x.conflict || !this.apply(x)) break
+      }
+    this.undo(0)
+    this.clearQueues()
+    this.logging = false
+    return { assume, steps }
+  }
 }
 
 export function solveWith(p: Puzzle, allow: Allowance): SolveResult {
