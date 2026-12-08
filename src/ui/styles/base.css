@@ -14,6 +14,8 @@
   --line-glow: rgba(47, 85, 212, 0.28);
   --x: #c4685d;
   --win: #1f9a6a;
+  --bad: #d23a2f;
+  --bad-soft: rgba(210, 58, 47, 0.12);
   --win-glow: rgba(31, 154, 106, 0.35);
   --accent: #2f55d4;
   --accent-ink: #ffffff;
@@ -47,6 +49,8 @@
     --line-glow: rgba(125, 155, 255, 0.3);
     --x: #e08a7e;
     --win: #4fd39b;
+    --bad: #ff6b5e;
+    --bad-soft: rgba(255, 107, 94, 0.16);
     --win-glow: rgba(79, 211, 155, 0.35);
     --accent: #7d9bff;
     --accent-ink: #0d1330;

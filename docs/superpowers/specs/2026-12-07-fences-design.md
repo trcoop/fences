@@ -54,7 +54,7 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Tutorial:** opens automatically on a first visit (remembered on the device), with an obvious Skip on every step, and can be replayed from the menu. Short and interactive: the player taps a tiny board to learn the goal, the line/x/empty cycle, zoom, and one or two starter rules.
 
-**Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand, show overview map (on/off).
+**Aids (settings):** separate colors for separate line pieces, auto-cross finished clues and dots (undone together with the move that caused it), highlight finished or broken clues, check for mistakes on demand, show overview map (on/off), highlight impossible states (on by default: judged only from the player's own marks, never the solution; a clue with too many lines or too many crosses, a dot with three lines or a dead-end line, a closed loop that can't be the answer; shown with a dashed ring or trace after about 1s, cleared at once when fixed), dim finished clues (on by default: a clue with exactly its number of lines dims after the same delay and returns at once when it no longer has; a broken clue is never dimmed).
 
 **Other:** timer pauses when hidden; best times per size and difficulty, with hint use noted; light and dark; all state saved on the device.
 
