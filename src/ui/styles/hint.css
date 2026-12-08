@@ -206,3 +206,13 @@
   max-height: calc(100% - 32px);
   overflow-y: auto;
 }
+
+/* Done stays in reach while the rules scroll behind it. */
+.rule-guide .sheet-actions {
+  position: sticky;
+  bottom: -18px; /* the card's bottom padding */
+  margin-bottom: -18px;
+  padding: 10px 0 18px;
+  background: var(--surface);
+  z-index: 1;
+}
