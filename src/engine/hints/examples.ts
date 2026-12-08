@@ -48,3 +48,6 @@ export const RULE_EXAMPLES: Record<string, RuleExample> = {
   // No rule applies here (beyond crossing the 0): try one way and see it fail.
   'fifty-fifty': ex(['..2..', '1.2..', '23..1', '.22.3', '.01..'], '', null),
 }
+
+/** A smaller board needing a 50/50, with a short chain (lesson and "Why?" demo). */
+export const SHORT_FIFTY: RuleExample = ex(['0.22', '120.', '..1.'], '', null)

@@ -1,0 +1,44 @@
+/* ---------- "Why?" demos ---------- */
+
+.sheet.why {
+  z-index: 40;
+}
+.why .sheet-card {
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+.why-frame .mini-svg {
+  width: min(280px, 100%);
+  height: min(280px, 42vh);
+}
+.why-frame figcaption {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.why-frame.is-suppose figcaption,
+.why-frame.is-force figcaption {
+  color: var(--lv2);
+  box-shadow: inset 0 0 0 1px var(--lv2);
+}
+.why-frame.is-break figcaption {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.why .why-text {
+  min-height: 4.2em;
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.why .why-count {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.why-btn {
+  align-self: center;
+}

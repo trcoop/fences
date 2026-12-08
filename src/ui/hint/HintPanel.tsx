@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Stage } from './hintStages'
+import { WhyButton } from '../why/WhyButton'
 import { RuleExample } from './RuleExample'
 
 interface Props {
@@ -79,6 +80,7 @@ export function HintPanel({ stage, index, total, status, onNext, onBack, onApply
             {showing ? 'Hide example' : 'Example'}
           </button>
         )}
+        {stage.ruleId && <WhyButton key={stage.ruleId} ruleId={stage.ruleId} className="hint-btn link" />}
         <span className="hint-gap" />
         {last ? (
           <button className="hint-btn primary" onClick={onApply}>

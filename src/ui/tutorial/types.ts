@@ -31,4 +31,6 @@ export interface Step {
   board?: StepBoard
   /** Rule to illustrate instead of an interactive board. */
   example?: string
+  /** "Why?" demo to offer when the board names no rule. */
+  why?: string
 }

@@ -5,6 +5,7 @@ import { Sheet } from '../components/Sheet'
 import { cellEdges, edgeCount } from '../../engine/board'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { unlockedLevels } from '../../lessons'
+import { WhyButton } from '../why/WhyButton'
 import { GOAL_TEXT } from './goal'
 import { Mini, RuleExample } from './RuleExample'
 
@@ -74,6 +75,7 @@ export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson
                 <h4>{r.name}</h4>
                 <p>{r.explain}</p>
                 <RuleExample ruleId={r.id} />
+                <WhyButton ruleId={r.id} />
               </article>
             ))}
         </section>

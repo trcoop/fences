@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DIFFICULTY_LABEL, DIFFICULTIES } from '../../engine/difficulty'
 import { Button } from '../components/Button'
 import { RuleExample } from '../hint/RuleExample'
+import { WhyButton } from '../why/WhyButton'
 import { LESSONS } from './lessons'
 import { TutorialBoard } from './TutorialBoard'
 
@@ -12,6 +13,7 @@ export function Tutorial({ level, onClose }: { level: number; onClose: () => voi
   const step = steps[i]
   const last = i === steps.length - 1
   const [done, setDone] = useState(false)
+  const why = step.why ?? step.board?.rule?.id ?? step.example
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -43,6 +45,7 @@ export function Tutorial({ level, onClose }: { level: number; onClose: () => voi
         <p>{step.text}</p>
         {step.board && <TutorialBoard step={step.board} onDone={() => setDone(true)} />}
         {step.example && <RuleExample ruleId={step.example} />}
+        {why && <WhyButton ruleId={why} />}
         <p className={`tut-praise${done ? ' is-shown' : ''}`} aria-live="polite">
           {done ? step.praise : ' '}
         </p>
