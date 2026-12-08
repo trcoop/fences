@@ -87,7 +87,7 @@
   opacity: 0;
   transition: opacity 0.25s;
 }
-.tut-praise.is-shown {
+.tut-body > p.tut-praise.is-shown {
   opacity: 1;
 }
 .tut-foot {
