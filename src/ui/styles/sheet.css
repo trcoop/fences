@@ -72,3 +72,26 @@
   cursor: default;
   transform: none;
 }
+.bests {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin: 12px 0 18px;
+}
+.bests table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.bests th,
+.bests td {
+  padding: 6px 4px;
+  text-align: right;
+}
+.bests th:first-child {
+  text-align: left;
+}
+.bests thead th {
+  color: var(--ink-3);
+  font-size: 12px;
+}

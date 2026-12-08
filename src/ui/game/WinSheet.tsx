@@ -1,16 +1,19 @@
+import { formatTime, type Timer } from '../../timer'
 import type { Puzzle } from '../../engine/puzzle'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { puzzleName, puzzleSize } from '../meta'
 
 interface Props {
+  time: Timer
+  newBest: boolean
   next: Puzzle | null
   onDismiss: () => void
   onBack: () => void
   onOpen: (id: string) => void
 }
 
-export function WinSheet({ next, onDismiss, onBack, onOpen }: Props) {
+export function WinSheet({ time, newBest, next, onDismiss, onBack, onOpen }: Props) {
   return (
     <Sheet
       label="Puzzle solved"
@@ -37,7 +40,17 @@ export function WinSheet({ next, onDismiss, onBack, onOpen }: Props) {
         </svg>
       </div>
       <h2>Solved</h2>
-      <p>One loop, every clue met. Nicely done.</p>
+      <p>
+        One loop, every clue met. Nicely done.
+        {time.tracked && time.ms > 0 && (
+          <>
+            <br />
+            <strong>{formatTime(time.ms)}</strong>
+            {time.aided && ' · with help'}
+            {newBest && ' · New best'}
+          </>
+        )}
+      </p>
     </Sheet>
   )
 }

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { canRedo, canUndo } from '../../engine/history'
+import { canRedo, canUndo, restart as restartGame } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
 import { hasPlayerMarks } from '../../engine/zeros'
 import { countLines } from '../../progress'
@@ -11,6 +11,8 @@ import { TopBar } from '../components/TopBar'
 import { puzzleName } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
+import { Elapsed } from './Elapsed'
+import { useTimer } from './useTimer'
 import { CheckpointBar } from './CheckpointBar'
 import { RestartSheet } from './RestartSheet'
 import { Toolbar } from './Toolbar'
@@ -34,8 +36,16 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
   const settings = useSettings()
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
-  const mistakes = useMistakeCheck(puzzle, game.marks)
-  const hint = useHint(puzzle, game.marks, g.place)
+  const timer = useTimer(puzzle, game, solved)
+  const checker = useMistakeCheck(puzzle, game.marks)
+  const hints = useHint(puzzle, game.marks, g.place)
+  // Using either one marks the time as helped.
+  const aided = (fn: () => void) => () => {
+    timer.aid()
+    fn()
+  }
+  const mistakes = { ...checker, check: aided(checker.check) }
+  const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
   const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
@@ -66,6 +76,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
             {puzzle.width} × {puzzle.height}
             <span className="sep">·</span>
             {solved ? 'Solved' : `${lines} ${lines === 1 ? 'line' : 'lines'}`}
+            <Elapsed read={timer.read} />
           </>
         }
         backLabel="Back to puzzles"
@@ -125,13 +136,14 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
         hintOn={hint.state.kind !== 'closed'}
       />
 
-      {g.showWin && <WinSheet next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
+      {g.showWin && <WinSheet time={timer.read()} newBest={timer.newBest} next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
       {confirmRestart && (
         <RestartSheet
           checkpoints={level}
           onCancel={() => setConfirmRestart(false)}
           onRestart={() => {
             hint.close()
+            timer.restart(restartGame(game).past.length)
             g.restart()
             setConfirmRestart(false)
           }}

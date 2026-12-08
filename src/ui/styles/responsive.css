@@ -18,6 +18,10 @@
   .topbar p {
     display: none;
   }
+  /* The game keeps its line: it holds the timer and fits beside the buttons. */
+  .game .topbar p {
+    display: block;
+  }
   .toolbar {
     margin-bottom: calc(6px + var(--safe-b));
     padding: 4px;

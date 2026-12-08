@@ -8,6 +8,7 @@ export const PREFIX = 'fences:v1:'
 const MAX_HISTORY = 5000
 
 export const storageKey = (id: string) => `${PREFIX}puzzle:${id}`
+export const timerKey = (id: string) => `${PREFIX}time:${id}`
 const LAST_KEY = `${PREFIX}last`
 
 export interface SavedGame {
@@ -123,6 +124,7 @@ export function saveGame(p: Puzzle, game: GameState, solved: boolean): void {
 export function removeGame(id: string): void {
   try {
     localStorage.removeItem(storageKey(id))
+    localStorage.removeItem(timerKey(id))
     if (localStorage.getItem(LAST_KEY) === id) localStorage.removeItem(LAST_KEY)
   } catch {
     // Nothing to do.
