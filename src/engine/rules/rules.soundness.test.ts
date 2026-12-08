@@ -36,6 +36,14 @@ describe('every rule is sound', () => {
     for (const { p, sol } of cases) expect(isSolved({ ...p, clues: p.clues.map(() => null) }, sol)).toBe(true)
   })
 
+  it('even-ends never decides more than inside-outside, so the solver can skip it', () => {
+    const [even, sides] = ['even-ends', 'inside-outside'].map((id) => RULES.find((x) => x.id === id)!)
+    for (const { p, marks } of cases) {
+      const d = even.find(contextFor(p, marks), -1)
+      if (d) expect(sides.find(contextFor(p, marks), -1)!.edges).toEqual(expect.arrayContaining(d.edges))
+    }
+  })
+
   for (const rule of RULES)
     it(rule.id, () => {
       let fired = 0

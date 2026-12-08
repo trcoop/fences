@@ -18,6 +18,8 @@ export interface WhyFrame {
   cells: number[]
   /** A chain's path, and the two edges it has reached. */
   trail?: number[]
+  section?: number[]
+  dots?: number[]
   reasons?: number[]
   bad?: { cells: number[]; dots: number[]; edges: number[] }
 }
@@ -40,6 +42,8 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
       if (s.kind === 'look') {
         f.cells = (s.cells ?? []).map(cell)
         f.trail = s.trail?.map(dot)
+        f.section = s.section?.map(dot)
+        f.dots = s.dots?.map(dot)
         if (s.one) f.reasons = walked(w, h, s.one)
       }
       if (s.kind === 'suppose') assumed = parseMarks(w, h, `${s.marks} ${s.trying ?? ''}`)

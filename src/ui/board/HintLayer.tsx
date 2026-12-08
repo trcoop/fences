@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { edgeInfo } from '../../engine/board'
 import type { Box, Placement } from '../../engine/hints/types'
 import { edgeMidpoint } from './paths'
+import { SectionOutline } from './SectionOutline'
 
 /** What a hint step draws on the board (board units). */
 export interface HintMarks {
@@ -9,6 +10,8 @@ export interface HintMarks {
   frame?: Box
   cells?: number[]
   dots?: number[]
+  /** Dots of a walled-off section, drawn with an outline around them. */
+  section?: number[]
   /** A chain's path, dot to dot. */
   trail?: number[]
   /** Existing marks the reasoning uses. */
@@ -58,7 +61,7 @@ function Ghosts({ w, h, list, cls }: { w: number; h: number; list: Placement[]; 
 
 /** Highlights for a hint: never takes a touch, so the board stays playable under it. */
 export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h: number; marks: HintMarks }) {
-  const { frame, cells = [], dots = [], trail = [], reasons = [], ghosts = [], assumed = [], bad } = marks
+  const { frame, section, cells = [], dots = [], trail = [], reasons = [], ghosts = [], assumed = [], bad } = marks
   const pad = 0.32
   return (
     <g className="hint-layer" aria-hidden="true">
@@ -72,6 +75,7 @@ export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h
           rx={0.3}
         />
       )}
+      {section && <SectionOutline w={w} dots={section} />}
       {cells.map((c) => (
         <rect key={`c${c}`} className="hint-cell" x={(c % w) + 0.08} y={Math.floor(c / w) + 0.08} width={0.84} height={0.84} rx={0.16} />
       ))}

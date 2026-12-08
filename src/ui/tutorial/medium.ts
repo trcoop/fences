@@ -15,6 +15,12 @@ export const MEDIUM: Step[] = [
     board: ruleBoard('line-into-2', 'h 2,2=l'),
   },
   {
+    title: ruleName('even-ends'),
+    text: 'The outlined dots are walled off, with one way out. One loose line end is inside. A loop that goes in must come out: draw the way out.',
+    praise: 'Yes! In means out again.',
+    board: { ...ruleBoard('even-ends', 'v 1,1=l'), show: { section: [0, 1, 4, 5], dots: [5] } },
+  },
+  {
     title: ruleName('inside-outside'),
     text: 'Both middle squares have a line between them and the outside, so both are inside the loop. No line goes between two insides: x the side they share.',
     praise: 'Yes! Inside next to inside means x.',

@@ -224,3 +224,10 @@
   background: var(--surface);
   z-index: 1;
 }
+
+/* The outline of a walled-off section: a wide stroke with its inside masked away. */
+.section-outer, .section-inner { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.section-outer { stroke: #fff; stroke-width: 0.84; }
+.section-inner { stroke: #000; stroke-width: 0.7; }
+.section-fill { fill: none; stroke: var(--accent); stroke-width: 0.7; stroke-linecap: round; opacity: 0.12; }
+.section-line { fill: var(--accent); }

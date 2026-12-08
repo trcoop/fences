@@ -87,6 +87,7 @@ export function explainFound(ctx: Ctx, f: Found): { show: Highlight; moves: Plac
     const path = sidePath(ctx, move.edge)
     return { show: { cells: path.cells, dots: [], edges: path.edges }, moves: [move] }
   }
+  if (d.section) return { show: { cells: [], dots: d.section.dots, edges: d.section.walls }, moves: d.edges }
   if (d.chain) return { show: { cells: d.cells, dots: d.chain.dots, edges: d.chain.evidence }, moves: d.edges }
   const dots = rule.scope === 'dot' ? [at] : []
   if (rule.id === 'no-early-loop') {

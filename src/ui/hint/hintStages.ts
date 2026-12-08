@@ -49,6 +49,19 @@ function chainText(c: NonNullable<RuleHint['chain']>): string[] {
   ]
 }
 
+/** The count behind "even ends", in the player's words. */
+function sectionText(s: NonNullable<RuleHint['section']>): string[] {
+  const n = s.ends.length
+  const inside = n === 0 ? 'no loose line ends' : count(n, 'loose line end')
+  return [
+    `Look at the outlined section. It has ${inside} inside, and just one undecided way out.`,
+    'A loop that goes in must come out, so ends inside plus lines still to go out make an even number.',
+    n % 2
+      ? `${n} is odd, so the way out must be a line.`
+      : `${n} is already even, so the way out must be a cross.`,
+  ]
+}
+
 /** The stages for a hint, from "where to look" to the step that applies it. */
 export function hintStages(p: Puzzle, h: Hint): Stage[] {
   const look: Stage = {
@@ -59,14 +72,14 @@ export function hintStages(p: Puzzle, h: Hint): Stage[] {
 
   if (h.kind === 'rule') {
     const rule = ruleById(h.ruleId)!
-    const text = [...(h.chain ? chainText(h.chain) : [where(p, h), rule.explain]), `So: ${tally(h.moves)}.`]
+    const text = [...(h.chain ? chainText(h.chain) : h.section ? sectionText(h.section) : [where(p, h), rule.explain]), `So: ${tally(h.moves)}.`]
     if (h.prep.length) text.push(`This also places ${count(h.prep.length, 'cross', 'crosses')} that were already decided (finished numbers and dots, dead ends).`)
     return [
       look,
       {
         title: rule.name,
         text,
-        marks: { cells: h.show.cells, dots: h.chain ? [] : h.show.dots, trail: h.chain?.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
+        marks: { cells: h.show.cells, dots: h.chain ? [] : h.section ? h.section.ends : h.show.dots, section: h.section?.dots, trail: h.chain?.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
         ruleId: rule.id,
       },
     ]

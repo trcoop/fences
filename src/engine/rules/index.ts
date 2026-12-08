@@ -7,6 +7,7 @@ import { diagonalThrees } from './diagonalThrees'
 import { dotContinue } from './dotContinue'
 import { dotDeadEnd } from './dotDeadEnd'
 import { dotFull } from './dotFull'
+import { evenEnds } from './evenEnds'
 import { insideOutside } from './insideOutside'
 import { lineIntoOne } from './lineIntoOne'
 import { lineIntoThree } from './lineIntoThree'
@@ -30,6 +31,7 @@ export const RULES: Rule[] = [
   diagonalThrees,
   noEarlyLoop,
   lineIntoTwo,
+  evenEnds,
   insideOutside,
   chaining,
 ]

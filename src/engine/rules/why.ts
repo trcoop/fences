@@ -10,7 +10,7 @@ import { ruleById } from './index'
 /** Marks are written as in parseMarks; [x, y] names a cell or a dot. */
 export type WhyStep = { text: string } & (
   /** `one`: two edges ('h 1,1 v 1,1') of which exactly one must be a line. `trail`: dots passed so far. */
-  | { kind: 'look'; cells?: [number, number][]; one?: string; trail?: [number, number][] }
+  | { kind: 'look'; cells?: [number, number][]; one?: string; trail?: [number, number][]; section?: [number, number][]; dots?: [number, number][] }
   /** The wrong choice. Starts again from the case's board. */
   /** `trying`: one of the cases to check under that wrong choice. */
   | { kind: 'suppose'; marks: string; trying?: string }
@@ -133,6 +133,24 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'so', marks: 'h 1,1=x', text: 'So there is no line between two inside squares.' },
   ] }],
 }
+
+const WALLED: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]]
+
+/** The line from the middle can only wander round the section: each way ends back where it began. */
+DEMOS['even-ends'] = [{ board: E['even-ends'], steps: [
+  { kind: 'look', section: WALLED, dots: [[1, 1]], text: 'Crosses and the board edge wall off these four dots. One line end is inside, and there is one undecided way out.' },
+  { kind: 'suppose', marks: 'v 1,1=x', trying: 'h 0,1=l', text: 'Suppose the way out is crossed. The loose end must carry on inside. Try going left.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'v 0,0=l', text: 'It can only go up.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'h 0,0=l', text: 'Then right.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'v 1,0=l', text: 'Then down.' },
+  { kind: 'break', dots: [[1, 1]], text: 'It is back where it started: three lines at one dot.' },
+  { kind: 'suppose', marks: 'v 1,1=x', trying: 'v 1,0=l', text: 'Now try going up instead.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'h 0,0=l', text: 'It can only go left.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'v 0,0=l', text: 'Then down.' },
+  { kind: 'force', rule: 'dot-continue', marks: 'h 0,1=l', text: 'Then right.' },
+  { kind: 'break', dots: [[1, 1]], text: 'Three lines again. The loose end has no partner inside.' },
+  { kind: 'so', marks: 'v 1,1=l', text: 'So it must leave by the way out. One end is odd, so one line goes out.' },
+] }]
 
 DEMOS.chaining = [{ board: E.chaining, steps: [
   { kind: 'look', trail: [[1, 1]], one: 'h 0,1 v 1,0', text: 'At this corner one edge is a line and one is crossed: exactly one line.' },

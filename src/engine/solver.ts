@@ -93,7 +93,7 @@ export class Solver implements Ctx {
     const usable = RULES.filter((r) => r.level <= allow.level)
     this.dotRules = Array.from({ length: levels }, (_, l) => usable.filter((r) => r.level === l && r.scope === 'dot'))
     this.cellRules = Array.from({ length: levels }, (_, l) => usable.filter((r) => r.level === l && r.scope === 'cell'))
-    this.boardRules = usable.filter((r) => r.scope === 'board')
+    this.boardRules = usable.filter((r) => r.scope === 'board' && !r.explainOnly)
     this.queues = Array.from({ length: levels }, () => ({ items: [], head: 0, inQ: new Uint8Array(g.dots) }))
     if (!from) {
       for (let d = 0; d < g.dots; d++) this.enqueueAll(d)

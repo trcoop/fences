@@ -33,6 +33,15 @@ export interface Chain {
   threes?: boolean
 }
 
+/** A walled-off group of dots, for "even ends". */
+export interface Section {
+  dots: number[]
+  /** Dots inside where a line stops. */
+  ends: number[]
+  /** Marked edges leading out of it. */
+  walls: number[]
+}
+
 /** One step of reasoning: marks to place, and the cells it is about (for hints). */
 export interface Deduction {
   ruleId: string
@@ -42,6 +51,7 @@ export interface Deduction {
   conflict?: boolean
   /** For chains: the dots passed, from the known corner to the decided one. */
   chain?: Chain
+  section?: Section
   /** For look-aheads: rule steps from the assumption to the contradiction. */
   length?: number
 }
@@ -55,5 +65,7 @@ export interface Rule {
   level: number
   /** Where to look: around one cell, one dot, or the whole board. */
   scope: 'cell' | 'dot' | 'board'
+  /** Only for hints and lessons: another rule already makes every deduction it does. */
+  explainOnly?: boolean
   find(ctx: Ctx, at: number): Deduction | null
 }
