@@ -119,7 +119,7 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'suppose', marks: 'v 2,1=x', text: 'The x matters: without it the line could turn past the 2. With it, suppose the 2’s open side at the far corner is crossed too.' },
     { kind: 'force', rule: 'cell-fill', marks: 'h 1,1=l v 1,1=l', text: 'The 2 then needs both of its other sides.' },
     { kind: 'break', dots: [[1, 1]], text: 'With the incoming line, three lines meet at this dot.' },
-    { kind: 'so', marks: 'v 2,1=l', text: 'So that side is a line.' },
+    { kind: 'so', marks: 'v 2,1=l h 2,2=l', text: 'So that side is a line. The loop then has to carry on from that corner, and the only way left is to the right.' },
   ] }],
   'inside-outside': [{ board: E['inside-outside'], steps: [
     { kind: 'look', cells: [[1, 0], [1, 1]], text: 'Each line has inside on one side and outside on the other. Beyond the board is outside, so both middle squares are inside.' },
