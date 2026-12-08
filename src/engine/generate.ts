@@ -1,6 +1,7 @@
 import { allowance, levelOf, type Allowance, type Difficulty } from './difficulty'
 import { difficultyOf } from './grade'
 import { contextFor } from './context'
+import { clueGapLimit, largestSquare, loopGap, loopGapLimit } from './emptiness'
 import { getGrid } from './grid'
 import { randomRegion, regionClues, regionMarks } from './loop'
 import type { Mark, Puzzle } from './puzzle'
@@ -32,7 +33,8 @@ export class GenerateError extends Error {}
  * Makes a puzzle with exactly one solution that needs the requested level of
  * logic, not less: draw a random loop, give every clue, then remove clues while
  * the human-style solver can still finish using only that level's rules and
- * 50/50 limits. Seeded and deterministic.
+ * 50/50 limits. No large area is left untouched by the loop or without clues
+ * (see emptiness.ts). Seeded and deterministic.
  */
 export function generate(o: GenerateOptions): Puzzle {
   const { width: w, height: h, difficulty } = o
@@ -44,10 +46,12 @@ export function generate(o: GenerateOptions): Puzzle {
   const attempts = o.maxAttempts ?? 12
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const inside = randomRegion(w, h, r)
+    const sol = regionMarks(w, h, inside)
+    if (loopGap(w, h, sol) > loopGapLimit(w, h)) continue
     const clues: (number | null)[] = regionClues(w, h, inside)
     const p: Puzzle = { id: `g-${w}x${h}-${difficulty}-${o.seed >>> 0}`, width: w, height: h, clues, difficulty }
     if (!solveWith(p, allow).solved) continue
-    reduce(p, allow, regionMarks(w, h, inside), r, (fraction) => o.onProgress?.({ fraction, attempt }))
+    reduce(p, allow, sol, r, (fraction) => o.onProgress?.({ fraction, attempt }))
     // Tests started part-way; confirm from scratch.
     if (!solveWith(p, allow).solved) continue
     const got = difficultyOf(solveWith(p, allowance('expert', cells)), cells)
@@ -57,7 +61,8 @@ export function generate(o: GenerateOptions): Puzzle {
 }
 
 /**
- * Removes clues, in random order, while the puzzle stays solvable within `allow`.
+ * Removes clues, in random order, while the puzzle stays solvable within `allow`
+ * and no square without clues grows past the limit.
  * Each removal is first checked quickly on a window around the clue with the
  * rest of the board known; a clue that fails there stays. Removals are then
  * confirmed on the whole board in batches; a failing batch is split in half
@@ -71,6 +76,14 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   const batchSize = Math.max(12, Math.round(total / 100))
   let unverified: number[] = []
   const saved = clues.slice()
+  const gapLimit = clueGapLimit(w, h)
+
+  // Whether removing clue c would leave a square without clues over the limit (any such square lies in this window).
+  const opensGap = (c: number) => {
+    const x0 = Math.max(0, (c % w) - gapLimit), y0 = Math.max(0, Math.floor(c / w) - gapLimit)
+    const ww = Math.min(w, (c % w) + gapLimit + 1) - x0, wh = Math.min(h, Math.floor(c / w) + gapLimit + 1) - y0
+    return largestSquare(ww, wh, (i) => clues[(y0 + Math.floor(i / ww)) * w + x0 + (i % ww)] == null) > gapLimit
+  }
 
   const windowSolves = (c: number) => {
     const cx = c % w, cy = Math.floor(c / w)
@@ -103,7 +116,7 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   const order = shuffle([...Array(total).keys()], r)
   order.forEach((c, i) => {
     clues[c] = null
-    if (windowSolves(c)) {
+    if (!opensGap(c) && windowSolves(c)) {
       unverified.push(c)
       if (unverified.length >= batchSize) verify()
     } else clues[c] = saved[c]

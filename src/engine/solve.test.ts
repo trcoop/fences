@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { edgeCount } from './board'
 import type { Mark, Puzzle } from './puzzle'
 import { DIFFICULTIES } from './difficulty'
-import { grade } from './grade'
+import { difficultyOf } from './grade'
+import { allowance } from './difficulty'
+import { solveWith } from './solver'
+import { clueGap, clueGapLimit, loopGap, loopGapLimit } from './emptiness'
 import { PUZZLES } from './puzzles'
 import { isSolved } from './rules'
 import { countSolutions, solve } from './solve'
@@ -33,9 +36,14 @@ describe('built-in puzzles', () => {
 
   // The rule solver only finishes puzzles with one solution, so this also proves uniqueness.
   for (const p of PUZZLES) {
-    it(`${p.id} grades at its level`, () => {
-      expect(p.clues).toHaveLength(p.width * p.height)
-      expect(grade(p)?.difficulty).toBe(p.difficulty)
+    it(`${p.id} grades at its level, with no large empty areas`, () => {
+      const { width: w, height: h } = p
+      expect(p.clues).toHaveLength(w * h)
+      const r = solveWith(p, allowance('expert', w * h))
+      expect(r.solved).toBe(true)
+      expect(difficultyOf(r, w * h)).toBe(p.difficulty)
+      expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
+      expect(clueGap(p)).toBeLessThanOrEqual(clueGapLimit(w, h))
     })
   }
 })

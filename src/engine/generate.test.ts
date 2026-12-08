@@ -5,7 +5,18 @@ import { grade } from './grade'
 import { countSolutions, solve } from './solve'
 import { solveWith } from './solver'
 import { rng } from './random'
-import { randomRegion, regionClues } from './loop'
+import { randomRegion, regionClues, regionMarks } from './loop'
+import { clueGap, clueGapLimit, loopGap, loopGapLimit } from './emptiness'
+import type { Puzzle } from './puzzle'
+
+/** Checks a generated puzzle has no large empty areas. */
+export function expectNoLargeGaps(p: Puzzle) {
+  const { width: w, height: h } = p
+  const r = solveWith(p, allowance('expert', w * h))
+  expect(r.solved).toBe(true)
+  expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
+  expect(clueGap(p)).toBeLessThanOrEqual(clueGapLimit(w, h))
+}
 
 describe('generate', () => {
   it('is deterministic for a seed', () => {
@@ -21,6 +32,12 @@ describe('generate', () => {
       expect(p.height).toBe(6)
       expect(grade(p)?.difficulty).toBe(d)
       expect(countSolutions(p, 2)).toBe(1)
+      expectNoLargeGaps(p)
+    })
+
+  for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5]] as const)
+    it(`leaves no large empty areas: ${d} ${n}x${n}`, () => {
+      expectNoLargeGaps(generate({ width: n, height: n, difficulty: d, seed }))
     })
 
   it('rejects sizes out of range', () => {
@@ -33,6 +50,17 @@ describe('generate', () => {
     generate({ width: 6, height: 6, difficulty: 'beginner', seed: 2, onProgress: (p) => seen.push(p.fraction) })
     expect(seen.length).toBeGreaterThan(0)
     expect(seen.at(-1)).toBe(1)
+  })
+})
+
+describe('randomRegion', () => {
+  it('leaves no large area the loop never touches, at any size', () => {
+    const r = rng(5)
+    for (const [w, h] of [[5, 5], [10, 10], [15, 8], [25, 25], [50, 50], [50, 12]])
+      for (let i = 0; i < 6; i++) {
+        const marks = regionMarks(w, h, randomRegion(w, h, r))
+        expect(loopGap(w, h, marks), `${w}x${h} #${i}`).toBeLessThanOrEqual(loopGapLimit(w, h))
+      }
   })
 })
 

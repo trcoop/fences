@@ -1,3 +1,4 @@
+import { findSquare, loopGapLimit } from './emptiness'
 import { getGrid } from './grid'
 
 /**
@@ -5,7 +6,7 @@ import { getGrid } from './grid'
  * one cell at a time and stays connected, hole-free and without diagonal
  * pinches, so its border is always exactly one loop. Growth prefers cells with
  * few inside neighbours (by a random amount per puzzle), which gives arms and
- * bays instead of a blob.
+ * bays instead of a blob. Large areas the loop never touches are then broken up.
  */
 const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
 
@@ -18,20 +19,21 @@ export function randomRegion(w: number, h: number, r: () => number): Uint8Array 
 
   const insideNeighbours = (x: number, y: number) => +at(x + 1, y) + +at(x - 1, y) + +at(x, y + 1) + +at(x, y - 1)
 
-  const canAdd = (x: number, y: number) => {
+  /** Whether moving the cell to the other side keeps the border one loop. */
+  const canFlip = (x: number, y: number) => {
+    const was = at(x, y)
     // No 2x2 checkerboard (two cells touching only at a corner).
+    const val = (cx: number, cy: number) => (cx === x && cy === y ? !was : at(cx, cy))
     for (const [cx, cy] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) {
-      const a = at(cx, cy) || (cx === x && cy === y)
-      const b = at(cx + 1, cy) || (cx + 1 === x && cy === y)
-      const c = at(cx, cy + 1) || (cx === x && cy + 1 === y)
-      const d = at(cx + 1, cy + 1) || (cx + 1 === x && cy + 1 === y)
+      const a = val(cx, cy), b = val(cx + 1, cy), c = val(cx, cy + 1), d = val(cx + 1, cy + 1)
       if (a === d && b === c && a !== b) return false
     }
-    // The outside cells around it must stay joined: at most one separate run
-    // of outside cells touching its sides (runs reaching off the board are joined outside).
-    const out = RING.map(([dx, dy]) => !at(x + dx, y + dy))
-    const s = out.indexOf(false)
-    if (s < 0) return true
+    // It must touch the side it joins, and the cells it leaves around it must
+    // stay joined: at most one separate run of them touching its sides (outside
+    // runs reaching off the board are joined outside).
+    const same = RING.map(([dx, dy]) => at(x + dx, y + dy) === was)
+    if (![1, 3, 5, 7].some((k) => !same[k])) return false
+    const s = same.indexOf(false)
     let runs = 0
     let offRun = false
     let inRun = false
@@ -39,7 +41,7 @@ export function randomRegion(w: number, h: number, r: () => number): Uint8Array 
     let off = false
     for (let i = 1; i <= 8; i++) {
       const k = (s + i) % 8
-      if (out[k]) {
+      if (same[k]) {
         if (!inRun) [inRun, side, off] = [true, false, false]
         if (k % 2 === 1) side = true
         if (!on(x + RING[k][0], y + RING[k][1])) off = true
@@ -86,12 +88,54 @@ export function randomRegion(w: number, h: number, r: () => number): Uint8Array 
     frontier.pop()
     inFrontier[i] = 0
     const x = i % w, y = Math.floor(i / w)
-    if (!inside[i] && insideNeighbours(x, y) > 0 && canAdd(x, y)) {
+    if (!inside[i] && insideNeighbours(x, y) > 0 && canFlip(x, y)) {
       add(x, y)
       count++
     }
   }
+  fillGaps(w, h, inside, at, canFlip)
   return inside
+}
+
+/**
+ * Breaks up areas the loop never touches: while the largest such square is over
+ * the limit, moves the nearest movable cell on the loop toward its centre to
+ * the other side, cutting a bay (or arm) into it. Best effort; callers check.
+ */
+function fillGaps(w: number, h: number, inside: Uint8Array, at: (x: number, y: number) => boolean, canFlip: (x: number, y: number) => boolean) {
+  const limit = loopGapLimit(w, h)
+  const untouched = (c: number) => {
+    const x = c % w, y = Math.floor(c / w), me = at(x, y)
+    return at(x + 1, y) === me && at(x - 1, y) === me && at(x, y + 1) === me && at(x, y - 1) === me
+  }
+  const seen = new Int32Array(w * h)
+  for (let step = 1; step <= w * h; step++) {
+    const sq = findSquare(w, h, untouched)
+    if (sq.side <= limit) return
+    const half = sq.side >> 1
+    const start = (sq.y + half) * w + sq.x + half
+    const me = inside[start]
+    // Breadth-first from the centre through cells on the same side.
+    const queue = [start]
+    seen[start] = step
+    let flipped = false
+    for (let q = 0; q < queue.length && !flipped; q++) {
+      const c = queue[q], x = c % w, y = Math.floor(c / w)
+      if (canFlip(x, y)) {
+        inside[c] = 1 - me
+        flipped = true
+        break
+      }
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        const n = ny * w + nx
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h && seen[n] !== step && inside[n] === me) {
+          seen[n] = step
+          queue.push(n)
+        }
+      }
+    }
+    if (!flipped) return
+  }
 }
 
 /** Every clue for a region: how many of each cell's sides lie on the border. */
