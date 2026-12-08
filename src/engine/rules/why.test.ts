@@ -1,3 +1,4 @@
+import { walked } from './whyFrames'
 import { describe, expect, it } from 'vitest'
 import { cellEdges, dotEdges } from '../board'
 import { contextFor } from '../context'
@@ -73,7 +74,14 @@ describe('"Why?" demos are honest', () => {
             for (const p of ps) expect(follows, `${s.rule} forces ${s.marks}`).toContain(key(p))
             now = apply(now, ps)
           } else if (s.kind === 'break') {
-            expect((s.cells?.length ?? 0) + (s.dots?.length ?? 0) + (s.loop ? 1 : 0)).toBeGreaterThan(0)
+            expect((s.cells?.length ?? 0) + (s.dots?.length ?? 0) + (s.loop ? 1 : 0) + (s.odd ? 1 : 0)).toBeGreaterThan(0)
+            if (s.odd) {
+              const edges = walked(w, h, s.odd)
+              // One column of horizontal edges, top to bottom: outside to outside.
+              expect(edges.every((e) => now[e] === 1)).toBe(true)
+              expect(edges.length).toBe(h + 1)
+              expect(edges.length % 2).toBe(1)
+            }
             if (s.loop) expect(findProblems(puzzle, now).loop.length).toBeGreaterThan(0)
             for (const [x, y] of s.dots ?? []) {
               const { lines, open } = around(now, dotEdges(w, h, x, y))

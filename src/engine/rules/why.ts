@@ -14,7 +14,8 @@ export type WhyStep = { text: string } & (
   | { kind: 'suppose'; marks: string }
   /** What a rule then forces. */
   | { kind: 'force'; rule: string; marks: string }
-  | { kind: 'break'; cells?: [number, number][]; dots?: [number, number][]; loop?: boolean }
+  /** `odd`: lines crossed walking straight across the board, an impossible odd number. */
+  | { kind: 'break'; cells?: [number, number][]; dots?: [number, number][]; loop?: boolean; odd?: string }
   /** One of the arrangements that stay possible. */
   | { kind: 'arrange'; marks: string }
   /** What every arrangement has in common. */
@@ -121,10 +122,10 @@ const DEMOS: Record<string, WhyCase[]> = {
     { kind: 'so', marks: 'v 2,1=l', text: 'So that side is a line.' },
   ] }],
   'inside-outside': [{ board: E['inside-outside'], steps: [
-    { kind: 'look', cells: [[0, 0], [1, 0]], text: 'A line always has inside on one side and outside on the other. Both top squares have a line to the outside, so both are inside.' },
-    { kind: 'suppose', marks: 'v 1,0=l', text: 'Suppose there is a line between them. Then one of them would have to be outside.' },
-    { kind: 'break', dots: [[1, 0]], text: 'Here you can see it fail: three lines meet at this dot.' },
-    { kind: 'so', marks: 'v 1,0=x', text: 'So two insides are never split: cross it.' },
+    { kind: 'look', cells: [[1, 0], [1, 1]], text: 'Each line has inside on one side and outside on the other. Beyond the board is outside, so both middle squares are inside.' },
+    { kind: 'suppose', marks: 'h 1,1=l', text: 'Suppose there is a line between them.' },
+    { kind: 'break', odd: 'h 1,0 h 1,1 h 1,2', text: 'Walk from above the board to below it. You cross 3 lines. A loop you go into, you must come out of, so the count is always even.' },
+    { kind: 'so', marks: 'h 1,1=x', text: 'So there is no line between two inside squares.' },
   ] }],
 }
 

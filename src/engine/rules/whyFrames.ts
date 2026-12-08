@@ -21,6 +21,10 @@ export interface WhyFrame {
 
 const TAG = { look: 'Look', suppose: 'Suppose…', force: 'Suppose… then', break: 'It breaks', arrange: 'Possible', shared: 'In every one', so: 'So' }
 
+/** Edge indexes of a walk written as 'h 1,0 h 1,1'. */
+export const walked = (w: number, h: number, walk: string) =>
+  parseMarks(w, h, walk.replace(/(\d,\d)/g, '$1=l')).map((p) => p.edge)
+
 export function whyFrames(cases: WhyCase[]): WhyFrame[] {
   return cases.flatMap(({ board, steps }) => {
     const { puzzle, marks } = board
@@ -39,7 +43,7 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
       if (s.kind === 'break') {
         const all = marks.slice()
         for (const p of assumed) all[p.edge] = p.mark
-        f.bad = { cells: (s.cells ?? []).map(cell), dots: (s.dots ?? []).map(dot), edges: s.loop ? findProblems(puzzle, all).loop : [] }
+        f.bad = { cells: (s.cells ?? []).map(cell), dots: (s.dots ?? []).map(dot), edges: s.loop ? findProblems(puzzle, all).loop : s.odd ? walked(w, h, s.odd) : [] }
       }
       return f
     })

@@ -44,7 +44,8 @@ export const RULE_EXAMPLES: Record<string, RuleExample> = {
   'diagonal-3s': ex(['....', '.3..', '..3.', '....'], '', [1, 1]),
   'no-early-loop': ex(['...', '...', '..1'], 'v 1,1=l h 1,1=l v 2,1=l', [1, 2], 'dot'),
   'line-into-2': ex(['...', '.2.', '...'], 'h 0,1=l v 1,0=x h 1,2=x', [1, 1]),
-  'inside-outside': ex(['..', '..'], 'h 0,0=l h 1,0=l v 0,1=x', null),
+  // Nothing touches the middle edge's dots, so only inside/outside can decide it.
+  'inside-outside': ex(['...', '...'], 'h 1,0=l h 1,2=l', null),
   // No rule applies here (beyond crossing the 0): try one way and see it fail.
   'fifty-fifty': ex(['..2..', '1.2..', '23..1', '.22.3', '.01..'], '', null),
 }

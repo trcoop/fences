@@ -29,9 +29,9 @@ export const HARD: Step[] = [
   },
   {
     title: ruleName('inside-outside'),
-    text: 'Each top square has a line between it and the outside, so both are inside the loop. No line goes between two insides: x it.',
+    text: 'Both middle squares have a line between them and the outside, so both are inside the loop. No line goes between two insides: x the side they share.',
     praise: 'Yes! Inside next to inside means x.',
-    board: { ...ruleBoard('inside-outside', 'v 1,0=x'), show: { cells: [0, 1] } },
+    board: { ...ruleBoard('inside-outside', 'h 1,1=x'), show: { cells: [1, 4] } },
   },
   {
     title: '50/50',
