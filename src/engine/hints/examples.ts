@@ -1,5 +1,6 @@
-import { edgeIndex } from '../board'
+import { edgeCount, edgeIndex } from '../board'
 import type { Mark, Puzzle } from '../puzzle'
+import type { Placement } from './types'
 
 /** A tiny board showing one rule: the marks before, and where the rule applies. */
 export interface RuleExample {
@@ -9,22 +10,22 @@ export interface RuleExample {
   at: number
 }
 
-/**
- * `rows`: clues ('.' none). `marks`: space-separated `h x,y` / `v x,y` edges with
- * `=l` (line) or `=x` (cross). `at`: [x, y] of the cell or dot.
- */
-function ex(rows: string[], marks: string, at: [number, number] | null, scope: 'cell' | 'dot' = 'cell'): RuleExample {
-  const w = rows[0].length, h = rows.length
-  const out = new Array<Mark>(w * (h + 1) + (w + 1) * h).fill(0)
-  const edge = (tok: string) => {
-    const [dir, xy] = tok.split(' ')
+/** Space-separated `h x,y` / `v x,y` edges with `=l` (line) or `=x` (cross). */
+export function parseMarks(w: number, h: number, marks: string): Placement[] {
+  return (marks.match(/[hv] \d+,\d+=[lx]/g) ?? []).map((tok) => {
+    const [dir, xy, m] = tok.split(/[ =]/)
     const [x, y] = xy.split(',').map(Number)
-    return edgeIndex(w, h, dir as 'h' | 'v', x, y)
-  }
-  for (const tok of marks.match(/[hv] \d+,\d+=[lx]/g) ?? []) {
-    const [e, m] = tok.split('=')
-    out[edge(e)] = m === 'l' ? 1 : 2
-  }
+    return { edge: edgeIndex(w, h, dir as 'h' | 'v', x, y), mark: m === 'l' ? 1 : 2 }
+  })
+}
+
+/**
+ * `rows`: clues ('.' none). `marks`: see parseMarks. `at`: [x, y] of the cell or dot.
+ */
+export function ex(rows: string[], marks: string, at: [number, number] | null, scope: 'cell' | 'dot' = 'cell'): RuleExample {
+  const w = rows[0].length, h = rows.length
+  const out = new Array<Mark>(edgeCount(w, h)).fill(0)
+  for (const p of parseMarks(w, h, marks)) out[p.edge] = p.mark
   const clues = rows.join('').split('').map((c) => (c === '.' ? null : Number(c)))
   const idx = at ? (scope === 'cell' ? at[1] * w + at[0] : at[1] * (w + 1) + at[0]) : -1
   return { puzzle: { id: 'example', width: w, height: h, clues }, marks: out, at: idx }

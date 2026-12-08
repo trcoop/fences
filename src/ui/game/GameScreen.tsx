@@ -12,6 +12,7 @@ import { puzzleName } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
+import { LevelNote } from './LevelNote'
 import { useTimer } from './useTimer'
 import { CheckpointBar } from './CheckpointBar'
 import { RestartSheet } from './RestartSheet'
@@ -29,10 +30,10 @@ interface Props {
   next: Puzzle | null
   onBack: () => void
   onOpen: (id: string) => void
-  onTutorial: () => void
+  onLesson: (level: number) => void
 }
 
-export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) {
+export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const settings = useSettings()
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
@@ -87,6 +88,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
           </IconButton>
         }
       />
+
+      <LevelNote difficulty={puzzle.difficulty} />
 
       <div className="play">
       <div className="board-wrap">
@@ -149,11 +152,11 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) 
           }}
         />
       )}
-      {guideOpen && <RuleGuide onClose={() => setGuideOpen(false)} />}
+      {guideOpen && <RuleGuide onClose={() => setGuideOpen(false)} onLesson={onLesson} />}
       {settingsOpen && (
         <SettingsSheet
           onClose={() => setSettingsOpen(false)}
-          onTutorial={onTutorial}
+          onTutorial={() => onLesson(0)}
           onRules={() => {
             setSettingsOpen(false)
             setGuideOpen(true)

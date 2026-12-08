@@ -1,18 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
-import { cycleMark } from '../../engine/rules'
-import type { Mark } from '../../engine/puzzle'
-import { Board } from '../board/Board'
+import { useEffect, useState } from 'react'
+import { DIFFICULTY_LABEL, DIFFICULTIES } from '../../engine/difficulty'
 import { Button } from '../components/Button'
-import { STEPS, type Seen, type StepBoard } from './steps'
+import { RuleExample } from '../hint/RuleExample'
+import { LESSONS } from './lessons'
+import { TutorialBoard } from './TutorialBoard'
 
-const NO_AIDS = { impossible: true, dimDone: true, pieceColors: false }
-const NOTHING_SEEN: Seen = { line: false, cross: false, cleared: false, navigated: false }
-
-/** A short, interactive guide. Skip is on every step. */
-export function Tutorial({ onClose }: { onClose: () => void }) {
+/** One level's short, interactive lesson. Skip is on every step. */
+export function Tutorial({ level, onClose }: { level: number; onClose: () => void }) {
+  const steps = LESSONS[level]
   const [i, setI] = useState(0)
-  const step = STEPS[i]
-  const last = i === STEPS.length - 1
+  const step = steps[i]
+  const last = i === steps.length - 1
   const [done, setDone] = useState(false)
 
   useEffect(() => {
@@ -28,10 +26,10 @@ export function Tutorial({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="tutorial" role="dialog" aria-label="How to play">
+    <div className="tutorial" role="dialog" aria-label={`${DIFFICULTY_LABEL[DIFFICULTIES[level]]} lesson`}>
       <header className="tut-head">
-        <ol className="tut-dots" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
-          {STEPS.map((_, k) => (
+        <ol className="tut-dots" aria-label={`Step ${i + 1} of ${steps.length}`}>
+          {steps.map((_, k) => (
             <li key={k} className={k === i ? 'is-on' : k < i ? 'is-past' : undefined} />
           ))}
         </ol>
@@ -44,6 +42,7 @@ export function Tutorial({ onClose }: { onClose: () => void }) {
         <h2>{step.title}</h2>
         <p>{step.text}</p>
         {step.board && <TutorialBoard step={step.board} onDone={() => setDone(true)} />}
+        {step.example && <RuleExample ruleId={step.example} />}
         <p className={`tut-praise${done ? ' is-shown' : ''}`} aria-live="polite">
           {done ? step.praise : ' '}
         </p>
@@ -59,32 +58,6 @@ export function Tutorial({ onClose }: { onClose: () => void }) {
           {last ? 'Start playing' : 'Next'}
         </Button>
       </footer>
-    </div>
-  )
-}
-
-function TutorialBoard({ step, onDone }: { step: StepBoard; onDone: () => void }) {
-  const [marks, setMarks] = useState<Mark[]>(step.start)
-  const [seen, setSeen] = useState<Seen>(NOTHING_SEEN)
-
-  const tap = useCallback((e: number) => {
-    setMarks((m) => {
-      const next = m.slice()
-      next[e] = cycleMark(m[e])
-      setSeen((s) => ({ ...s, line: s.line || next[e] === 1, cross: s.cross || next[e] === 2, cleared: s.cleared || (m[e] === 2 && next[e] === 0) }))
-      return next
-    })
-  }, [])
-  const navigate = useCallback(() => setSeen((s) => (s.navigated ? s : { ...s, navigated: true })), [])
-
-  const finished = step.done(marks, seen)
-  useEffect(() => {
-    if (finished) onDone()
-  }, [finished, onDone])
-
-  return (
-    <div className="tut-board">
-      <Board puzzle={step.puzzle} marks={marks} solved={false} locked={false} fitKey={0} onTap={tap} aids={NO_AIDS} onNavigate={navigate} />
     </div>
   )
 }

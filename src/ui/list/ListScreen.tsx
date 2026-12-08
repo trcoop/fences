@@ -6,6 +6,7 @@ import { loadLastPuzzle } from '../../storage'
 import { Button } from '../components/Button'
 import { ClockIcon, HelpIcon, PlusIcon, SettingsIcon } from '../components/icons'
 import { IconButton } from '../components/IconButton'
+import { RuleGuide } from '../hint/RuleGuide'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { Logo } from '../components/Logo'
 import { SectionHead } from '../components/SectionHead'
@@ -21,15 +22,16 @@ interface Props {
   generated: Puzzle[]
   onOpen: (id: string) => void
   onNew: () => void
-  onTutorial: () => void
+  onLesson: (level: number) => void
 }
 
-export function ListScreen({ builtIn, generated, onOpen, onNew, onTutorial }: Props) {
+export function ListScreen({ builtIn, generated, onOpen, onNew, onLesson }: Props) {
   const mine = usePuzzleRows(generated)
   const rows = usePuzzleRows(builtIn)
   const [deleting, setDeleting] = useState<Puzzle | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [bestsOpen, setBestsOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const last = loadLastPuzzle()
   const resume = [...mine, ...rows].find((r) => r.p.id === last && r.status === 'progress')
 
@@ -55,7 +57,7 @@ export function ListScreen({ builtIn, generated, onOpen, onNew, onTutorial }: Pr
           <IconButton label="Best times" onClick={() => setBestsOpen(true)}>
             <ClockIcon />
           </IconButton>
-          <IconButton label="How to play" onClick={onTutorial}>
+          <IconButton label="How to play" onClick={() => onLesson(0)}>
             <HelpIcon />
           </IconButton>
           <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
@@ -96,7 +98,18 @@ export function ListScreen({ builtIn, generated, onOpen, onNew, onTutorial }: Pr
 
       {bestsOpen && <BestTimesSheet onClose={() => setBestsOpen(false)} />}
 
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onTutorial={onTutorial} />}
+      {settingsOpen && (
+        <SettingsSheet
+          onClose={() => setSettingsOpen(false)}
+          onTutorial={() => onLesson(0)}
+          onRules={() => {
+            setSettingsOpen(false)
+            setGuideOpen(true)
+          }}
+        />
+      )}
+
+      {guideOpen && <RuleGuide onClose={() => setGuideOpen(false)} onLesson={onLesson} />}
 
       {deleting && (
         <Sheet

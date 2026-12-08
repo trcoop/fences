@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { cellEdges, edgeCount } from '../../engine/board'
 import type { Mark, Puzzle } from '../../engine/puzzle'
+import { unlockedLevels } from '../../lessons'
 import { GOAL_TEXT } from './goal'
 import { Mini, RuleExample } from './RuleExample'
 
@@ -21,9 +22,13 @@ const twoLoops = loops([[0, 0], [2, 2]])
 const oneLoop = loops([[0, 2]])
 const lineEdges = (m: Mark[]) => m.flatMap((v, e) => (v === 1 ? [e] : []))
 
-/** Every rule the hints use, easiest first, each with its example. */
-export function RuleGuide({ onClose }: { onClose: () => void }) {
+/** The rules of the unlocked levels, easiest first, each with its example, and their lessons. */
+export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson: (level: number) => void }) {
   const all = [...RULES, LOOKAHEAD_RULE]
+  const unlocked = unlockedLevels()
+  // Expert adds no rules, so only levels with rules are listed or teased.
+  const ruled = DIFFICULTIES.map((_, level) => level).filter((level) => all.some((r) => r.level === level))
+  const locked = ruled.find((level) => !unlocked.includes(level))
   return (
     <Sheet
       label="Rule guide"
@@ -44,9 +49,24 @@ export function RuleGuide({ onClose }: { onClose: () => void }) {
           <Mini puzzle={strip} marks={oneLoop} hint={{}} label="One loop" />
         </div>
       </article>
-      {DIFFICULTIES.slice(0, 3).map((d, level) => (
-        <section key={d}>
-          <h3>From {DIFFICULTY_LABEL[d]}</h3>
+      <h3>Lessons</h3>
+      <div className="guide-lessons">
+        {unlocked.map((level) => (
+          <button
+            key={level}
+            className="link-btn"
+            onClick={() => {
+              onClose()
+              onLesson(level)
+            }}
+          >
+            {DIFFICULTY_LABEL[DIFFICULTIES[level]]} lesson
+          </button>
+        ))}
+      </div>
+      {ruled.filter((level) => unlocked.includes(level)).map((level) => (
+        <section key={level}>
+          <h3>From {DIFFICULTY_LABEL[DIFFICULTIES[level]]}</h3>
           {all
             .filter((r) => r.level === level)
             .map((r) => (
@@ -58,6 +78,7 @@ export function RuleGuide({ onClose }: { onClose: () => void }) {
             ))}
         </section>
       ))}
+      {locked !== undefined && <p className="guide-teaser">Finish all {DIFFICULTY_LABEL[DIFFICULTIES[locked - 1]]} puzzles to unlock more rules.</p>}
     </Sheet>
   )
 }

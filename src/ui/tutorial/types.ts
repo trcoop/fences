@@ -1,0 +1,34 @@
+import type { Placement } from '../../engine/hints/types'
+import type { Mark, Puzzle } from '../../engine/puzzle'
+import type { HintMarks } from '../board/HintLayer'
+
+/** What the player has done so far on a step's board. */
+export interface Seen {
+  line: boolean
+  cross: boolean
+  cleared: boolean
+  navigated: boolean
+}
+
+export interface StepBoard {
+  puzzle: Puzzle
+  start: Mark[]
+  /** True once the player has done what the step asks. */
+  done: (marks: Mark[], seen: Seen) => boolean
+  /** Highlights while the step is not yet done. */
+  show?: HintMarks
+  /** The marks the step asks for. */
+  expect?: Placement[]
+  /** The rule that deduces them, and where. */
+  rule?: { id: string; at: number }
+}
+
+export interface Step {
+  title: string
+  text: string
+  /** Shown once the step is done. */
+  praise?: string
+  board?: StepBoard
+  /** Rule to illustrate instead of an interactive board. */
+  example?: string
+}

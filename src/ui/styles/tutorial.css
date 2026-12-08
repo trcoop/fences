@@ -97,3 +97,38 @@
   width: min(520px, 100%);
   margin: 10px auto 0;
 }
+.tut-body .rule-example {
+  margin-top: 18px;
+}
+
+.level-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 4px;
+  padding: 0 4px 0 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hair);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.level-note span {
+  flex: 1;
+}
+.level-note button {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 20px;
+}
+.guide-lessons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-teaser {
+  margin-top: 16px;
+  color: var(--ink-3);
+  font-size: 14px;
+}

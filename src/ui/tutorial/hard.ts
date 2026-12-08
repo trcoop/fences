@@ -1,0 +1,41 @@
+import { hintFor } from '../../engine/hints/hint'
+import type { FiftyHint } from '../../engine/hints/types'
+import { ex, moveBoard, ruleBoard, ruleName } from './moveBoard'
+import type { Step } from './types'
+
+/** A board where no rule helps: show the guess that breaks, and ask for the other mark. */
+function fiftyBoard() {
+  const base = ex(['0.22', '120.', '..1.'], '', null)
+  const h = hintFor(base.puzzle, base.marks, null) as FiftyHint
+  const start = base.marks.slice()
+  for (const p of h.prep) start[p.edge] = p.mark
+  const assumed = [h.assume, ...h.steps.flatMap((s) => s.moves)]
+  return moveBoard({ ...base, marks: start }, h.moves, { show: { assumed, bad: h.broken } })
+}
+
+export const HARD: Step[] = [
+  {
+    title: ruleName('no-early-loop'),
+    text: 'Joining these two ends would make a little loop and leave the 1 out. Put an x there.',
+    praise: 'Right. Only one loop!',
+    board: ruleBoard('no-early-loop', 'h 1,2=x'),
+  },
+  {
+    title: ruleName('line-into-2'),
+    text: 'A line comes into this 2, so the 2 uses one side at the far corner too. One far side is already x: draw the other.',
+    praise: 'Tricky one. Well done!',
+    board: ruleBoard('line-into-2', 'v 2,1=l'),
+  },
+  {
+    title: ruleName('inside-outside'),
+    text: 'Each top square has a line between it and the outside, so both are inside the loop. No line goes between two insides: x it.',
+    praise: 'Yes! Inside next to inside means x.',
+    board: { ...ruleBoard('inside-outside', 'v 1,0=x'), show: { cells: [0, 1] } },
+  },
+  {
+    title: '50/50',
+    text: 'No rule helps? Guess and see. The dashed marks guess an x, and something breaks. So the guess was wrong: draw a line there.',
+    praise: 'That’s a 50/50. A wrong guess tells you the right answer.',
+    board: fiftyBoard(),
+  },
+]

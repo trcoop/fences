@@ -1,0 +1,83 @@
+import { edgeCount, edgeIndex } from '../../engine/board'
+import { parseMarks } from '../../engine/hints/examples'
+import type { Mark, Puzzle } from '../../engine/puzzle'
+import { PUZZLES } from '../../engine/puzzles'
+import { isSolved } from '../../engine/rules'
+import { ex, moveBoard, ruleBoard } from './moveBoard'
+import type { Step } from './types'
+
+const blank = (w: number, h: number) => new Array<Mark>(edgeCount(w, h)).fill(0)
+const puzzle = (w: number, h: number, clues: (number | null)[]): Puzzle => ({ id: 'tutorial', width: w, height: h, clues })
+
+// A 2x2 loop with one gap (the top-left edge).
+const goal = puzzle(2, 2, [2, 2, 2, 2])
+const goalStart = blank(2, 2)
+for (const e of [1, edgeIndex(2, 2, 'h', 0, 2), edgeIndex(2, 2, 'h', 1, 2), edgeIndex(2, 2, 'v', 0, 0), edgeIndex(2, 2, 'v', 0, 1), edgeIndex(2, 2, 'v', 2, 0), edgeIndex(2, 2, 'v', 2, 1)])
+  goalStart[e] = 1
+
+// A line comes in from the left; crossing the 0's sides leaves one way on.
+const why = ex(['.0', '..'], 'h 0,1=l h 1,0=x v 2,0=x', [1, 1], 'dot')
+
+// Any real puzzle will do for moving around; the player may try it too.
+const pan = PUZZLES.find((p) => p.width === 7) ?? PUZZLES[0]
+
+export const BEGINNER: Step[] = [
+  {
+    title: 'Make one loop',
+    text: 'Draw one loop. Just one! No loose ends, and lines never split or cross. A number says how many of its sides are lines. Tap the gap.',
+    praise: 'You did it! That’s the whole game.',
+    board: { puzzle: goal, start: goalStart, done: (m) => isSolved(goal, m) },
+  },
+  {
+    title: 'Line, x, empty',
+    text: 'Tap a side once for a line. Tap again for an x. Tap again to clear it. Try all three. An x means “no line here”.',
+    praise: 'Great!',
+    board: { puzzle: puzzle(2, 1, [null, null]), start: blank(2, 1), done: (_, s) => s.line && s.cross && s.cleared },
+  },
+  {
+    title: 'Why x’s help',
+    text: 'The 0 wants no lines. Put an x on its two empty sides (tap twice). Now where can the line go? Draw it.',
+    praise: 'See? The x’s showed you where the line had to go.',
+    board: moveBoard(why, parseMarks(2, 2, 'v 1,0=x h 1,1=x v 1,1=l'), { show: { dots: [why.at] } }),
+  },
+  {
+    title: 'The number is full',
+    text: 'This 2 already has 2 lines. Put an x on its other sides.',
+    praise: 'Yes! No more lines for that 2.',
+    board: ruleBoard('cell-done', 'h 1,2=x v 2,1=x'),
+  },
+  {
+    title: 'The number needs them all',
+    text: 'This 3 has one x, so only 3 sides are left. Draw them all.',
+    praise: 'Yes! The 3 is happy.',
+    board: ruleBoard('cell-fill', 'h 1,1=l h 1,2=l v 2,1=l'),
+  },
+  {
+    title: 'A dot takes two lines',
+    text: 'The loop goes in and out of a dot once. This dot has 2 lines. Put an x on the other two.',
+    praise: 'Right! Lines never split.',
+    board: ruleBoard('dot-full', 'h 1,1=x v 1,1=x'),
+  },
+  {
+    title: 'Dead end',
+    text: 'A line going down from this dot would get stuck: there is no way on. Put an x there.',
+    praise: 'Nice catch!',
+    board: ruleBoard('dot-dead-end', 'v 1,1=x'),
+  },
+  {
+    title: 'Keep going',
+    text: 'A line can’t just stop. This one has only one way to go. Draw it.',
+    praise: 'You know all the Beginner tricks!',
+    board: ruleBoard('dot-continue', 'v 1,1=l'),
+  },
+  {
+    title: 'Zoom and move',
+    text: 'Pinch to zoom and drag to move. On a computer, scroll. Dragging never draws.',
+    praise: 'Nice. Fit (at the bottom) shows the whole board again.',
+    board: { puzzle: pan, start: blank(pan.width, pan.height), done: (_, s) => s.navigated },
+  },
+  {
+    title: 'Helpers',
+    text: 'Stuck? Ask for a Hint. Check finds mistakes. Checkpoint saves your place so you can try something and come back. Settings has this lesson again.',
+  },
+]
