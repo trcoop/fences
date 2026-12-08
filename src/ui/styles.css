@@ -6,5 +6,7 @@
 @import './styles/toolbar.css';
 @import './styles/sheet.css';
 @import './styles/new.css';
+@import './styles/aids.css';
+@import './styles/tutorial.css';
 @import './styles/motion.css';
 @import './styles/responsive.css';

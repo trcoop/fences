@@ -4,7 +4,9 @@ import type { Puzzle } from '../../engine/puzzle'
 import { deleteGenerated } from '../../library'
 import { loadLastPuzzle } from '../../storage'
 import { Button } from '../components/Button'
-import { PlusIcon } from '../components/icons'
+import { HelpIcon, PlusIcon, SettingsIcon } from '../components/icons'
+import { IconButton } from '../components/IconButton'
+import { SettingsSheet } from '../settings/SettingsSheet'
 import { Logo } from '../components/Logo'
 import { SectionHead } from '../components/SectionHead'
 import { Sheet } from '../components/Sheet'
@@ -18,12 +20,14 @@ interface Props {
   generated: Puzzle[]
   onOpen: (id: string) => void
   onNew: () => void
+  onTutorial: () => void
 }
 
-export function ListScreen({ builtIn, generated, onOpen, onNew }: Props) {
+export function ListScreen({ builtIn, generated, onOpen, onNew, onTutorial }: Props) {
   const mine = usePuzzleRows(generated)
   const rows = usePuzzleRows(builtIn)
   const [deleting, setDeleting] = useState<Puzzle | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const last = loadLastPuzzle()
   const resume = [...mine, ...rows].find((r) => r.p.id === last && r.status === 'progress')
 
@@ -44,6 +48,14 @@ export function ListScreen({ builtIn, generated, onOpen, onNew }: Props) {
         <div>
           <h1>Fences</h1>
           <p>Draw one loop. Each number counts its sides.</p>
+        </div>
+        <div className="hero-actions">
+          <IconButton label="How to play" onClick={onTutorial}>
+            <HelpIcon />
+          </IconButton>
+          <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
+            <SettingsIcon />
+          </IconButton>
         </div>
       </header>
 
@@ -76,6 +88,8 @@ export function ListScreen({ builtIn, generated, onOpen, onNew }: Props) {
           </section>
         )
       })}
+
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onTutorial={onTutorial} />}
 
       {deleting && (
         <Sheet

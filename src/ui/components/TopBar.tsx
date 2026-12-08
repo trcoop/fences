@@ -7,10 +7,12 @@ interface Props {
   subtitle: ReactNode
   backLabel: string
   onBack: () => void
+  /** Optional button on the right. */
+  action?: ReactNode
 }
 
 /** Screen header: back button, centred title and subtitle. */
-export function TopBar({ title, subtitle, backLabel, onBack }: Props) {
+export function TopBar({ title, subtitle, backLabel, onBack, action }: Props) {
   return (
     <header className="topbar">
       <IconButton label={backLabel} onClick={onBack}>
@@ -20,7 +22,7 @@ export function TopBar({ title, subtitle, backLabel, onBack }: Props) {
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
-      <span className="topbar-spacer" />
+      {action ?? <span className="topbar-spacer" />}
     </header>
   )
 }

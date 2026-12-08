@@ -1,0 +1,99 @@
+/* ---------- Tutorial ---------- */
+
+.tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: calc(10px + var(--safe-t)) calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l));
+  animation: fade-in 0.25s ease-out both;
+}
+.tut-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.tut-dots {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0 4px;
+}
+.tut-dots li {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: width 0.25s, background 0.25s;
+}
+.tut-dots li.is-past {
+  background: var(--ink-3);
+}
+.tut-dots li.is-on {
+  width: 22px;
+  background: var(--accent);
+}
+.tut-skip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--hair);
+}
+.tut-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding-top: 18px;
+  animation: fade-up 0.3s ease-out both;
+}
+.tut-body h2 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.tut-body > p {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.tut-board {
+  flex: 1;
+  min-height: 180px;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+  margin: 14px 0 4px;
+  border-radius: var(--radius);
+}
+.tut-body > p.tut-praise {
+  flex: none;
+  min-height: 1.45em;
+  color: var(--win);
+  font-weight: 650;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tut-praise.is-shown {
+  opacity: 1;
+}
+.tut-foot {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  width: min(520px, 100%);
+  margin: 10px auto 0;
+}

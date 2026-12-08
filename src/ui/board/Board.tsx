@@ -20,9 +20,25 @@ interface Props {
   locked: boolean
   fitKey: number
   onTap: (edge: number) => void
+  /** Checkpoint level per edge. */
+  levels?: number[]
+  /** Edges to ring as wrong (from a mistake check). */
+  wrong?: number[]
+  aids?: BoardAids
+  /** Called when the player pans or zooms. */
+  onNavigate?: () => void
 }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
+export interface BoardAids {
+  impossible: boolean
+  dimDone: boolean
+  overview: boolean
+  pieceColors: boolean
+}
+
+const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, overview: true, pieceColors: false }
+
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, wrong, aids = DEFAULT_AIDS, onNavigate }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -32,11 +48,16 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
   const move = useCallback((next: View) => {
     setView(next)
     nav.poke()
-  }, [setView, nav.poke])
+    onNavigate?.()
+  }, [setView, nav.poke, onNavigate])
 
-  // Aids (on by default; settings come later): impossible states and finished
-  // clues show once they have lasted a moment, and clear as soon as they don't.
-  const keys = useMemo(() => (solved ? [] : feedbackKeys(puzzle, marks)), [puzzle, marks, solved])
+  // Aids (see settings): impossible states and finished clues show once they
+  // have lasted a moment, and clear as soon as they don't.
+  const { impossible, dimDone } = aids
+  const keys = useMemo(
+    () => (solved ? [] : feedbackKeys(puzzle, marks).filter((k) => (k[0] === 'k' ? dimDone : impossible))),
+    [puzzle, marks, solved, impossible, dimDone],
+  )
   const settled = useSettled(keys, FEEDBACK_DELAY)
   const shown = useMemo(() => {
     const pick = (prefix: string) => keys.filter((k) => k[0] === prefix && settled.has(k)).map((k) => Number(k.slice(1)))
@@ -77,13 +98,13 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap }: Props) {
       {vp.w > 0 && (
         <svg width={vp.w} height={vp.h} className="board-svg" aria-label={`${board.w} by ${board.h} puzzle board`} role="img">
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>
-            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} />
-            <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} />
+            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} />
+            <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} wrong={wrong} />
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}
           </g>
         </svg>
       )}
-      {overflow && marks.includes(1) && (
+      {aids.overview && overflow && marks.includes(1) && (
         <Minimap
           puzzle={puzzle}
           marks={marks}

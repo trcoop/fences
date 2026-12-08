@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS, getSettings, loadSettings, markTutorialSeen, resetSettingsCache, setSetting, tutorialSeen } from './settings'
+import { saveLastPuzzle } from './storage'
 
 beforeEach(() => {
   const data = new Map<string, string>()
@@ -36,6 +37,11 @@ describe('settings', () => {
   it('remembers that the tutorial was seen', () => {
     expect(tutorialSeen()).toBe(false)
     markTutorialSeen()
+    expect(tutorialSeen()).toBe(true)
+  })
+
+  it('does not count as a first visit for someone who has already played', () => {
+    saveLastPuzzle('p1')
     expect(tutorialSeen()).toBe(true)
   })
 })

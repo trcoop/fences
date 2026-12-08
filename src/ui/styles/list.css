@@ -214,3 +214,17 @@
   color: var(--ink-3);
   text-align: center;
 }
+
+.hero > div:not(.hero-actions) {
+  flex: 1;
+  min-width: 0;
+}
+.hero-actions {
+  flex: none;
+  display: flex;
+  align-self: flex-start;
+  margin: -4px -8px 0 0;
+}
+.hero-actions .icon-btn {
+  color: var(--ink-2);
+}

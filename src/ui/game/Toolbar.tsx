@@ -1,14 +1,15 @@
-import { FitIcon, RedoIcon, RestartIcon, UndoIcon } from '../components/icons'
+import { CheckCircleIcon, FitIcon, FlagIcon, RedoIcon, UndoIcon } from '../components/icons'
 import { ToolButton } from './ToolButton'
 
 interface Props {
   canUndo: boolean
   canRedo: boolean
-  canRestart: boolean
+  canEdit: boolean
   onUndo: () => void
   onRedo: () => void
+  onCheckpoint: () => void
+  onCheck: () => void
   onFit: () => void
-  onRestart: () => void
 }
 
 export function Toolbar(props: Props) {
@@ -20,11 +21,14 @@ export function Toolbar(props: Props) {
       <ToolButton label="Redo" onClick={props.onRedo} disabled={!props.canRedo}>
         <RedoIcon />
       </ToolButton>
+      <ToolButton label="Checkpoint" onClick={props.onCheckpoint} disabled={!props.canEdit}>
+        <FlagIcon />
+      </ToolButton>
+      <ToolButton label="Check" onClick={props.onCheck} disabled={!props.canEdit}>
+        <CheckCircleIcon />
+      </ToolButton>
       <ToolButton label="Fit" onClick={props.onFit}>
         <FitIcon />
-      </ToolButton>
-      <ToolButton label="Restart" onClick={props.onRestart} disabled={!props.canRestart}>
-        <RestartIcon />
       </ToolButton>
     </nav>
   )

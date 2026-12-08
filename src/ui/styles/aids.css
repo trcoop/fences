@@ -1,0 +1,188 @@
+/* ---------- Board wrapper, checkpoints, toast ---------- */
+
+.board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.cp-bar {
+  flex: none;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 12px 0;
+  padding: 5px 5px 5px 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md), 0 0 0 1px var(--hair);
+  position: relative;
+  z-index: 2;
+  animation: fade-up 0.2s ease-out;
+}
+.cp-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+}
+.cp-swatch.lv1 { background: var(--lv1); }
+.cp-swatch.lv2 { background: var(--lv2); }
+.cp-swatch.lv3 { background: var(--lv3); }
+.cp-swatch.lv4 { background: var(--lv4); }
+.cp-label {
+  font-size: 14px;
+  font-weight: 650;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.cp-btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 650;
+  background: var(--bg-2);
+  transition: transform 0.1s;
+}
+.cp-btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.cp-btn:active {
+  transform: scale(0.96);
+}
+
+.toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  z-index: 3;
+  animation: toast 2.8s ease both;
+}
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, -6px); }
+  8%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+/* ---------- Modal sheet and settings ---------- */
+
+.sheet.is-modal {
+  inset: 0;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  animation: fade-in 0.2s ease-out;
+}
+.sheet.is-modal .sheet-card {
+  position: relative;
+  animation-delay: 0s;
+  animation-duration: 0.35s;
+  max-height: calc(100% - 24px - var(--safe-t));
+  overflow-y: auto;
+}
+.settings .sheet-card {
+  text-align: left;
+  padding-top: 22px;
+}
+.settings h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.toggles {
+  margin: 4px 0 8px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+  position: relative;
+}
+.toggle-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toggle-text strong {
+  font-size: 15.5px;
+  font-weight: 620;
+}
+.toggle-text small {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.toggle-track {
+  flex: none;
+  width: 50px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.3, 0.8, 0.3, 1.2);
+}
+.toggle input:checked + .toggle-track {
+  background: var(--accent);
+}
+.toggle input:checked + .toggle-track::after {
+  transform: translateX(20px);
+}
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.settings-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 14px;
+}
+.link-btn {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.link-btn.danger {
+  color: var(--bad);
+}

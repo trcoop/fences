@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { Puzzle } from '../../engine/puzzle'
 import { edgeInfo } from '../../engine/board'
+import { edgeMidpoint } from './paths'
 
 interface Props {
   puzzle: Puzzle
@@ -8,10 +9,12 @@ interface Props {
   cells: number[]
   dots: number[]
   loop: number[]
+  /** Marks that disagree with the solution (from a mistake check). */
+  wrong?: number[]
 }
 
-/** Marks for impossible states: a dashed ring around a clue or dot, a dashed trace over a loop. */
-export const Feedback = memo(function Feedback({ puzzle, cells, dots, loop }: Props) {
+/** Marks for impossible states (a dashed ring around a clue or dot, a dashed trace over a loop) and for wrong marks. */
+export const Feedback = memo(function Feedback({ puzzle, cells, dots, loop, wrong = [] }: Props) {
   const { width: w, height: h } = puzzle
   let loopPath = ''
   for (const e of loop) {
@@ -27,6 +30,10 @@ export const Feedback = memo(function Feedback({ puzzle, cells, dots, loop }: Pr
         <circle key={`d${d}`} className="bad-dot" cx={d % (w + 1)} cy={Math.floor(d / (w + 1))} r={0.25} />
       ))}
       {loopPath && <path className="bad-loop" d={loopPath} />}
+      {wrong.map((e) => {
+        const { x, y } = edgeMidpoint(w, h, e)
+        return <circle key={`w${e}`} className="wrong" cx={x} cy={y} r={0.26} />
+      })}
     </g>
   )
 })

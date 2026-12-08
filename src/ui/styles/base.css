@@ -24,6 +24,17 @@
   --shadow-sm: 0 1px 2px rgba(40, 32, 20, 0.06), 0 1px 1px rgba(40, 32, 20, 0.04);
   --shadow-md: 0 8px 24px -8px rgba(40, 32, 20, 0.18), 0 2px 6px rgba(40, 32, 20, 0.06);
   --shadow-lg: 0 24px 60px -16px rgba(40, 32, 20, 0.35), 0 4px 12px rgba(40, 32, 20, 0.08);
+  /* Checkpoint levels: warm and purple hues, clear of the blue base line. */
+  --lv1: #d9480f;
+  --lv2: #8b3fd1;
+  --lv3: #0b8a7a;
+  --lv4: #c2255c;
+  /* Line pieces (piece 0 keeps the base line colour). */
+  --pc1: #d9480f;
+  --pc2: #0b8a7a;
+  --pc3: #8b3fd1;
+  --pc4: #c2255c;
+  --pc5: #8a6d00;
   --radius: 18px;
   --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -55,6 +66,15 @@
     --bad-ink: #2a0b08;
     --win-glow: rgba(79, 211, 155, 0.35);
     --accent: #7d9bff;
+    --lv1: #ff9254;
+    --lv2: #c39bff;
+    --lv3: #4fd1c0;
+    --lv4: #ff7aa8;
+    --pc1: #ff9254;
+    --pc2: #4fd1c0;
+    --pc3: #c39bff;
+    --pc4: #ff7aa8;
+    --pc5: #e3c25a;
     --accent-ink: #0d1330;
     --accent-soft: rgba(125, 155, 255, 0.14);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);

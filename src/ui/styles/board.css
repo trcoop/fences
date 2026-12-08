@@ -141,3 +141,24 @@
   stroke: var(--accent);
   stroke-width: 0.35;
 }
+
+/* Checkpoint levels (marks made after checkpoint 1, 2, ...) and line pieces. */
+.lines.lv1, .xs.lv1 { stroke: var(--lv1); }
+.lines.lv2, .xs.lv2 { stroke: var(--lv2); }
+.lines.lv3, .xs.lv3 { stroke: var(--lv3); }
+.lines.lv4, .xs.lv4 { stroke: var(--lv4); }
+.lines.pc1 { stroke: var(--pc1); }
+.lines.pc2 { stroke: var(--pc2); }
+.lines.pc3 { stroke: var(--pc3); }
+.lines.pc4 { stroke: var(--pc4); }
+.lines.pc5 { stroke: var(--pc5); }
+.board.is-solved path.lines {
+  stroke: var(--win);
+}
+.wrong {
+  fill: var(--bad-soft);
+  stroke: var(--bad);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.1 0.07;
+  pointer-events: none;
+}

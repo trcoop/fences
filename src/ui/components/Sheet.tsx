@@ -4,12 +4,16 @@ interface Props {
   label: string
   actions: ReactNode
   children: ReactNode
+  /** Makes the sheet modal: a dimmed backdrop that closes it when tapped. */
+  onClose?: () => void
+  className?: string
 }
 
-/** Non-modal dialog card that slides up from the bottom of the screen. */
-export function Sheet({ label, actions, children }: Props) {
+/** Dialog card that slides up from the bottom of the screen. */
+export function Sheet({ label, actions, children, onClose, className = '' }: Props) {
   return (
-    <div className="sheet" role="dialog" aria-live="polite" aria-label={label}>
+    <div className={`sheet${onClose ? ' is-modal' : ''} ${className}`} role="dialog" aria-live="polite" aria-label={label} aria-modal={!!onClose}>
+      {onClose && <div className="sheet-backdrop" onClick={onClose} />}
       <div className="sheet-card">
         {children}
         <div className="sheet-actions">{actions}</div>

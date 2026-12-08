@@ -1,4 +1,4 @@
-import { PREFIX, read, write } from './storage'
+import { loadLastPuzzle, PREFIX, read, write } from './storage'
 
 export interface Settings {
   /** Dashed ring or trace on states the player's own marks rule out. */
@@ -53,7 +53,8 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
   listeners.forEach((l) => l())
 }
 
-export const tutorialSeen = () => read(TUTORIAL_KEY) === '1'
+/** Seen, or not a first visit (someone who has already played doesn't need it pushed on them). */
+export const tutorialSeen = () => read(TUTORIAL_KEY) === '1' || loadLastPuzzle() !== null
 export const markTutorialSeen = () => void write(TUTORIAL_KEY, '1')
 
 /** For tests. */

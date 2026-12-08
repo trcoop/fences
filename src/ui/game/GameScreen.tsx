@@ -3,10 +3,17 @@ import { canRedo, canUndo } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
 import { countLines } from '../../progress'
 import { Board } from '../board/Board'
+import { IconButton } from '../components/IconButton'
+import { SettingsIcon } from '../components/icons'
+import { Toast } from '../components/Toast'
 import { TopBar } from '../components/TopBar'
 import { puzzleName } from '../meta'
+import { SettingsSheet } from '../settings/SettingsSheet'
+import { useSettings } from '../settings/useSettings'
+import { CheckpointBar } from './CheckpointBar'
 import { Toolbar } from './Toolbar'
 import { useGame } from './useGame'
+import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
 import { WinSheet } from './WinSheet'
 
@@ -15,15 +22,21 @@ interface Props {
   next: Puzzle | null
   onBack: () => void
   onOpen: (id: string) => void
+  onTutorial: () => void
 }
 
-export function GameScreen({ puzzle, next, onBack, onOpen }: Props) {
-  const { game, solved, showWin, dismissWin, tap, undo, redo, restart } = useGame(puzzle)
+export function GameScreen({ puzzle, next, onBack, onOpen, onTutorial }: Props) {
+  const settings = useSettings()
+  const g = useGame(puzzle, settings.autoCross)
+  const { game, solved } = g
+  const mistakes = useMistakeCheck(puzzle, game.marks)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
-  useShortcuts({ undo, redo, fit, back: onBack })
+  useShortcuts({ undo: g.undo, redo: g.redo, fit, back: onBack, checkpoint: g.checkpoint, check: mistakes.check })
 
   const lines = countLines(game.marks)
+  const level = game.checkpoints.length
 
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
@@ -38,21 +51,49 @@ export function GameScreen({ puzzle, next, onBack, onOpen }: Props) {
         }
         backLabel="Back to puzzles"
         onBack={onBack}
+        action={
+          <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
+            <SettingsIcon />
+          </IconButton>
+        }
       />
 
-      <Board puzzle={puzzle} marks={game.marks} solved={solved} locked={solved} fitKey={fitKey} onTap={tap} />
+      <div className="board-wrap">
+        <Board
+          puzzle={puzzle}
+          marks={game.marks}
+          levels={g.levels}
+          wrong={mistakes.wrong}
+          aids={settings}
+          solved={solved}
+          locked={solved}
+          fitKey={fitKey}
+          onTap={g.tap}
+        />
+        {mistakes.message && <Toast key={mistakes.message.id} text={mistakes.message.text} />}
+      </div>
+
+      {level > 0 && !solved && <CheckpointBar level={level} onReturn={g.returnToCheckpoint} onKeep={g.keepCheckpoint} />}
 
       <Toolbar
         canUndo={canUndo(game)}
         canRedo={canRedo(game)}
-        canRestart={game.marks.some((m) => m !== 0)}
-        onUndo={undo}
-        onRedo={redo}
+        canEdit={!solved}
+        onUndo={g.undo}
+        onRedo={g.redo}
+        onCheckpoint={g.checkpoint}
+        onCheck={mistakes.check}
         onFit={fit}
-        onRestart={restart}
       />
 
-      {showWin && <WinSheet next={next} onDismiss={dismissWin} onBack={onBack} onOpen={onOpen} />}
+      {g.showWin && <WinSheet next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
+      {settingsOpen && (
+        <SettingsSheet
+          onClose={() => setSettingsOpen(false)}
+          onTutorial={onTutorial}
+          onRestart={game.marks.some((m) => m !== 0) || level > 0 ? g.restart : undefined}
+        />
+      )}
     </div>
   )
 }
