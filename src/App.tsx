@@ -10,11 +10,14 @@ import { NewPuzzleScreen } from './ui/new/NewPuzzleScreen'
 import { Tutorial } from './ui/tutorial/Tutorial'
 import { useHashRoute } from './ui/useHashRoute'
 import { useDaily } from './ui/daily/useDaily'
+import { seedStatsFrom } from './statsSeed'
 
 export function App() {
   const { route, open, openNew, back } = useHashRoute()
   const generated = useSyncExternalStore(subscribeGenerated, generatedPuzzles)
   const daily = useDaily(route.kind !== 'puzzle')
+  // Once per device: count what was solved before stats existed.
+  useState(() => seedStatsFrom([...PUZZLES, ...generated, ...daily.puzzles]))
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
   const [lesson, setLesson] = useState<number | null>(() => (tutorialSeen() ? null : 0))
   const [, setClosed] = useState(0)

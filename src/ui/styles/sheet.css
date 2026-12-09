@@ -124,3 +124,37 @@
   font-size: var(--fs-xs);
   font-weight: 600;
 }
+
+/* ----- Stats ----- */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 9px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+.stat-tile strong {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-tile small {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+.bests .stat-total > * {
+  font-weight: 700;
+}
+.stat-note {
+  margin-top: -6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}

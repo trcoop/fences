@@ -10,6 +10,7 @@ import { RuleGuide } from '../hint/RuleGuide'
 import { puzzleName, puzzleSize } from '../meta'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { BestTimesSheet } from './BestTimesSheet'
+import { StatsSheet } from './StatsSheet'
 import { ListBar } from './ListBar'
 import { PuzzleGroup } from './PuzzleGroup'
 import { ResumeCard } from './ResumeCard'
@@ -40,13 +41,14 @@ export function ListScreen({ builtIn, generated, daily, onOpen, onNew, onLesson 
   const [clearing, setClearing] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [bestsOpen, setBestsOpen] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const last = loadLastPuzzle()
   const resume = [...dailyRows, ...mine, ...rows].find((r) => r.p.id === last && r.status === 'progress')
 
   return (
     <div className="list">
-      <ListBar onBests={() => setBestsOpen(true)} onHelp={() => onLesson(0)} onSettings={() => setSettingsOpen(true)} />
+      <ListBar onBests={() => setBestsOpen(true)} onStats={() => setStatsOpen(true)} onHelp={() => onLesson(0)} onSettings={() => setSettingsOpen(true)} />
 
       <main className="list-body">
         <p className="list-tagline">Draw one loop. Each number counts its sides.</p>
@@ -74,6 +76,7 @@ export function ListScreen({ builtIn, generated, daily, onOpen, onNew, onLesson 
       </main>
 
       {bestsOpen && <BestTimesSheet onClose={() => setBestsOpen(false)} />}
+      {statsOpen && <StatsSheet onClose={() => setStatsOpen(false)} />}
 
       {settingsOpen && (
         <SettingsSheet

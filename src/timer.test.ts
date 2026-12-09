@@ -4,7 +4,7 @@ import { edgeCount } from './engine/board'
 import { apply, newGame, restart, undo } from './engine/history'
 import type { Puzzle } from './engine/puzzle'
 import { removeGame } from './storage'
-import { createClock, formatTime, freshTimer, loadTimer, observe, saveTimer } from './timer'
+import { createClock, formatDuration, formatTime, freshTimer, loadTimer, observe, saveTimer } from './timer'
 
 const p: Puzzle = { id: 'p1', width: 2, height: 2, clues: [null, 1, null, 2], difficulty: 'beginner' }
 const empty = newGame(edgeCount(2, 2))
@@ -80,5 +80,14 @@ describe('best times', () => {
 
   it('formats times', () => {
     expect([formatTime(0), formatTime(65999), formatTime(3_725_000)]).toEqual(['0:00', '1:05', '1:02:05'])
+  })
+})
+
+describe('formatDuration', () => {
+  it('reads as minutes, then hours and minutes', () => {
+    expect(formatDuration(0)).toBe('0 min')
+    expect(formatDuration(59_000)).toBe('0 min')
+    expect(formatDuration(42 * 60_000)).toBe('42 min')
+    expect(formatDuration(3 * 3600_000 + 5 * 60_000)).toBe('3 h 5 min')
   })
 })

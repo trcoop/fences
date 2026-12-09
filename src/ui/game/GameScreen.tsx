@@ -15,6 +15,7 @@ import { Elapsed } from './Elapsed'
 import { LevelNote } from './LevelNote'
 import { useLevelNote } from './useLevelNote'
 import { useTimer } from './useTimer'
+import { useRecordSolve } from './useRecordSolve'
 import { RestartSheet } from './RestartSheet'
 import { CheckResult } from './CheckResult'
 import { CheckpointControls } from './CheckpointControls'
@@ -48,23 +49,24 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const { game, solved } = g
   const shading = useShading(puzzle)
   const timer = useTimer(puzzle, game, solved)
+  useRecordSolve(puzzle, solved, timer.read)
   const allow = useAllowance(puzzle, game)
   const checker = useMistakeCheck(puzzle, game.marks, allow.useCheck)
   const hints = useHint(puzzle, game.marks, g.place, allow.useHint)
   // Using either one marks the time as helped.
-  const aided = (fn: () => void) => () => {
-    timer.aid()
+  const aided = (kind: 'hint' | 'check', fn: () => void) => () => {
+    timer.aid(kind)
     fn()
   }
   const mistakes = {
     ...checker,
-    check: aided(() => {
+    check: aided('check', () => {
       if (solved || allow.checksLeft === 0) return
       hints.close()
       checker.check(g.settle())
     }),
   }
-  const hint = { ...hints, show: aided(hints.show) }
+  const hint = { ...hints, show: aided('hint', hints.show) }
   const note = useLevelNote(puzzle.difficulty)
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.

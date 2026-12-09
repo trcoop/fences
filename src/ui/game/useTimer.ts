@@ -42,11 +42,14 @@ export function useTimer(puzzle: Puzzle, game: GameState, solved: boolean) {
     read: clock.get,
     newBest,
     /** A hint or Check was used. */
-    aid: useCallback(() => {
-      if (clock.get().done) return
-      clock.set({ aided: true })
-      save()
-    }, [clock, save]),
+    aid: useCallback(
+      (kind: 'hint' | 'check') => {
+        if (clock.get().done) return
+        clock.set(kind === 'hint' ? { aided: true, hinted: true } : { aided: true })
+        save()
+      },
+      [clock, save],
+    ),
     restart: useCallback(
       (floor: number) => {
         clock.set(freshTimer(floor))

@@ -12,6 +12,8 @@ export interface Timer {
   done: boolean
   /** A hint or Check was used. */
   aided: boolean
+  /** A hint was used (saves from before this field may lack it). */
+  hinted?: boolean
   /** The time covers the whole solve, so it may become a best time. */
   tracked: boolean
   /** History length at the start of the run; undoing below it brings back untimed work. */
@@ -71,4 +73,10 @@ export function formatTime(ms: number): string {
   const two = (n: number) => String(n).padStart(2, '0')
   const m = Math.floor(s / 60)
   return m < 60 ? `${m}:${two(s % 60)}` : `${Math.floor(m / 60)}:${two(m % 60)}:${two(s % 60)}`
+}
+
+/** A long total in words: "42 min", "3 h 5 min". */
+export function formatDuration(ms: number): string {
+  const m = Math.floor(ms / 60_000)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
 }
