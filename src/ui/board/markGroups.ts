@@ -14,15 +14,14 @@ export interface MarkGroup {
 }
 
 /**
- * Lines and crosses grouped by colour. Marks made after a checkpoint take that
- * checkpoint's colour. Piece colours apply only while there is no checkpoint,
- * so the two never mix.
+ * Lines and crosses grouped by colour. With piece colours on, those colours always
+ * show (a checkpoint never hides them). With them off, marks made after a checkpoint
+ * take that checkpoint's colour.
  */
 export function markGroups(w: number, h: number, marks: Mark[], levels: number[] | undefined, pieces: number[] | undefined): MarkGroup[] {
   const cls = new Array<string>(marks.length).fill('')
-  const hasLevels = levels?.some((l) => l > 0)
-  if (levels && hasLevels) levels.forEach((l, e) => (cls[e] = levelClass(l)))
-  else pieces?.forEach((c, e) => c >= 0 && (cls[e] = `pc${c}`))
+  if (pieces) pieces.forEach((c, e) => c >= 0 && (cls[e] = `pc${c}`))
+  else levels?.forEach((l, e) => (cls[e] = levelClass(l)))
   const groups = new Map<string, Mark[]>()
   marks.forEach((m, e) => {
     if (m === 0) return
