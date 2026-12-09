@@ -51,6 +51,21 @@ export function clampView(v: View, board: Size, vp: Size): View {
   return { s, tx: axis(v.tx, board.w * s, vp.w), ty: axis(v.ty, board.h * s, vp.h) }
 }
 
+/**
+ * Like clampView for a move that starts at `prev`. If the viewport has grown
+ * since (a closed hint panel) and `prev` is now outside the limits, the board
+ * stays where it is until the move carries it back in, instead of snapping first.
+ */
+export function clampFrom(prev: View, next: View, board: Size, vp: Size): View {
+  const s = clampZoom(next.s, board, vp)
+  const axis = (t: number, from: number, len: number, room: number) => {
+    const a = PAD + MARGIN * s, b = room - len - PAD - MARGIN * s
+    const lo = Math.min(Math.min(a, b), from), hi = Math.max(Math.max(a, b), from)
+    return Math.min(hi, Math.max(lo, t))
+  }
+  return { s, tx: axis(next.tx, prev.tx, board.w * s, vp.w), ty: axis(next.ty, prev.ty, board.h * s, vp.h) }
+}
+
 /** Zoom by `factor` keeping the screen point (px, py) fixed. */
 export function zoomAt(v: View, factor: number, px: number, py: number): View {
   const s = v.s * factor

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { clampView, fitView, panBy, type Pt, type Size, type View } from './view'
+import { clampFrom, clampView, fitView, panBy, type Pt, type Size, type View } from './view'
 
 /** Viewport size and pan/zoom state for a board shown inside `ref`. */
 export function useBoardView(ref: RefObject<HTMLDivElement | null>, board: Size, fitKey: number) {
@@ -46,7 +46,7 @@ export function useBoardView(ref: RefObject<HTMLDivElement | null>, board: Size,
   const move = useCallback(
     (next: View) => {
       fitted.current = false
-      setView(clampView(next, board, vp))
+      setView(clampFrom(viewRef.current, next, board, vp))
     },
     [board, vp],
   )

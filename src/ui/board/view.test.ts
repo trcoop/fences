@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { edgeIndex } from '../../engine/board'
-import { clampView, clampZoom, fitView, focusView, hitEdge, wheelAction, ZOOM_STEP, zoomAt } from './view'
+import { clampFrom, clampView, clampZoom, fitView, focusView, hitEdge, wheelAction, ZOOM_STEP, zoomAt } from './view'
 
 describe('hitEdge', () => {
   it('picks the edge whose diamond holds the point', () => {
@@ -91,5 +91,22 @@ describe('closest zoom', () => {
     let presses = 0
     while (clampZoom(s * ZOOM_STEP, board, vp) > s) s = clampZoom(s * ZOOM_STEP, board, vp), presses++
     expect(presses).toBeGreaterThanOrEqual(4)
+  })
+})
+
+describe('clampFrom', () => {
+  const board = { w: 7, h: 7 }
+  it('does not snap a board left outside the limits by a layout change', () => {
+    const vp = { w: 300, h: 600 }
+    const stranded = { s: 50, tx: 300, ty: 400 } // off the far side of this viewport
+    const next = clampFrom(stranded, { ...stranded, tx: stranded.tx + 3 }, board, vp)
+    expect(next.tx).toBe(stranded.tx) // no further out, no jump in
+    expect(clampFrom(stranded, { ...stranded, tx: 200 }, board, vp).tx).toBe(200) // moving back in follows the finger
+  })
+  it('clamps like clampView when the start is inside the limits', () => {
+    const vp = { w: 300, h: 600 }
+    const v = fitView(board, vp)
+    const far = { ...v, tx: 5000 }
+    expect(clampFrom(v, far, board, vp)).toEqual(clampView(far, board, vp))
   })
 })
