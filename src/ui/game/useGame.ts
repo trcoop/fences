@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as h from '../../engine/history'
 import type { GameState } from '../../engine/history'
-import type { Placement } from '../../engine/hints/types'
 import type { Puzzle } from '../../engine/puzzle'
 import { isSolved } from '../../engine/rules'
-import { releaseAutos } from '../../engine/aids'
 import { crossZeros } from '../../engine/zeros'
 import { loadGame, saveGame, saveLastPuzzle } from '../../storage'
 import { useDelayedAutoCross } from './useDelayedAutoCross'
@@ -85,9 +83,6 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     unlock: useMemo(() => after(h.unlock), [after]),
     toLock: useMemo(() => instead((s) => (autoCross ? crossZeros(puzzle, h.goToLock(s)) : h.goToLock(s))), [instead, autoCross, puzzle]),
     /** Place several marks as one undoable move (a hint). */
-    place: useCallback((ps: Placement[]) => after((s) => {
-      const next = h.place(s, ps)
-      return next === s ? s : releaseAutos(puzzle, next)
-    })(), [after, puzzle]),
+    place: autos.place,
   }
 }
