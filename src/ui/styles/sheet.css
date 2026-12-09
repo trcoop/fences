@@ -13,11 +13,19 @@
   pointer-events: auto;
   width: min(420px, 100%);
   background: var(--surface);
-  border-radius: 26px;
-  padding: 26px 22px 18px;
+  border-radius: var(--r-xl);
+  padding: 24px 22px 18px;
   text-align: center;
   box-shadow: var(--shadow-lg), 0 0 0 1px var(--hair);
-  animation: sheet-up 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  animation: sheet-up 0.35s var(--ease-out) both;
+}
+/* Lists and settings read from the left; confirmations stay centred. */
+.sheet.is-start .sheet-card {
+  text-align: left;
+}
+/* The win sheet waits for the board's glow. */
+.sheet.win .sheet-card {
+  animation-duration: 0.5s;
   animation-delay: 0.35s;
 }
 .win-badge {
@@ -32,14 +40,21 @@
   box-shadow: 0 8px 20px -6px var(--win-glow);
 }
 .sheet-card h2 {
-  font-size: 24px;
+  font-size: var(--fs-xl);
   font-weight: 750;
   letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.sheet.is-start .sheet-card h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
 }
 .sheet-card p {
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--fs-body);
+  line-height: 1.4;
   margin: 6px 0 20px;
+  text-wrap: pretty;
 }
 .sheet-actions {
   display: flex;
@@ -48,8 +63,10 @@
 .btn {
   flex: 1;
   height: 50px;
-  border-radius: 15px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
   font-size: 16px;
+  white-space: nowrap;
   font-weight: 650;
   transition: transform 0.1s, filter 0.15s;
 }
@@ -61,7 +78,15 @@
   color: var(--accent-ink);
 }
 .btn.ghost {
-  background: var(--bg-2);
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+  .btn.ghost:not(:disabled):hover {
+    background: var(--fill-2);
+  }
 }
 .btn.danger {
   background: var(--bad);
@@ -91,7 +116,11 @@
 .bests th:first-child {
   text-align: left;
 }
+.bests tbody tr + tr > * {
+  border-top: 1px solid var(--hair);
+}
 .bests thead th {
   color: var(--ink-3);
-  font-size: 12px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }

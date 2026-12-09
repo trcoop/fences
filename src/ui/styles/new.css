@@ -19,12 +19,10 @@
   gap: 26px;
 }
 .field-label {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
+  font-size: var(--fs-md);
   font-weight: 700;
-  margin: 0 4px 12px;
+  letter-spacing: -0.01em;
+  margin: 0 4px 10px;
 }
 .field-note {
   font-size: 13.5px;
@@ -173,7 +171,7 @@
 .gen-progress {
   height: 8px;
   border-radius: 99px;
-  background: var(--bg-2);
+  background: var(--fill);
   overflow: hidden;
   margin: -6px 4px 20px;
 }
@@ -193,8 +191,8 @@
   align-items: center;
   gap: 14px;
   padding: 12px 14px 12px 12px;
-  margin-bottom: 28px;
-  border-radius: var(--radius);
+  margin-bottom: 22px;
+  border-radius: var(--r-lg);
   background: var(--surface);
   box-shadow: var(--shadow-sm), inset 0 0 0 1.5px var(--accent-soft);
   text-align: left;
@@ -204,17 +202,14 @@
   transform: scale(0.985);
 }
 .new-icon {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   flex: none;
-  border-radius: 12px;
+  border-radius: var(--r-sm);
   display: grid;
   place-items: center;
   color: var(--accent);
   background: var(--accent-soft);
-}
-.list section + section {
-  margin-top: 26px;
 }
 .card-wrap {
   position: relative;
@@ -227,15 +222,15 @@
   top: 50%;
   right: 8px;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r-sm);
   display: grid;
   place-items: center;
   color: var(--ink-3);
 }
 .card-delete:active {
-  background: var(--bg-2);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .card-delete:hover {

@@ -1,7 +1,6 @@
 /* ---------- Toolbar: a context line over the main tools ---------- */
 
 .toolbar {
-  --pill-bg: color-mix(in srgb, var(--ink) 7%, transparent);
   flex: none;
   align-self: center;
   display: flex;
@@ -73,11 +72,11 @@
   transform: scale(0.88);
 }
 .tool:active:not(:disabled) {
-  background: var(--pill-bg);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .tool:hover:not(:disabled) {
-    background: var(--pill-bg);
+    background: var(--fill);
   }
 }
 .tool[aria-pressed='true'] {
@@ -132,7 +131,7 @@
   gap: 6px;
   padding: 0 13px 0 10px;
   border-radius: 17px;
-  background: var(--pill-bg);
+  background: var(--fill);
   font-size: 14px;
   font-weight: 620;
   white-space: nowrap;
@@ -148,7 +147,7 @@
 }
 @media (hover: hover) {
   .pill:hover .pill-face {
-    background: color-mix(in srgb, var(--ink) 11%, transparent);
+    background: var(--fill-2);
   }
 }
 .pill.is-primary .pill-face {
@@ -193,7 +192,7 @@
   flex: none;
 }
 .check-result.is-good {
-  color: var(--win);
+  color: var(--win-ink);
 }
 .check-result.is-bad {
   color: var(--bad);
@@ -216,11 +215,11 @@
   height: 20px;
 }
 .view-btn:active {
-  background: var(--pill-bg);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .view-btn:hover {
-    background: var(--pill-bg);
+    background: var(--fill);
     color: var(--ink);
   }
 }

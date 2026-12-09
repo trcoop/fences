@@ -12,6 +12,7 @@ import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
 import { LevelNote } from './LevelNote'
+import { useLevelNote } from './useLevelNote'
 import { useTimer } from './useTimer'
 import { RestartSheet } from './RestartSheet'
 import { CheckResult } from './CheckResult'
@@ -60,6 +61,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
     }),
   }
   const hint = { ...hints, show: aided(hints.show) }
+  const note = useLevelNote(puzzle.difficulty)
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
   const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
@@ -116,7 +118,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
         }
       />
 
-      <LevelNote difficulty={puzzle.difficulty} />
+      {note.open && <LevelNote level={note.level} onDismiss={note.dismiss} />}
 
       <div className="play">
       <div className="board-wrap">
@@ -131,7 +133,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           onTap={closing(g.tap)}
           hint={hint.stage?.marks}
           focus={hint.focus}
-          panel={hint.state.kind !== 'closed'}
+          panel={hint.state.kind !== 'closed' || note.open}
           zoom={zoom}
         />
       </div>

@@ -33,7 +33,8 @@ export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson
   return (
     <Sheet
       label="Rule guide"
-      className="settings rule-guide"
+      className="rule-guide"
+      align="start"
       onClose={onClose}
       actions={
         <Button variant="primary" onClick={onClose}>
@@ -55,7 +56,7 @@ export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson
         {unlocked.map((level) => (
           <button
             key={level}
-            className="link-btn"
+            className="soft-btn"
             onClick={() => {
               onClose()
               onLesson(level)
@@ -72,10 +73,12 @@ export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson
             .filter((r) => r.level === level)
             .map((r) => (
               <article key={r.id} className="guide-rule">
-                <h4>{r.name}</h4>
+                <div className="guide-rule-head">
+                  <h4>{r.name}</h4>
+                  <WhyButton ruleId={r.id} />
+                </div>
                 <p>{r.explain}</p>
                 <RuleExample ruleId={r.id} />
-                <WhyButton ruleId={r.id} />
               </article>
             ))}
         </section>

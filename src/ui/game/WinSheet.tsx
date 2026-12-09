@@ -17,6 +17,7 @@ export function WinSheet({ time, newBest, next, onDismiss, onBack, onOpen }: Pro
   return (
     <Sheet
       label="Puzzle solved"
+      className="win"
       actions={
         <>
           <Button variant="ghost" onClick={onDismiss}>
@@ -24,7 +25,7 @@ export function WinSheet({ time, newBest, next, onDismiss, onBack, onOpen }: Pro
           </Button>
           {next ? (
             <Button variant="primary" onClick={() => onOpen(next.id)}>
-              Next: {puzzleName(next)} {puzzleSize(next)}
+              Next puzzle
             </Button>
           ) : (
             <Button variant="primary" onClick={onBack}>
@@ -48,6 +49,12 @@ export function WinSheet({ time, newBest, next, onDismiss, onBack, onOpen }: Pro
             <strong>{formatTime(time.ms)}</strong>
             {time.aided && ' · with help'}
             {newBest && ' · New best'}
+          </>
+        )}
+        {next && (
+          <>
+            <br />
+            Up next: {puzzleName(next)} {puzzleSize(next)}
           </>
         )}
       </p>

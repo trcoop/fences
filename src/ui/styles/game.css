@@ -33,7 +33,7 @@
   transition: color 0.3s;
 }
 .game.is-solved .topbar p {
-  color: var(--win);
+  color: var(--win-ink);
   font-weight: 650;
 }
 .sep {
@@ -55,10 +55,10 @@
   transition: background 0.15s;
 }
 .icon-btn:active {
-  background: var(--bg-2);
+  background: var(--fill);
 }
 @media (hover: hover) {
   .icon-btn:hover {
-    background: var(--bg-2);
+    background: var(--fill);
   }
 }

@@ -15,6 +15,7 @@ export function GenerateSheet({ state, onCancel, onRetry }: Props) {
     return (
       <Sheet
         label="Couldn't make the puzzle"
+        blocking
         actions={
           <>
             <Button variant="ghost" onClick={onCancel}>
@@ -35,6 +36,7 @@ export function GenerateSheet({ state, onCancel, onRetry }: Props) {
   return (
     <Sheet
       label="Making your puzzle"
+      blocking
       actions={
         <Button variant="ghost" onClick={onCancel}>
           Cancel

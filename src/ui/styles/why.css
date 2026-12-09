@@ -3,10 +3,6 @@
 .sheet.why {
   z-index: 40;
 }
-.why .sheet-card {
-  max-height: calc(100% - 32px);
-  overflow-y: auto;
-}
 .why-frame .mini-svg {
   width: min(280px, 100%);
   height: min(280px, 42vh);
@@ -15,7 +11,7 @@
   display: inline-block;
   padding: 2px 10px;
   border-radius: 10px;
-  background: var(--surface-2);
+  background: var(--fill);
   font-size: 13px;
   font-weight: 700;
 }
@@ -38,7 +34,4 @@
 .why .why-count {
   color: var(--ink-3);
   font-size: 12px;
-}
-.why-btn {
-  align-self: center;
 }

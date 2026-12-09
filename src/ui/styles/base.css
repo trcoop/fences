@@ -4,8 +4,9 @@
   --surface: #fffdf8;
   --surface-2: #f8f5ee;
   --ink: #1f1d1a;
-  --ink-2: #5e594f;
-  --ink-3: #9a9488;
+  --ink-2: #514c43;
+  /* Meta text: still 4.5:1 on --bg, --bg-2 and --surface. */
+  --ink-3: #6b6559;
   --hair: rgba(31, 29, 26, 0.09);
   --board: #fffdf8;
   --dot: #2a2723;
@@ -14,6 +15,8 @@
   --line-glow: rgba(47, 85, 212, 0.28);
   --x: #c4685d;
   --win: #1f9a6a;
+  /* --win as text (AA on the light surfaces). */
+  --win-ink: #137a55;
   --bad: #d23a2f;
   --bad-soft: rgba(210, 58, 47, 0.12);
   --bad-ink: #ffffff;
@@ -37,7 +40,23 @@
   --pc5: #8a6d00;
   --pc6: #4a9e0f;
   --pc7: #8c4a12;
-  --radius: 18px;
+  /* Neutral fills for quiet buttons, chips and pills: follow the ink, so both themes match. */
+  --fill: color-mix(in srgb, var(--ink) 7%, transparent);
+  --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
+  /* Radii by size: controls inside cards, cards and panels, sheets and the toolbar. */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  /* Type scale. */
+  --fs-xs: 12.5px;
+  --fs-sm: 13.5px;
+  --fs-body: 15px;
+  --fs-md: 17px;
+  --fs-lg: 20px;
+  --fs-xl: 26px;
+  --tap: 44px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -54,7 +73,7 @@
     --surface-2: #232429;
     --ink: #eeece6;
     --ink-2: #b2ada3;
-    --ink-3: #747069;
+    --ink-3: #8f8a80;
     --hair: rgba(255, 255, 255, 0.08);
     --board: #18191d;
     --dot: #d9d5cc;
@@ -63,6 +82,7 @@
     --line-glow: rgba(125, 155, 255, 0.3);
     --x: #e08a7e;
     --win: #4fd39b;
+    --win-ink: #4fd39b;
     --bad: #ff6b5e;
     --bad-soft: rgba(255, 107, 94, 0.16);
     --bad-ink: #2a0b08;
@@ -77,8 +97,8 @@
     --pc3: #c39bff;
     --pc4: #ff7aa8;
     --pc5: #e3c25a;
-  --pc6: #a6e22e;
-  --pc7: #d6a47c;
+    --pc6: #a6e22e;
+    --pc7: #d6a47c;
     --accent-ink: #0d1330;
     --accent-soft: rgba(125, 155, 255, 0.14);
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -133,9 +153,13 @@ textarea {
   -webkit-touch-callout: default;
 }
 
-button:focus-visible {
+/* Keyboard focus (desktop): one ring for every control. */
+:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 h1,
