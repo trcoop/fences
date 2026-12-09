@@ -23,7 +23,7 @@ export function useShare(puzzle: Puzzle) {
   const share = useCallback(async () => {
     const code = encodePuzzle(puzzle)
     const url = shareLink(code)
-    const text = `A ${puzzleSize(puzzle)} ${puzzleName(puzzle)} Fences puzzle. Code: ${code}`
+    const text = `A ${puzzleSize(puzzle)} ${puzzleName(puzzle)} Fences puzzle.`
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Fences puzzle', text, url })
@@ -34,7 +34,7 @@ export function useShare(puzzle: Puzzle) {
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${url}`)
+      await navigator.clipboard.writeText(url)
       flash('copied')
     } catch {
       flash('failed')
