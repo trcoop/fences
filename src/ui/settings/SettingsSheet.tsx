@@ -3,6 +3,7 @@ import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { Toggle } from '../components/Toggle'
 import { useSettings } from './useSettings'
+import { ThemePicker } from './ThemePicker'
 
 const ROWS: { key: keyof Settings; label: string; hint: string }[] = [
   { key: 'impossible', label: 'Highlight impossible states', hint: 'Judged from your marks only, never the answer' },
@@ -35,6 +36,7 @@ export function SettingsSheet({ onClose, onTutorial, onRules, clearSolved }: Pro
       }
     >
       <h2>Settings</h2>
+      <ThemePicker />
       <div className="toggles">
         {ROWS.map((r) => (
           <Toggle key={r.key} label={r.label} hint={r.hint} checked={s[r.key]} onChange={(on) => setSetting(r.key, on)} />
