@@ -19,7 +19,7 @@ export function Pill({ label, icon, onClick, text = label, level = 0, primary }:
     <button className={cls} onClick={onClick} aria-label={text === label ? undefined : label} title={text === label ? undefined : label}>
       <span className="pill-face">
         {icon}
-        <span>{text}</span>
+        {text !== null && <span>{text}</span>}
       </span>
     </button>
   )

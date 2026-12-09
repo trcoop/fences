@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { apply, checkpoint, goToLock, lockIn, newGame, place, redo, restart, returnToCheckpoint, undo, type GameState } from './history'
+import { apply, canUndo, checkpoint, goToLock, lock, newGame, place, redo, unlock, restart, returnToCheckpoint, undo, type GameState } from './history'
 
 const taps = (s: GameState, ...edges: number[]) => edges.reduce(apply, s)
 const unwind = (s: GameState) => {
-  while (s.past.length) s = undo(s)
+  while (canUndo(s)) s = undo(s)
   return s
 }
 
 describe('lock', () => {
-  const locked = lockIn(taps(newGame(6), 0, 1, 1))
+  const locked = lock(taps(newGame(6), 0, 1, 1))
 
   it('locks the marks there are, which can then not be tapped or placed', () => {
     expect(locked.locked).toEqual([1, 2, 0, 0, 0, 0])
@@ -16,16 +16,17 @@ describe('lock', () => {
     expect(place(locked, [{ edge: 1, mark: 1 }])).toBe(locked)
   })
 
-  it('survives undo and redo', () => {
-    let s = taps(locked, 2)
-    s = unwind(s)
+  it('keeps undo off locked marks until unlocked', () => {
+    const s = undo(taps(locked, 2))
     expect(s.marks).toEqual([1, 2, 0, 0, 0, 0])
+    expect(undo(s)).toBe(s)
     expect(s.locked).toEqual(locked.locked)
     expect(redo(s).marks).toEqual([1, 2, 1, 0, 0, 0])
+    expect(unwind(unlock(s)).marks).toEqual([0, 0, 0, 0, 0, 0])
   })
 
   it('survives returning to a checkpoint made before it', () => {
-    const s = returnToCheckpoint(lockIn(taps(checkpoint(taps(newGame(6), 0)), 3)))
+    const s = returnToCheckpoint(lock(taps(checkpoint(taps(newGame(6), 0)), 3)))
     expect(s.marks).toEqual([1, 0, 0, 1, 0, 0])
   })
 
@@ -45,8 +46,8 @@ describe('lock', () => {
     expect(redo(undo(s)).locked).toBeUndefined()
   })
 
-  it('a later lock survives undoing an earlier Restart', () => {
-    const s = unwind(lockIn(taps(restart(locked), 4)))
+  it('a later lock is not changed by undoing an earlier Restart', () => {
+    const s = unwind(lock(taps(restart(locked), 4)))
     expect(s.locked![4]).toBe(1)
     expect(s.marks[4]).toBe(1)
   })

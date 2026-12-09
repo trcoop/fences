@@ -118,9 +118,6 @@
 .lines.pc5 { stroke: var(--pc5); }
 .lines.pc6 { stroke: var(--pc6); }
 .lines.pc7 { stroke: var(--pc7); }
-/* Locked in after a correct check: heavy, solid ink. */
-.lines.locked { stroke: var(--ink); stroke-width: 0.18; }
-.xs.locked { stroke: var(--ink); stroke-width: 0.075; }
 .board.is-solved path.lines {
   stroke: var(--win);
 }

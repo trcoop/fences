@@ -25,7 +25,7 @@ export interface GameState {
   future: Move[]
   /** Saved marks, oldest first. Marks made after checkpoint k are at level k. */
   checkpoints: Mark[][]
-  /** Marks locked in after a correct check (0 = not locked). They never change until Restart. */
+  /** Locked marks (0 = not locked). They can't change while locked; Restart also clears the lock. */
   locked?: Mark[]
 }
 
@@ -130,23 +130,13 @@ export function restart(s: GameState): GameState {
   return push(s, { edges, from: edges.map((e) => s.marks[e]), to: edges.map(() => 0), ...cps })
 }
 
-/**
- * Locks every mark on the board (call only once they are known to be right).
- * Locked edges are taken out of the history and saved checkpoints, so nothing
- * can change them again; steps left with nothing to do are dropped.
- */
-export function lockIn(s: GameState): GameState {
-  const locked = s.marks.slice()
-  const keep = (marks: Mark[]) => marks.map((m, e) => locked[e] || m)
-  const strip = (moves: Move[]) =>
-    moves.flatMap(({ lock: _, ...m }) => {
-      const at = m.edges.flatMap((e, i) => (locked[e] ? [] : [i]))
-      const move: Move = { ...m, edges: at.map((i) => m.edges[i]), from: at.map((i) => m.from[i]), to: at.map((i) => m.to[i]) }
-      if (m.autos) move.autos = m.autos.filter((e) => !locked[e])
-      if (m.snaps) move.snaps = m.snaps.map(keep)
-      return move.edges.length || move.cp ? [move] : []
-    })
-  return { marks: s.marks, past: strip(s.past), future: strip(s.future), checkpoints: s.checkpoints.map(keep), locked }
+/** Locks every mark on the board, right or not. The history is kept for after unlocking. */
+export function lock(s: GameState): GameState {
+  return { ...s, locked: s.marks.slice() }
+}
+
+export function unlock({ locked: _, ...s }: GameState): GameState {
+  return s
 }
 
 /** Clears everything not locked, as one undoable step. */
@@ -170,7 +160,8 @@ export function returnToCheckpoint(s: GameState): GameState {
   // Also restore which crosses were automatic when the checkpoint was made.
   const { auto, saved } = autoState(s.past)
   const then = saved[saved.length - 1] ?? new Set<number>()
-  const edges = [...new Set([...changedEdges(s.marks, top), ...[...auto, ...then].filter((e) => auto.has(e) !== then.has(e))])]
+  const changed = [...changedEdges(s.marks, top), ...[...auto, ...then].filter((e) => auto.has(e) !== then.has(e))]
+  const edges = [...new Set(changed)].filter((e) => !s.locked?.[e])
   const autos = edges.filter((e) => then.has(e) && top[e] === 2)
   const move: Move = { edges, from: edges.map((e) => s.marks[e]), to: edges.map((e) => top[e]), cp: 'pop', snaps: [top] }
   return push(s, autos.length ? { ...move, autos } : move)
@@ -195,17 +186,24 @@ export function markLevels(s: Pick<GameState, 'marks' | 'checkpoints'>): number[
   })
 }
 
-export const canUndo = (s: GameState) => s.past.length > 0
-export const canRedo = (s: GameState) => s.future.length > 0
+/**
+ * A step that would change a locked mark waits until it is unlocked, except
+ * redoing the Restart that cleared that very lock.
+ */
+const allowed = (s: GameState, move: Move | undefined): move is Move =>
+  !!move && (!move.edges.some((e) => s.locked?.[e]) || !!move.lock?.every((m, e) => m === s.locked?.[e]))
+
+export const canUndo = (s: GameState) => allowed(s, s.past[s.past.length - 1])
+export const canRedo = (s: GameState) => allowed(s, s.future[0])
 
 export function undo(s: GameState): GameState {
   const move = s.past[s.past.length - 1]
-  if (!move) return s
+  if (!allowed(s, move)) return s
   return { ...backward(s, move), past: s.past.slice(0, -1), future: [move, ...s.future] }
 }
 
 export function redo(s: GameState): GameState {
   const move = s.future[0]
-  if (!move) return s
+  if (!allowed(s, move)) return s
   return { ...forward(s, move), past: [...s.past, move], future: s.future.slice(1) }
 }

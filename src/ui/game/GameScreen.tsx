@@ -59,12 +59,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
       checker.check(g.settle())
     }),
   }
-  const lockIn = () => {
-    const dropped = g.lockIn()
-    timer.shorten(dropped)
-    allow.shorten(dropped)
-    checker.dismiss()
-  }
   const hint = { ...hints, show: aided(hints.show) }
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
@@ -94,8 +88,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const { locked } = game
   const awayFromLock = !!locked && game.marks.some((m, e) => m !== locked[e])
   const toLock = closing(g.toLock)
-  // Beside Checkpoint, the lock action that fits now; none while a checkpoint is open (Revert or Keep it first).
-  const lockPill = level > 0 ? null : result?.correct ? <LockPill kind="lock" onClick={lockIn} /> : awayFromLock ? <LockPill kind="back" onClick={toLock} /> : null
+  const backPill = <Pill label="Back to lock" icon={<UndoToIcon />} onClick={toLock} />
+  // With a checkpoint open or Back to lock showing, the line is full: the lock is just its icon.
+  const lockPill =
+    locked || hasPlayerMarks(puzzle, game.marks) ? (
+      <LockPill locked={!!locked} onClick={closing(locked ? g.unlock : g.lock)} compact={level > 0 || awayFromLock} />
+    ) : null
 
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
@@ -126,7 +124,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           puzzle={puzzle}
           marks={game.marks}
           levels={g.levels}
-          lockedMarks={game.locked}
           aids={settings}
           solved={solved}
           locked={solved}
@@ -160,11 +157,9 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             <CheckResult
               correct={result.correct}
               action={
-                result.correct ? (
-                  <LockPill kind="lock" onClick={lockIn} />
-                ) : result.correct === false && awayFromLock ? (
-                  <LockPill kind="back" onClick={toLock} />
-                ) : result.correct === false && level > 0 ? (
+                result.correct !== false ? null : awayFromLock ? (
+                  backPill
+                ) : level > 0 ? (
                   <Pill label="Revert" icon={<UndoToIcon />} level={level} onClick={closing(g.returnToCheckpoint)} />
                 ) : null
               }
@@ -172,6 +167,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           ) : (
             <>
               <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
+              {level === 0 && awayFromLock && backPill}
               {lockPill}
             </>
           )

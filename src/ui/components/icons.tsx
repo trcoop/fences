@@ -61,6 +61,9 @@ export const ClockIcon = () => (
 export const LockIcon = () => (
   <svg {...base}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
 )
+export const UnlockIcon = () => (
+  <svg {...base}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 7.7-1.5" /></svg>
+)
 export const UndoToIcon = () => (
   <svg {...base}><path d="M5 4v16" /><path d="M20 12H9" /><path d="m13 8-4 4 4 4" /></svg>
 )

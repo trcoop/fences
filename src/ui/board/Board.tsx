@@ -25,8 +25,6 @@ interface Props {
   zoom?: ZoomRequest
   /** Checkpoint level per edge. */
   levels?: number[]
-  /** Marks locked in (0 = not locked). */
-  lockedMarks?: Mark[]
   aids?: BoardAids
   /** Hint highlights, drawn over the marks. */
   hint?: HintMarks
@@ -44,7 +42,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, lockedMarks, aids = DEFAULT_AIDS, hint, focus, panel, zoom }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, aids = DEFAULT_AIDS, hint, focus, panel, zoom }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -104,7 +102,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, lo
       {vp.w > 0 && (
         <svg width={vp.w} height={vp.h} className="board-svg" aria-label={`${board.w} by ${board.h} puzzle board`} role="img">
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>
-            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} locked={lockedMarks} pieceColors={aids.pieceColors} />
+            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} />
             <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} />
             {hint && <HintLayer w={board.w} h={board.h} marks={hint} />}
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}

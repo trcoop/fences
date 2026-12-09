@@ -61,7 +61,7 @@ export function releaseAutos(p: Puzzle, s: GameState): GameState {
     for (const [x, y] of edgeEnds(w, h, e)) dotEdges(w, h, x, y).forEach((n) => near.add(n))
   }
   const { auto } = autoState(s.past)
-  const free = [...near].filter((e) => auto.has(e) && !move.edges.includes(e) && s.marks[e] === 2 && !justified(p, s.marks, e))
+  const free = [...near].filter((e) => auto.has(e) && !s.locked?.[e] && !move.edges.includes(e) && s.marks[e] === 2 && !justified(p, s.marks, e))
   if (!free.length) return s
   const marks = s.marks.slice()
   for (const e of free) marks[e] = 0

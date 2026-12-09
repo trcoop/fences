@@ -7,7 +7,7 @@ interface Result {
   /** The marks that were checked; the result stands only while they are unchanged. */
   marks: Mark[]
   correct: boolean | null
-  /** Still announced (dismissing keeps the result, so Lock it in stays offered). */
+  /** Still announced (dismissing keeps the result). */
   shown: boolean
 }
 
