@@ -98,7 +98,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const awayFromLock = !!locked && game.marks.some((m, e) => m !== locked[e])
   const toLock = closing(g.toLock)
   const backPill = <Pill label="Back to lock" icon={<UndoToIcon />} onClick={toLock} />
-  // With a checkpoint open or Back to lock showing, the line is full: the lock is just its icon.
+  // With a checkpoint open or Back to lock showing, the line is full: the lock (and
+  // Checkpoint, beside Back to lock) is just its icon, so nothing meets the view buttons.
   const lockPill =
     locked || hasPlayerMarks(puzzle, game.marks) ? (
       <LockPill locked={!!locked} onClick={closing(locked ? g.unlock : g.lock)} compact={level > 0 || awayFromLock} />
@@ -180,7 +181,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             />
           ) : (
             <>
-              <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
+              <CheckpointControls level={level} compact={awayFromLock} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
               {level === 0 && awayFromLock && backPill}
               {lockPill}
             </>

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useCramped } from './useCramped'
 
 interface Props {
   /** What fits the moment: checkpoint controls, a check result, a lock action. */
@@ -15,10 +16,12 @@ interface Props {
  * over the puzzle.
  */
 export function Toolbar({ context, view, tools }: Props) {
+  const items = useRef<HTMLDivElement>(null)
+  useCramped(items)
   return (
     <nav className="toolbar" aria-label="Board tools">
       <div className="tool-context">
-        <div className="tool-context-items">{context}</div>
+        <div className="tool-context-items" ref={items}>{context}</div>
         <div className="tool-view">{view}</div>
       </div>
       <div className="tool-main">{tools}</div>

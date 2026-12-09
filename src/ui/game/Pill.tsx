@@ -14,9 +14,9 @@ interface Props {
 
 /** A compact pill for the toolbar's context line; the whole 44px row height is the target. */
 export function Pill({ label, icon, onClick, text = label, level = 0, primary }: Props) {
-  const cls = ['pill', level > 0 && `is-level ${levelClass(level)}`, primary && 'is-primary'].filter(Boolean).join(' ')
+  const cls = ['pill', text === null && 'is-icon', level > 0 && `is-level ${levelClass(level)}`, primary && 'is-primary'].filter(Boolean).join(' ')
   return (
-    <button className={cls} onClick={onClick} aria-label={text === label ? undefined : label} title={text === label ? undefined : label}>
+    <button className={cls} onClick={onClick} aria-label={label} title={text === label ? undefined : label}>
       <span className="pill-face">
         {icon}
         {text !== null && <span>{text}</span>}

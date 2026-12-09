@@ -26,6 +26,8 @@
 .tool-context-items {
   flex: 1;
   min-width: 0;
+  /* Last resort on very narrow screens: clip rather than run under the view buttons. */
+  overflow: hidden;
   height: 100%;
   display: flex;
   align-items: center;
@@ -142,6 +144,14 @@
   height: 18px;
   flex: none;
 }
+.pill.is-icon {
+  min-width: 44px;
+  justify-content: center;
+}
+.pill.is-icon .pill-face,
+.tool-context-items .pill.is-icon .pill-face {
+  padding: 0 8px;
+}
 .pill:active .pill-face {
   transform: scale(0.95);
 }
@@ -223,8 +233,9 @@
     color: var(--ink);
   }
 }
-/* Zoom buttons: for a mouse or trackpad; touch screens pinch. */
-@media not all and (pointer: fine) {
+/* Zoom buttons: for a mouse or trackpad; touch screens pinch. A narrow window
+   leaves them out too (the wheel still zooms), so the context line never overflows. */
+@media not all and (pointer: fine), (max-width: 480px) {
   .view-btn.is-fine {
     display: none;
   }
@@ -244,9 +255,24 @@
 
 /* A full context line (a checkpoint open beside the shading toggle): pills draw in. */
 .tool-context-items:has(> :nth-child(4)) {
-  gap: 4px;
+  gap: 2px;
 }
 .tool-context-items:has(> :nth-child(4)) .pill-face {
   padding: 0 9px 0 7px;
   gap: 5px;
+}
+
+/* Still too full (a very narrow screen): pills keep only their icons. */
+.tool-context-items.is-cramped {
+  gap: 0;
+}
+.tool-context-items.is-cramped .pill {
+  min-width: 44px;
+  justify-content: center;
+}
+.tool-context-items.is-cramped .pill-face {
+  padding: 0 8px;
+}
+.tool-context-items.is-cramped .pill-face > span:not(:has(.pill-level)) {
+  display: none;
 }
