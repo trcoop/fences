@@ -46,9 +46,11 @@ export const RULE_EXAMPLES: Record<string, RuleExample> = {
   'line-into-2': ex(['...', '.2.', '...'], 'h 0,1=l v 1,0=x v 2,2=x', [1, 1]),
   // Nothing touches the middle edge's dots, so only inside/outside can decide it.
   'inside-outside': ex(['...', '...'], 'h 1,0=l h 1,2=l', null),
-  // The top-left four dots are walled off, with a line end at one of them. (Inside/outside
-  // would agree: it decides everything this rule does, just less visibly.)
-  'even-ends': ex(['...', '...', '...'], 'h 1,0=x v 0,1=x h 1,1=l', null),
+  // Eight dots in the top-left are walled off. Three loose ends sit inside, in different
+  // places: two from the bend in the corner, one from a line coming in on the right. Every
+  // way out but the bottom-left one is decided, and 3 is odd, so a line goes out there.
+  // Inside/outside makes the same move (it always does, see evenEnds.ts); nothing else can.
+  'even-ends': ex(['....', '....', '....', '....'], 'h 0,0=l v 0,0=l h 2,2=l h 2,0=x h 2,1=x v 1,2=x v 2,2=x', null),
   // Two diagonal 2s: only chaining can decide the far edge.
   chaining: ex(['....', '.2..', '..2.', '....'], 'h 0,1=l v 1,0=x v 3,3=x', null),
   // No rule applies here (beyond crossing the 0): try one way and see it fail.

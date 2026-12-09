@@ -38,7 +38,7 @@ export function RuleExample({ ruleId }: { ruleId: string }) {
       if (!d) return null
       const dots = rule.scope === 'dot' ? [ex.at] : []
       return {
-        before: { cells: d.cells, dots: d.section?.ends ?? dots, trail: d.chain?.dots, section: d.section?.dots },
+        before: { cells: d.cells, dots: d.section?.ends ?? dots, numbers: d.section?.ends, reasons: d.section?.walls, trail: d.chain?.dots, section: d.section?.dots },
         after: { marks: withMarks(ex.marks, d.edges), hint: { cells: d.cells, dots, trail: d.chain?.dots, section: d.section?.dots, ghosts: d.edges } },
       }
     }

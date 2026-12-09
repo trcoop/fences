@@ -52,13 +52,14 @@ function chainText(c: NonNullable<RuleHint['chain']>): string[] {
 /** The count behind "even ends", in the player's words. */
 function sectionText(s: NonNullable<RuleHint['section']>): string[] {
   const n = s.ends.length
-  const inside = n === 0 ? 'no loose line ends' : count(n, 'loose line end')
+  const ends = n === 0 ? 'There are no loose line ends inside.' : `Count the loose line ends inside: ${Array.from({ length: n }, (_, i) => i + 1).join(', ')}.`
   return [
-    `Look at the outlined section. It has ${inside} inside, and just one undecided way out.`,
-    'A loop that goes in must come out, so ends inside plus lines still to go out make an even number.',
+    'Look at the outlined section. Every way out of it is decided except one.',
+    ends,
+    'Each end must join another end inside, or leave by the open way out. Ends join in pairs.',
     n % 2
-      ? `${n} is odd, so the way out must be a line.`
-      : `${n} is already even, so the way out must be a cross.`,
+      ? `${n} is odd, so one end is left over: the way out must be a line.`
+      : `${n === 0 ? 'None' : n} is even, so the ends can all pair up inside: the way out must be a cross.`,
   ]
 }
 
@@ -79,7 +80,7 @@ export function hintStages(p: Puzzle, h: Hint): Stage[] {
       {
         title: rule.name,
         text,
-        marks: { cells: h.show.cells, dots: h.chain ? [] : h.section ? h.section.ends : h.show.dots, section: h.section?.dots, trail: h.chain?.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
+        marks: { cells: h.show.cells, dots: h.chain ? [] : h.section ? h.section.ends : h.show.dots, numbers: h.section?.ends, section: h.section?.dots, trail: h.chain?.dots, reasons: h.show.edges, ghosts: [...h.prep, ...h.moves] },
         ruleId: rule.id,
       },
     ]

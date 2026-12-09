@@ -1,5 +1,14 @@
 import { ruleBoard, ruleName } from './moveBoard'
+import { parseMarks } from '../../engine/hints/examples'
 import type { Step } from './types'
+
+// The even-ends board (4x4 cells, 5 dots a row): the top-left 3x3 dots are walled off.
+const counting = ruleBoard('even-ends', 'v 0,2=l')
+const SECTION = [0, 1, 2, 5, 6, 7, 10, 11, 12]
+/** The loose ends, numbered 1, 2, 3 in reading order. */
+const ENDS = [1, 5, 12]
+/** The decided ways out: four crosses and the line on the right. */
+const WALLS = parseMarks(4, 4, 'h 2,0=x h 2,1=x h 2,2=l v 1,2=x v 2,2=x').map((p) => p.edge)
 
 export const MEDIUM: Step[] = [
   {
@@ -15,10 +24,20 @@ export const MEDIUM: Step[] = [
     board: ruleBoard('line-into-2', 'h 2,2=l'),
   },
   {
+    title: `${ruleName('even-ends')}: count`,
+    text: 'Crosses and the board edge wall off the outlined dots. Count the loose line ends inside: 1, 2, 3. Two belong to the line in the corner, one to the line coming in on the right.',
+    board: { ...counting, look: true, show: { section: SECTION, dots: ENDS, numbers: ENDS } },
+  },
+  {
+    title: `${ruleName('even-ends')}: ways out`,
+    text: 'Now the ways out. Four are crossed. One already has a line: it is the line that brought in end 3, so it is already counted. Only the bottom-left way out is still open.',
+    board: { ...counting, look: true, show: { section: SECTION, numbers: ENDS, reasons: WALLS } },
+  },
+  {
     title: ruleName('even-ends'),
-    text: 'The outlined dots are walled off, with one way out. One loose line end is inside. A loop that goes in must come out: draw the way out.',
-    praise: 'Yes! In means out again.',
-    board: { ...ruleBoard('even-ends', 'v 1,1=l'), show: { section: [0, 1, 4, 5], dots: [5] } },
+    text: 'Each end must join another end inside, or leave by the open way out. Ends join in pairs, and 3 is odd, so one end is left over. Draw the way out. (With an even count it would be an x.)',
+    praise: 'Yes! Odd count, so a line goes out.',
+    board: { ...counting, show: { section: SECTION, numbers: ENDS } },
   },
   {
     title: ruleName('inside-outside'),

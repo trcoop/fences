@@ -95,7 +95,23 @@ describe('"Why?" demos are honest', () => {
             for (const p of ps) expect(follows, `${s.rule} forces ${s.marks}`).toContain(key(p))
             now = apply(now, ps)
           } else if (s.kind === 'break') {
-            expect((s.cells?.length ?? 0) + (s.dots?.length ?? 0) + (s.loop ? 1 : 0) + (s.odd ? 1 : 0)).toBeGreaterThan(0)
+            expect((s.cells?.length ?? 0) + (s.dots?.length ?? 0) + (s.ends?.length ?? 0) + (s.loop ? 1 : 0) + (s.odd ? 1 : 0)).toBeGreaterThan(0)
+            if (s.ends) {
+              // The section is closed: no undecided edge leads out of it. Its loose ends are
+              // exactly the ones listed, and there is an odd number of them.
+              const inside = new Set((s.section ?? []).map(([x, y]) => y * (w + 1) + x))
+              const ctx = contextFor(puzzle, now)
+              for (const d of inside)
+                for (let k = d * 4; k < d * 4 + 4; k++) {
+                  const e = ctx.g.dotEdges[k]
+                  if (e < 0 || now[e] !== 0) continue
+                  const far = ctx.g.edgeDots[2 * e] === d ? ctx.g.edgeDots[2 * e + 1] : ctx.g.edgeDots[2 * e]
+                  expect(inside.has(far), 'the section is closed').toBe(true)
+                }
+              const loose = [...inside].filter((d) => ctx.deg[d] === 1).sort((a, b) => a - b)
+              expect(loose).toEqual(s.ends.map(([x, y]) => y * (w + 1) + x).sort((a, b) => a - b))
+              expect(loose.length % 2).toBe(1)
+            }
             if (s.odd) {
               const edges = walked(w, h, s.odd)
               // One column of horizontal edges, top to bottom: outside to outside.

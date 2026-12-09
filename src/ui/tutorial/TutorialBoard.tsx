@@ -27,7 +27,7 @@ export function TutorialBoard({ step, onDone }: { step: StepBoard; onDone: () =>
 
   return (
     <div className="tut-board">
-      <Board puzzle={step.puzzle} marks={marks} solved={false} locked={false} fitKey={0} onTap={tap} aids={AIDS} hint={finished ? undefined : step.show} />
+      <Board puzzle={step.puzzle} marks={marks} solved={false} locked={!!step.look} fitKey={0} onTap={tap} aids={AIDS} hint={finished ? undefined : step.show} />
     </div>
   )
 }

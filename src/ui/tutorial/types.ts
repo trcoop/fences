@@ -18,6 +18,8 @@ export interface StepBoard {
   show?: HintMarks
   /** The marks the step asks for. */
   expect?: Placement[]
+  /** Only to look at: taps do nothing, and the step needs no move. */
+  look?: boolean
   /** The rule that deduces them, and where. */
   rule?: { id: string; at: number }
 }

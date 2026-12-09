@@ -29,6 +29,24 @@ function sectionFrom(ctx: Ctx, start: number, edge: number, limit: number): Sect
     }
   }
   if (dots.length < 2) return null
+  // A dot the line only passes through, between dots of the section, belongs to it too:
+  // its ways out are all decided, and leaving it out would punch a hole in the outline.
+  for (let i = 0; i < dots.length; i++)
+    for (let k = dots[i] * 4; k < dots[i] * 4 + 4; k++) {
+      const e = g.dotEdges[k]
+      if (e < 0 || m[e] !== LINE) continue
+      const next = g.edgeDots[2 * e] === dots[i] ? g.edgeDots[2 * e + 1] : g.edgeDots[2 * e]
+      if (dots.includes(next) || next === far) continue
+      let inside = true
+      for (let j = next * 4; j < next * 4 + 4; j++) {
+        const f = g.dotEdges[j]
+        if (f < 0 || m[f] === CROSS) continue
+        const other = g.edgeDots[2 * f] === next ? g.edgeDots[2 * f + 1] : g.edgeDots[2 * f]
+        if (m[f] === UNKNOWN || !dots.includes(other)) inside = false
+      }
+      if (inside) dots.push(next)
+    }
+  if (dots.length > limit) return null
   const walls: number[] = []
   let crosses = 0, linesOut = 0
   for (const d of dots)
@@ -42,22 +60,27 @@ function sectionFrom(ctx: Ctx, start: number, edge: number, limit: number): Sect
       else crosses++
     }
   if (crosses < MIN_CROSSES || linesOut > MAX_LINES_OUT) return null
-  return { dots, ends: dots.filter((d) => deg[d] === 1), walls }
+  // In reading order, so they can be numbered 1, 2, 3… top to bottom.
+  return { dots, ends: dots.filter((d) => deg[d] === 1).sort((a, b) => a - b), walls }
 }
 
 /**
- * A loop that goes into a section must come out again, so the line ends inside
- * and the lines still to leave must pair up. With one undecided way out, an odd
- * number of ends means it is a line, an even number a cross.
+ * Count the loose line ends in a walled-off section. Each end must join another end
+ * inside, or leave by a way out, and ends join two at a time. So with one undecided way
+ * out, an odd count means it is a line, an even count a cross. (A line already going
+ * out through a wall is no extra count: it is what put one of the ends inside.)
  *
- * It decides nothing that inside/outside doesn't (the walls of a section are a
- * ring of cells), but it is much easier to see, so only hints and lessons use it.
+ * It decides nothing that inside/outside doesn't. The ends inside a set of dots have the
+ * same parity as the lines leaving it, and the edges leaving it are a closed ring of cells
+ * (plus the outside). Every edge on that ring but one is decided, so inside/outside can walk
+ * round the ring from one side of the last edge to the other. Only hints and lessons use
+ * it, because counting is much easier to see.
  */
 export const evenEnds: Rule = {
   id: 'even-ends',
   name: 'Even ends',
   explain:
-    'A loop that goes into a section must come out again. So the loose line ends inside, together with the lines still to go out, always make an even number.',
+    'Count the loose line ends inside a walled-off section. Each must join another end inside, or leave by a way out, and ends join in pairs. So with one way out left: an odd count means a line goes out, an even count means an x.',
   level: 2,
   scope: 'board',
   explainOnly: true,

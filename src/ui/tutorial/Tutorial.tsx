@@ -57,7 +57,7 @@ export function Tutorial({ level, onClose }: { level: number; onClose: () => voi
             Back
           </Button>
         )}
-        <Button variant={done || !step.board ? 'primary' : 'ghost'} onClick={next}>
+        <Button variant={done || !step.board || step.board.look ? 'primary' : 'ghost'} onClick={next}>
           {last ? 'Start playing' : 'Next'}
         </Button>
       </footer>

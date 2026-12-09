@@ -20,6 +20,8 @@ export interface WhyFrame {
   trail?: number[]
   section?: number[]
   dots?: number[]
+  /** Dots numbered 1, 2, 3… for counting. */
+  numbers?: number[]
   reasons?: number[]
   bad?: { cells: number[]; dots: number[]; edges: number[] }
 }
@@ -45,6 +47,8 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
         f.section = s.section?.map(dot)
         f.dots = s.dots?.map(dot)
         if (s.one) f.reasons = walked(w, h, s.one)
+        if (s.walls) f.reasons = walked(w, h, s.walls)
+        if (s.ends) f.dots = f.numbers = s.ends.map(dot)
       }
       if (s.kind === 'suppose') assumed = parseMarks(w, h, `${s.marks} ${s.trying ?? ''}`)
       if (s.kind === 'force') assumed = [...assumed, ...parseMarks(w, h, s.marks)]
@@ -54,7 +58,9 @@ export function whyFrames(cases: WhyCase[]): WhyFrame[] {
       if (s.kind === 'break') {
         const all = marks.slice()
         for (const p of assumed) all[p.edge] = p.mark
-        f.bad = { cells: (s.cells ?? []).map(cell), dots: (s.dots ?? []).map(dot), edges: s.loop ? findProblems(puzzle, all).loop : s.odd ? walked(w, h, s.odd) : [] }
+        if (s.section) f.section = s.section.map(dot)
+        if (s.ends) f.numbers = s.ends.map(dot)
+        f.bad = { cells: (s.cells ?? []).map(cell), dots: [...(s.dots ?? []), ...(s.ends ?? [])].map(dot), edges: s.loop ? findProblems(puzzle, all).loop : s.odd ? walked(w, h, s.odd) : [] }
       }
       return f
     })

@@ -231,3 +231,11 @@
 .section-inner { stroke: #000; stroke-width: 0.7; }
 .section-fill { fill: none; stroke: var(--accent); stroke-width: 0.7; stroke-linecap: round; opacity: 0.12; }
 .section-line { fill: var(--accent); }
+.dot-numbers circle { fill: var(--accent); }
+.dot-numbers text {
+  fill: #fff;
+  font-size: 0.3px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
