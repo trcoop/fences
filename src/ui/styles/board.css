@@ -18,6 +18,21 @@
   fill: var(--board);
   filter: drop-shadow(0 0.04px 0.08px rgba(0, 0, 0, 0.08));
 }
+.shade-in {
+  fill: var(--shade-in);
+}
+.shade-out {
+  fill: var(--shade-out);
+}
+.shades {
+  transition: opacity 0.5s;
+}
+.board.is-shading {
+  cursor: cell;
+}
+.board.is-solved .shades {
+  opacity: 0;
+}
 .dots {
   fill: none;
   stroke: var(--dot);

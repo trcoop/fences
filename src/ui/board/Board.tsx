@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
+import type { Shade } from '../../engine/shading'
 import { clueFinished } from '../../engine/aids'
 import { findProblems } from '../../engine/problems'
 import { BoardArt } from './BoardArt'
@@ -12,7 +13,7 @@ import { useWheelZoom, type ZoomRequest } from './useWheelZoom'
 import { HintLayer, type HintMarks } from './HintLayer'
 import type { Box } from '../../engine/hints/types'
 import { useFocus } from './useFocus'
-import { hitEdge, type Pt } from './view'
+import { hitCell, hitEdge, type Pt } from './view'
 
 interface Props {
   puzzle: Puzzle
@@ -32,6 +33,10 @@ interface Props {
   focus?: { box: Box; key: string }
   /** A panel beside the board is open. */
   panel?: boolean
+  /** Inside/outside notes. */
+  shades?: Shade[]
+  /** When set, taps paint cells (shading) instead of marking edges. */
+  onCellTap?: (cell: number) => void
 }
 
 export interface BoardAids {
@@ -42,7 +47,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, aids = DEFAULT_AIDS, hint, focus, panel, zoom }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, onCellTap }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -73,6 +78,11 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, ai
     if (locked) return
     hold()
     const v = viewRef.current
+    if (onCellTap) {
+      const cell = hitCell(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
+      if (cell >= 0) onCellTap(cell)
+      return
+    }
     const edge = hitEdge(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
     if (edge >= 0) {
       onTap(edge)
@@ -98,11 +108,11 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, ai
   useWheelZoom({ ref, board, vp, viewRef, move, local, zoom })
 
   return (
-    <div ref={ref} className={`board${solved ? ' is-solved' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className={`board${solved ? ' is-solved' : ''}${onCellTap ? ' is-shading' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>
       {vp.w > 0 && (
         <svg width={vp.w} height={vp.h} className="board-svg" aria-label={`${board.w} by ${board.h} puzzle board`} role="img">
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>
-            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} />
+            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} shades={shades} />
             <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} />
             {hint && <HintLayer w={board.w} h={board.h} marks={hint} />}
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}

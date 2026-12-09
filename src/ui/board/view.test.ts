@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { edgeIndex } from '../../engine/board'
-import { clampFrom, clampView, clampZoom, fitView, focusView, hitEdge, wheelAction, ZOOM_STEP, zoomAt } from './view'
+import { clampFrom, clampView, clampZoom, fitView, focusView, hitCell, hitEdge, wheelAction, ZOOM_STEP, zoomAt } from './view'
+
+describe('hitCell', () => {
+  it('finds the cell under a point, or -1 off the board', () => {
+    expect(hitCell(3, 2, 0.2, 0.2)).toBe(0)
+    expect(hitCell(3, 2, 2.9, 1.5)).toBe(5)
+    expect(hitCell(3, 2, -0.1, 1)).toBe(-1)
+    expect(hitCell(3, 2, 1, 2)).toBe(-1)
+  })
+})
 
 describe('hitEdge', () => {
   it('picks the edge whose diamond holds the point', () => {

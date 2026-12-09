@@ -83,6 +83,12 @@ export function span(a: Pt, b: Pt): { d: number; mid: Pt } {
  * The edge whose diamond (between its two dots and the two neighbouring cell
  * centres) contains board point (bx, by), or -1.
  */
+/** The cell under a board point (row-major), or -1 off the board. */
+export function hitCell(w: number, h: number, bx: number, by: number): number {
+  const x = Math.floor(bx), y = Math.floor(by)
+  return x >= 0 && x < w && y >= 0 && y < h ? y * w + x : -1
+}
+
 export function hitEdge(w: number, h: number, bx: number, by: number): number {
   let best = -1
   let bestD = 0.5

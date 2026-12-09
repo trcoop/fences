@@ -40,6 +40,10 @@ export const MinusIcon = () => (
 export const TrashIcon = () => (
   <svg {...base} width={18} height={18}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
 )
+/** A cell half filled: inside/outside shading. */
+export const ShadeIcon = () => (
+  <svg {...base}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4.6 19.4 19.4 4.6V17a3 3 0 0 1-3 3H7z" fill="currentColor" fillOpacity={0.45} stroke="none" /></svg>
+)
 export const FlagIcon = () => (
   <svg {...base}><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></svg>
 )

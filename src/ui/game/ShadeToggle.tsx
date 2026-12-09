@@ -1,0 +1,16 @@
+import { ShadeIcon } from '../components/icons'
+
+interface Props {
+  on: boolean
+  onToggle: () => void
+}
+
+/** Switches taps between marking edges and shading cells inside or outside. */
+export function ShadeToggle({ on, onToggle }: Props) {
+  const label = on ? 'Shading cells: tap a cell for inside, outside, clear' : 'Shade cells inside or outside'
+  return (
+    <button className="view-btn shade-toggle" onClick={onToggle} aria-pressed={on} aria-label={label} title={label}>
+      <ShadeIcon />
+    </button>
+  )
+}

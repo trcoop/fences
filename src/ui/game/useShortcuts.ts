@@ -11,10 +11,11 @@ interface Actions {
   check: () => void
   restart: () => void
   hint: () => void
+  shade: () => void
 }
 
-/** Keyboard: Ctrl/Cmd+Z, Shift+Z or Y, F or 0 to fit, + and - to zoom, P checkpoint, C check, R restart (asks first), H hint, Escape to leave. */
-export function useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back, checkpoint, check, restart, hint }: Actions) {
+/** Keyboard: Ctrl/Cmd+Z, Shift+Z or Y, F or 0 to fit, + and - to zoom, P checkpoint, C check, R restart (asks first), H hint, S shading, Escape to leave. */
+export function useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back, checkpoint, check, restart, hint, shade }: Actions) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector('.sheet.is-modal')) return // the open dialog has the keyboard
@@ -34,9 +35,10 @@ export function useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back, checkpoin
       else if (!mod && k === 'c') check()
       else if (!mod && k === 'r') restart()
       else if (!mod && k === 'h') hint()
+      else if (!mod && k === 's') shade()
       else if (k === 'escape') back()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo, fit, zoomIn, zoomOut, back, checkpoint, check, restart, hint])
+  }, [undo, redo, fit, zoomIn, zoomOut, back, checkpoint, check, restart, hint, shade])
 }

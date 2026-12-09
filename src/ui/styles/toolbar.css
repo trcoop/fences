@@ -229,3 +229,24 @@
     display: none;
   }
 }
+
+/* Shading mode: pressed while taps paint cells. */
+.view-btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .view-btn[aria-pressed='true']:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+}
+
+/* A full context line (a checkpoint open beside the shading toggle): pills draw in. */
+.tool-context-items:has(> :nth-child(4)) {
+  gap: 4px;
+}
+.tool-context-items:has(> :nth-child(4)) .pill-face {
+  padding: 0 9px 0 7px;
+  gap: 5px;
+}

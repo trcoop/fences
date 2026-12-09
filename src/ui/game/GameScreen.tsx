@@ -24,6 +24,8 @@ import { Toolbar } from './Toolbar'
 import { ViewControls } from './ViewControls'
 import { useAllowance } from './useAllowance'
 import { useGame } from './useGame'
+import { useShading } from './useShading'
+import { ShadeToggle } from './ShadeToggle'
 import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
 import { WinSheet } from './WinSheet'
@@ -43,6 +45,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const settings = useSettings()
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
+  const shading = useShading(puzzle)
   const timer = useTimer(puzzle, game, solved)
   const allow = useAllowance(puzzle, game)
   const checker = useMistakeCheck(puzzle, game.marks, allow.useCheck)
@@ -72,7 +75,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   // Nothing to clear on an empty board: no confirmation, no restart.
-  const canRestart = hasPlayerMarks(puzzle, game.marks) || game.checkpoints.length > 0 || !!game.locked || allow.spent
+  const canRestart = hasPlayerMarks(puzzle, game.marks) || game.checkpoints.length > 0 || !!game.locked || allow.spent || shading.any
   const askRestart = useCallback(() => canRestart && setConfirmRestart(true), [canRestart])
   const [fitKey, setFitKey] = useState(0)
   const fit = useCallback(() => setFitKey((n) => n + 1), [])
@@ -83,7 +86,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
   const result = mistakes.result
   const checkpoint = useCallback(() => (mistakes.dismiss(), hint.close(), g.checkpoint()), [mistakes, hint, g])
-  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint })
+  useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint, shade: shading.toggle })
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
@@ -135,6 +138,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           focus={hint.focus}
           panel={hint.state.kind !== 'closed' || note.open}
           zoom={zoom}
+          shades={shading.shades}
+          onCellTap={shading.on && !solved ? shading.paint : undefined}
         />
       </div>
       {hint.state.kind !== 'closed' && !solved && (
@@ -174,7 +179,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             </>
           )
         }
-        view={<ViewControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />}
+        view={
+          <>
+            {!solved && <ShadeToggle on={shading.on} onToggle={shading.toggle} />}
+            <ViewControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />
+          </>
+        }
         tools={
           <MainTools
             canEdit={!solved}
@@ -197,6 +207,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
       {confirmRestart && (
         <RestartSheet
           checkpoints={level}
+          shaded={shading.any}
           onCancel={() => setConfirmRestart(false)}
           onRestart={() => {
             hint.close()
@@ -205,6 +216,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             // With nothing on the board to clear, there is no Restart step to undo.
             allow.restart(after > game.past.length ? after : 0)
             g.restart()
+            // Shading is not part of undo: Restart clears it for good.
+            shading.clear()
             setConfirmRestart(false)
           }}
         />
