@@ -24,8 +24,10 @@ export function linePath(w: number, h: number, marks: Mark[], want: Mark): strin
   return d
 }
 
-export function dotPath(w: number, h: number): string {
+/** Every dot, or every `step`-th one (the last row and column always show). */
+export function dotPath(w: number, h: number, step = 1): string {
+  const at = (n: number) => [...Array.from({ length: Math.floor(n / step) + 1 }, (_, i) => i * step), ...(n % step ? [n] : [])]
   let d = ''
-  for (let y = 0; y <= h; y++) for (let x = 0; x <= w; x++) d += `M${x} ${y}h0`
+  for (const y of at(h)) for (const x of at(w)) d += `M${x} ${y}h0`
   return d
 }

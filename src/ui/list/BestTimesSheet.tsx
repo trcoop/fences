@@ -9,6 +9,7 @@ export function BestTimesSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet
       label="Best times"
+      align="start"
       onClose={onClose}
       actions={
         <Button variant="primary" onClick={onClose}>

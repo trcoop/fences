@@ -16,14 +16,17 @@ interface Props {
   onTutorial: () => void
   /** Open the rule guide. */
   onRules?: () => void
+  /** Offered on the list when some of the player's own puzzles are solved. */
+  clearSolved?: { count: number; onClear: () => void }
 }
 
-export function SettingsSheet({ onClose, onTutorial, onRules }: Props) {
+export function SettingsSheet({ onClose, onTutorial, onRules, clearSolved }: Props) {
   const s = useSettings()
   return (
     <Sheet
       label="Settings"
       className="settings"
+      align="start"
       onClose={onClose}
       actions={
         <Button variant="primary" onClick={onClose}>
@@ -47,6 +50,11 @@ export function SettingsSheet({ onClose, onTutorial, onRules }: Props) {
           </button>
         )}
       </div>
+      {clearSolved && (
+        <button className="soft-btn danger settings-clear" onClick={clearSolved.onClear}>
+          Clear solved puzzles you made ({clearSolved.count})
+        </button>
+      )}
     </Sheet>
   )
 }

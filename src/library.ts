@@ -65,7 +65,9 @@ export function addGenerated(p: Puzzle) {
   if (!list.some((q) => q.id === p.id)) commit([p, ...list])
 }
 
-export function deleteGenerated(id: string) {
-  commit(list.filter((p) => p.id !== id))
-  removeGame(id)
+/** Removes one or several puzzles, with their progress. Best times are kept. */
+export function deleteGenerated(ids: string | string[]) {
+  const gone = new Set(typeof ids === 'string' ? [ids] : ids)
+  commit(list.filter((p) => !gone.has(p.id)))
+  for (const id of gone) removeGame(id)
 }
