@@ -9,17 +9,19 @@ import { ListScreen } from './ui/list/ListScreen'
 import { NewPuzzleScreen } from './ui/new/NewPuzzleScreen'
 import { Tutorial } from './ui/tutorial/Tutorial'
 import { useHashRoute } from './ui/useHashRoute'
+import { useDaily } from './ui/daily/useDaily'
 
 export function App() {
   const { route, open, openNew, back } = useHashRoute()
   const generated = useSyncExternalStore(subscribeGenerated, generatedPuzzles)
+  const daily = useDaily(route.kind !== 'puzzle')
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
   const [lesson, setLesson] = useState<number | null>(() => (tutorialSeen() ? null : 0))
   const [, setClosed] = useState(0)
   // Records any newly unlocked level, so clearing progress later never re-locks it.
   unlockedLevels()
   const index = route.kind === 'puzzle' ? PUZZLES.findIndex((p) => p.id === route.id) : -1
-  const puzzle = route.kind === 'puzzle' ? (index >= 0 ? PUZZLES[index] : generated.find((p) => p.id === route.id)) : undefined
+  const puzzle = route.kind === 'puzzle' ? (index >= 0 ? PUZZLES[index] : [...daily.puzzles, ...generated].find((p) => p.id === route.id)) : undefined
   // A level's lesson also opens the first time one of its puzzles is opened while unlocked.
   const level = puzzle?.difficulty ? levelOf(puzzle.difficulty) : null
   const showing = lesson ?? (level !== null && lessonOnOpen(level) === 'lesson' ? level : null)
@@ -42,5 +44,5 @@ export function App() {
         onLesson={setLesson}
       />
     )
-  return <ListScreen builtIn={PUZZLES} generated={generated} onOpen={open} onNew={openNew} onLesson={setLesson} />
+  return <ListScreen builtIn={PUZZLES} generated={generated} daily={daily} onOpen={open} onNew={openNew} onLesson={setLesson} />
 }

@@ -63,6 +63,8 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 
 **Shading:** a toggle beside Fit switches taps from edges to cells; a tap cycles a cell inside (soft green) -> outside (soft sand) -> clear, drawn under clues and lines. A pure thinking aid: never read by checks, solved detection, locks, hints or allowances, and nothing is shaded automatically. Saved per puzzle beside its progress (src/shadeStore.ts) but kept out of undo/redo, which stays edge-only; Restart clears it and undoing the Restart does not bring it back. Fades away once solved. When a checkpoint fills the context line, its pills draw in so the toggle fits. Key: S.
 
+**Daily:** one puzzle per level each day, by the device's local date: 7x7 for Beginner to Medium, 10x10 for Hard and Expert. Made on the device in the generate worker, in the background, from a seed hashed from date and level (src/engine/daily.ts), so everyone gets the same puzzles and reopening keeps progress. Shown as a Daily group above the player's puzzles, with solved marks; cards still being made say so. Only today is kept: when the date changes (checked on the list and when the app comes back into view, never inside a game) the old day's puzzles and their progress are dropped (src/dailyStore.ts).
+
 **Board:** SVG or canvas, builder's call, judged by smoothness at 50x50 on a phone. Large tap targets around edges. Pinch and drag on touch; wheel/trackpad and drag on computer. A drag never places a mark.
 
 **Tutorial:** one short lesson per level, on tiny boards where the player makes the move, with Skip on every step and plain, child-friendly wording. The Beginner lesson opens on a first visit (remembered on the device) and teaches the goal, the line/x/empty cycle, why x's help (an x forcing a line), every Beginner rule, zoom and the helpers. Easy, Medium and Hard teach their new rules (Hard: chaining and the 50/50); Expert is a single note on longer 50/50s. A level's lesson unlocks when all built-in puzzles of the previous level are solved, and never re-locks; it opens by itself once, the first time a puzzle of that level is opened while unlocked. Opening a locked level shows a dismissible note once, above the board; play is never blocked. The rule guide lists unlocked levels' rules, a teaser for the next, and replays unlocked lessons ("How to play" replays Beginner). Hints explain any rule, with its example, locked or not.
@@ -82,4 +84,4 @@ Look-ahead length limits and counts are constants, to be tuned from the owner's 
 Design quality applies from milestone 1.
 
 ## Left to the builder
-Visual design, libraries, code layout, storage format, size of the built-in set. Daily puzzle: not included unless the owner asks.
+Visual design, libraries, code layout, storage format, size of the built-in set. 

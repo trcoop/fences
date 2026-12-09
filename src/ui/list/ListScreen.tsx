@@ -14,10 +14,13 @@ import { ListBar } from './ListBar'
 import { PuzzleGroup } from './PuzzleGroup'
 import { ResumeCard } from './ResumeCard'
 import { usePuzzleRows } from './usePuzzleRows'
+import { DailyGroup } from '../daily/DailyGroup'
+import type { DailyState } from '../daily/dailyMaker'
 
 interface Props {
   builtIn: Puzzle[]
   generated: Puzzle[]
+  daily: DailyState
   onOpen: (id: string) => void
   onNew: () => void
   onLesson: (level: number) => void
@@ -26,9 +29,10 @@ interface Props {
 /** How many of the player's own puzzles show before "Show all". */
 const MINE_SHOWN = 4
 
-export function ListScreen({ builtIn, generated, onOpen, onNew, onLesson }: Props) {
+export function ListScreen({ builtIn, generated, daily, onOpen, onNew, onLesson }: Props) {
   const made = usePuzzleRows(generated)
   const rows = usePuzzleRows(builtIn)
+  const dailyRows = usePuzzleRows(daily.puzzles)
   // The player's own puzzles: what's left to play first, newest first within each.
   const mine = useMemo(() => playOrder(made), [made])
   const solvedMine = mine.filter((r) => r.status === 'solved').map((r) => r.p.id)
@@ -38,7 +42,7 @@ export function ListScreen({ builtIn, generated, onOpen, onNew, onLesson }: Prop
   const [bestsOpen, setBestsOpen] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const last = loadLastPuzzle()
-  const resume = [...mine, ...rows].find((r) => r.p.id === last && r.status === 'progress')
+  const resume = [...dailyRows, ...mine, ...rows].find((r) => r.p.id === last && r.status === 'progress')
 
   return (
     <div className="list">
@@ -58,6 +62,8 @@ export function ListScreen({ builtIn, generated, onOpen, onNew, onLesson }: Prop
             <small>Any size, any level</small>
           </span>
         </button>
+
+        <DailyGroup daily={daily} rows={dailyRows} onOpen={onOpen} />
 
         {mine.length > 0 && <PuzzleGroup id="mine" title="Your puzzles" rows={mine} onOpen={onOpen} mine onDelete={setDeleting} limit={MINE_SHOWN} />}
 

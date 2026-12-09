@@ -8,6 +8,7 @@ import { IconButton } from '../components/IconButton'
 import { SettingsIcon, UndoToIcon } from '../components/icons'
 import { TopBar } from '../components/TopBar'
 import { puzzleName } from '../meta'
+import { dailyDateOf } from '../../engine/daily'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
@@ -103,7 +104,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
       <TopBar
-        title={puzzleName(puzzle)}
+        title={dailyDateOf(puzzle.id) ? `Daily ${puzzleName(puzzle)}` : puzzleName(puzzle)}
         subtitle={
           <>
             {puzzle.width} × {puzzle.height}

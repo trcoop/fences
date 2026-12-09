@@ -1,4 +1,5 @@
 import { registerSW } from 'virtual:pwa-register'
+import { isMakingDaily } from './ui/daily/dailyMaker'
 import { isGenerating } from './ui/generation'
 
 /**
@@ -11,7 +12,7 @@ export function keepUpdated() {
     immediate: true,
     onNeedRefresh() {
       const apply = () => {
-        if (isGenerating()) setTimeout(apply, 1000)
+        if (isGenerating() || isMakingDaily()) setTimeout(apply, 1000)
         else void update(true)
       }
       apply()

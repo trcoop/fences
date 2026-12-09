@@ -276,3 +276,12 @@
 }
 
 
+
+/* A daily puzzle still being made. */
+.card.is-pending {
+  opacity: 0.6;
+  cursor: default;
+}
+.card.is-pending:active {
+  transform: none;
+}
