@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** Routes live in the hash so reloads and the back button work on Pages. */
-export type Route = { kind: 'list' } | { kind: 'new' } | { kind: 'puzzle'; id: string }
+export type Route = { kind: 'list' } | { kind: 'new' } | { kind: 'puzzle'; id: string } | { kind: 'shared'; code: string }
 
 function readRoute(): Route {
   if (location.hash === '#/new') return { kind: 'new' }
   const m = location.hash.match(/^#\/p\/([\w-]+)$/)
-  return m ? { kind: 'puzzle', id: m[1] } : { kind: 'list' }
+  if (m) return { kind: 'puzzle', id: m[1] }
+  // A shared puzzle: `#/s/<code>` (see src/engine/share.ts).
+  const s = location.hash.match(/^#\/s\/([0-9a-zA-Z]+)$/)
+  return s ? { kind: 'shared', code: s[1] } : { kind: 'list' }
 }
 
 /** The current screen, with navigation that always lets Back return to the list. */

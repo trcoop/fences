@@ -9,15 +9,24 @@
 
 .topbar {
   flex: none;
-  display: flex;
+  /* Equal sides keep the title centred, however many buttons sit on the right. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) 6px calc(10px + var(--safe-l));
   position: relative;
   z-index: 2;
 }
+.topbar-side {
+  display: flex;
+  min-width: 44px;
+}
+.topbar-side.is-end {
+  justify-content: flex-end;
+}
 .topbar .title {
-  flex: 1;
+  min-width: 0;
   text-align: center;
 }
 .topbar h1 {
@@ -38,10 +47,6 @@
 }
 .sep {
   margin: 0 6px;
-}
-.topbar-spacer {
-  width: 44px;
-  flex: none;
 }
 
 .icon-btn {

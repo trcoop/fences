@@ -285,3 +285,42 @@
 .card.is-pending:active {
   transform: none;
 }
+
+/* ----- Open a shared puzzle ----- */
+.open-shared {
+  margin-top: 28px;
+}
+.open-shared-row {
+  display: flex;
+  gap: 8px;
+}
+.open-shared input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming in on focus. */
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.open-shared input::placeholder {
+  color: var(--ink-3);
+}
+.open-shared input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.open-shared input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+.open-shared .btn {
+  flex: none;
+  padding: 0 20px;
+}
+.open-shared .btn:disabled {
+  opacity: 0.45;
+}

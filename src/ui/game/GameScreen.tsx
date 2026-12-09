@@ -17,6 +17,7 @@ import { useLevelNote } from './useLevelNote'
 import { useTimer } from './useTimer'
 import { useRecordSolve } from './useRecordSolve'
 import { RestartSheet } from './RestartSheet'
+import { ShareButton } from './ShareButton'
 import { CheckResult } from './CheckResult'
 import { CheckpointControls } from './CheckpointControls'
 import { Pill } from './Pill'
@@ -118,9 +119,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
         backLabel="Back to puzzles"
         onBack={onBack}
         action={
-          <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
-            <SettingsIcon />
-          </IconButton>
+          <>
+            <ShareButton puzzle={puzzle} />
+            <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
+              <SettingsIcon />
+            </IconButton>
+          </>
         }
       />
 

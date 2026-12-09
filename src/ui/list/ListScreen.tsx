@@ -17,11 +17,15 @@ import { ResumeCard } from './ResumeCard'
 import { usePuzzleRows } from './usePuzzleRows'
 import { DailyGroup } from '../daily/DailyGroup'
 import type { DailyState } from '../daily/dailyMaker'
+import { OpenShared } from '../share/OpenShared'
 
 interface Props {
   builtIn: Puzzle[]
   generated: Puzzle[]
   daily: DailyState
+  /** Why a shared link couldn't open. */
+  shareError: string
+  onClearShareError: () => void
   onOpen: (id: string) => void
   onNew: () => void
   onLesson: (level: number) => void
@@ -30,7 +34,7 @@ interface Props {
 /** How many of the player's own puzzles show before "Show all". */
 const MINE_SHOWN = 4
 
-export function ListScreen({ builtIn, generated, daily, onOpen, onNew, onLesson }: Props) {
+export function ListScreen({ builtIn, generated, daily, shareError, onClearShareError, onOpen, onNew, onLesson }: Props) {
   const made = usePuzzleRows(generated)
   const rows = usePuzzleRows(builtIn)
   const dailyRows = usePuzzleRows(daily.puzzles)
@@ -73,6 +77,8 @@ export function ListScreen({ builtIn, generated, daily, onOpen, onNew, onLesson 
           const group = rows.filter((r) => r.p.difficulty === d)
           return group.length > 0 && <PuzzleGroup key={d} id={d} title={DIFFICULTY_LABEL[d]} rows={group} onOpen={onOpen} />
         })}
+
+        <OpenShared known={[...builtIn, ...daily.puzzles, ...generated]} onOpen={onOpen} linkError={shareError} onClearLinkError={onClearShareError} />
       </main>
 
       {bestsOpen && <BestTimesSheet onClose={() => setBestsOpen(false)} />}

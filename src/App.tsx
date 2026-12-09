@@ -11,13 +11,16 @@ import { Tutorial } from './ui/tutorial/Tutorial'
 import { useHashRoute } from './ui/useHashRoute'
 import { useDaily } from './ui/daily/useDaily'
 import { seedStatsFrom } from './statsSeed'
+import { useSharedLink } from './ui/share/useSharedLink'
 
 export function App() {
   const { route, open, openNew, back } = useHashRoute()
   const generated = useSyncExternalStore(subscribeGenerated, generatedPuzzles)
   const daily = useDaily(route.kind !== 'puzzle')
   // Once per device: count what was solved before stats existed.
-  useState(() => seedStatsFrom([...PUZZLES, ...generated, ...daily.puzzles]))
+  const known = [...PUZZLES, ...daily.puzzles, ...generated]
+  useState(() => seedStatsFrom(known))
+  const shared = useSharedLink(route, known)
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
   const [lesson, setLesson] = useState<number | null>(() => (tutorialSeen() ? null : 0))
   const [, setClosed] = useState(0)
@@ -47,5 +50,16 @@ export function App() {
         onLesson={setLesson}
       />
     )
-  return <ListScreen builtIn={PUZZLES} generated={generated} daily={daily} onOpen={open} onNew={openNew} onLesson={setLesson} />
+  return (
+    <ListScreen
+      builtIn={PUZZLES}
+      generated={generated}
+      daily={daily}
+      shareError={shared.error}
+      onClearShareError={shared.clear}
+      onOpen={open}
+      onNew={openNew}
+      onLesson={setLesson}
+    />
+  )
 }
