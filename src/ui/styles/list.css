@@ -324,3 +324,35 @@
 .open-shared .btn:disabled {
   opacity: 0.45;
 }
+
+/* Once a day: a word about the daily streak, above everything else in the list. */
+.streak-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  animation: fade-up 0.35s ease-out both;
+}
+.streak-note p {
+  flex: 1;
+  margin: 0;
+  padding: 8px 0;
+}
+.streak-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--ink-2);
+}
+.streak-close:active {
+  background: var(--fill);
+}

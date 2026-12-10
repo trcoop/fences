@@ -14,6 +14,7 @@ import { StatsSheet } from './StatsSheet'
 import { ListBar } from './ListBar'
 import { PuzzleGroup } from './PuzzleGroup'
 import { ResumeCard } from './ResumeCard'
+import { StreakNote } from './StreakNote'
 import { usePuzzleRows } from './usePuzzleRows'
 import { DailyGroup } from '../daily/DailyGroup'
 import type { DailyState } from '../daily/dailyMaker'
@@ -55,6 +56,7 @@ export function ListScreen({ builtIn, generated, daily, shareError, onClearShare
       <ListBar onBests={() => setBestsOpen(true)} onStats={() => setStatsOpen(true)} onHelp={() => onLesson(0)} onSettings={() => setSettingsOpen(true)} />
 
       <main className="list-body">
+        <StreakNote />
         <p className="list-tagline">Draw one loop. Each number counts its sides.</p>
 
         {resume && <ResumeCard puzzle={resume.p} marks={resume.marks} onOpen={onOpen} />}

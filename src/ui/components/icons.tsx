@@ -86,3 +86,6 @@ export const UndoToIcon = () => (
 export const AlertIcon = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5" /><path d="M12 16.5h.01" /></svg>
 )
+export const CloseIcon = () => (
+  <svg {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>
+)
