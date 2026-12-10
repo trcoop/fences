@@ -46,7 +46,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   color: var(--ink-2);
 }
 .cal-nav:active:not(:disabled) {
@@ -69,7 +69,8 @@
 }
 .cal-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  /* Seven columns always fit; at 375px and up each is 44px or more. */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .cal-weekday {
   height: 26px;
@@ -87,7 +88,7 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   color: var(--ink);
   font-size: var(--fs-body);
   font-weight: 600;
@@ -122,7 +123,8 @@
 }
 /* All five solved: a filled day. Some: a dot under it. */
 .cal-day.is-all .cal-num {
-  background: color-mix(in srgb, var(--win) 22%, transparent);
+  /* The solved chip's tint: keeps --win-ink at AA. */
+  background: color-mix(in srgb, var(--win) 13%, transparent);
   color: var(--win-ink);
 }
 .cal-day.is-all.is-today .cal-num {
@@ -155,4 +157,16 @@
 .cal-level:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Narrow phones: a little less sheet margin so the days stay wide. */
+@media (max-width: 360px) {
+  .calendar-sheet {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .calendar-sheet .sheet-card {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
 }
