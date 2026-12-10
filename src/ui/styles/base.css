@@ -24,8 +24,8 @@
   --bad-text: #bd332a;
   --win-glow: rgba(31, 154, 106, 0.35);
   /* Inside/outside shading: soft, under clues and lines. */
-  --shade-in: rgba(31, 154, 106, 0.17);
-  --shade-out: rgba(176, 128, 24, 0.17);
+  --shade-in: rgba(22, 163, 100, 0.3);
+  --shade-out: rgba(140, 82, 230, 0.26);
   --accent: #2f55d4;
   --accent-ink: #ffffff;
   --accent-soft: rgba(47, 85, 212, 0.1);
@@ -93,8 +93,8 @@
     --bad-ink: #2a0b08;
     --bad-text: #ff6b5e;
     --win-glow: rgba(79, 211, 155, 0.35);
-    --shade-in: rgba(79, 211, 155, 0.15);
-    --shade-out: rgba(227, 194, 90, 0.13);
+    --shade-in: rgba(79, 211, 155, 0.28);
+    --shade-out: rgba(184, 140, 255, 0.3);
     --accent: #7d9bff;
     --lv1: #ff9254;
     --lv2: #c39bff;
@@ -138,8 +138,8 @@
   --bad-ink: #2a0b08;
   --bad-text: #ff6b5e;
   --win-glow: rgba(79, 211, 155, 0.35);
-  --shade-in: rgba(79, 211, 155, 0.15);
-  --shade-out: rgba(227, 194, 90, 0.13);
+  --shade-in: rgba(79, 211, 155, 0.28);
+  --shade-out: rgba(184, 140, 255, 0.3);
   --accent: #7d9bff;
   --lv1: #ff9254;
   --lv2: #c39bff;
