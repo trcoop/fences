@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { canRedo, canUndo, restart as restartGame } from '../../engine/history'
+import { canRedo, canUndo, lockState, restart as restartGame } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
 import { hasPlayerMarks } from '../../engine/zeros'
 import { countLines } from '../../progress'
@@ -22,7 +22,7 @@ import { ShareButton } from './ShareButton'
 import { CheckResult } from './CheckResult'
 import { CheckpointControls } from './CheckpointControls'
 import { Pill } from './Pill'
-import { LockPill } from './LockPill'
+import { LockControls } from './LockControls'
 import { MainTools } from './MainTools'
 import { Toolbar } from './Toolbar'
 import { ViewControls } from './ViewControls'
@@ -101,18 +101,13 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
 
   const lines = countLines(game.marks)
   const level = game.checkpoints.length
-  const { locked } = game
-  const awayFromLock = !!locked && game.marks.some((m, e) => m !== locked[e])
-  // Progress past the lock offers Lock again (moving it forward); Unlock shows while the board is at the lock.
-  const atLock = !!locked && !awayFromLock
+  const lockAt = lockState(game)
+  const awayFromLock = lockAt === 'past'
   const toLock = closing(g.toLock)
   const backPill = <Pill label="Back to lock" icon={<UndoToIcon />} onClick={toLock} />
-  // With a checkpoint open or Back to lock showing, the line is full: the lock (and
-  // Checkpoint, beside Back to lock) is just its icon, so nothing meets the view buttons.
-  const lockPill =
-    locked || hasPlayerMarks(puzzle, game.marks) ? (
-      <LockPill locked={atLock} onClick={closing(atLock ? g.unlock : g.lock)} compact={level > 0 || awayFromLock} />
-    ) : null
+  const lockControls = (
+    <LockControls state={lockAt} canLock={hasPlayerMarks(puzzle, game.marks)} onLock={closing(g.lock)} onUnlock={closing(g.unlock)} onBack={toLock} />
+  )
 
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
@@ -196,9 +191,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             <ShadeClear any={shading.any} canRestore={shading.canRestore} onClear={shading.clearAll} onRestore={shading.restore} />
           ) : (
             <>
-              <CheckpointControls level={level} compact={awayFromLock} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
-              {level === 0 && awayFromLock && backPill}
-              {lockPill}
+              <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
+              {lockControls}
             </>
           )
         }

@@ -152,11 +152,11 @@
 .tool-context-items .pill.is-icon .pill-face {
   padding: 0 8px;
 }
-.pill:active .pill-face {
+.pill:active:not(:disabled) .pill-face {
   transform: scale(0.95);
 }
 @media (hover: hover) {
-  .pill:hover .pill-face {
+  .pill:hover:not(:disabled) .pill-face {
     background: var(--fill-2);
   }
 }
@@ -288,6 +288,24 @@
 .tool-context-items.is-cramped .pill-face {
   padding: 0 8px;
 }
+/* The checkpoint level keeps its number: a tighter face, so it is no wider than the rest. */
+.tool-context-items.is-cramped .pill.is-level .pill-face {
+  padding: 0 7px;
+  gap: 3px;
+}
+.tool-context:has(> .is-cramped) {
+  padding-left: 0;
+}
 .tool-context-items.is-cramped .pill-face > span:not(:has(.pill-level)) {
   display: none;
+}
+
+/* Icons alone still too wide: pills marked to drop go, in turn; no target shrinks. */
+.tool-context-items.is-drop-1 .pill.drop-1,
+.tool-context-items.is-drop-2 .pill.drop-2 {
+  display: none;
+}
+.pill:disabled {
+  opacity: 0.35;
+  cursor: default;
 }

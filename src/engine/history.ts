@@ -132,7 +132,16 @@ export function restart(s: GameState): GameState {
 
 /** Locks every mark on the board, right or not. The history is kept for after unlocking. */
 export function lock(s: GameState): GameState {
+  if (lockState(s) === 'at') return s
   return { ...s, locked: s.marks.slice() }
+}
+
+export type LockState = 'none' | 'at' | 'past'
+
+/** No lock; the board at the lock; or moved on from it (marks added or changed since). */
+export function lockState({ locked, marks }: GameState): LockState {
+  if (!locked) return 'none'
+  return marks.some((m, e) => m !== locked[e]) ? 'past' : 'at'
 }
 
 export function unlock({ locked: _, ...s }: GameState): GameState {

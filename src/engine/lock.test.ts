@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apply, canUndo, checkpoint, goToLock, lock, newGame, place, redo, unlock, restart, returnToCheckpoint, undo, type GameState } from './history'
+import { apply, canUndo, checkpoint, goToLock, lock, lockState, newGame, place, redo, unlock, restart, returnToCheckpoint, undo, type GameState } from './history'
 
 const taps = (s: GameState, ...edges: number[]) => edges.reduce(apply, s)
 const unwind = (s: GameState) => {
@@ -21,6 +21,28 @@ describe('lock', () => {
     expect(more.locked).toEqual([1, 2, 1, 0, 0, 0])
     expect(apply(more, 2)).toBe(more)
     expect(goToLock(taps(more, 3)).marks).toEqual([1, 2, 1, 0, 0, 0])
+  })
+
+  it('tells whether there is a lock, the board is at it, or has moved past it', () => {
+    expect(lockState(newGame(6))).toBe('none')
+    expect(lockState(locked)).toBe('at')
+    expect(lockState(taps(locked, 2))).toBe('past')
+    expect(lockState(goToLock(taps(locked, 2)))).toBe('at')
+    expect(lockState(lock(taps(locked, 2)))).toBe('at')
+  })
+
+  it('locking at the lock changes nothing', () => {
+    expect(lock(locked)).toBe(locked)
+  })
+
+  it('unlocks all past the lock, keeping the marks and the history to undo', () => {
+    const past = taps(locked, 2, 3)
+    const free = unlock(past)
+    expect(free.locked).toBeUndefined()
+    expect(free.marks).toEqual(past.marks)
+    expect(free.past).toEqual(past.past)
+    expect(apply(free, 0).marks[0]).toBe(2)
+    expect(unwind(free).marks).toEqual([0, 0, 0, 0, 0, 0])
   })
 
   it('keeps undo off locked marks until unlocked', () => {

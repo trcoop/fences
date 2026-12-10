@@ -1,18 +1,23 @@
 import { useEffect, useLayoutEffect, type RefObject } from 'react'
 
-const CLASS = 'is-cramped'
+/** Applied in turn while the line still overflows: words go first, then pills marked to drop. */
+const STEPS = ['is-cramped', 'is-drop-1', 'is-drop-2']
 
 /**
- * Marks a line `is-cramped` when its contents don't fit, so CSS can draw them
- * in (pills drop their words). Checked before every paint and on resize; the
- * line's size never changes, only what it holds.
+ * Draws a line in when its contents don't fit: `is-cramped` (pills drop their
+ * words), then `is-drop-1` and `is-drop-2` (pills marked `drop-1`, `drop-2`
+ * go). Checked before every paint and on resize; the line's size never
+ * changes, only what it holds.
  */
 export function useCramped(ref: RefObject<HTMLElement | null>): void {
   const measure = () => {
     const el = ref.current
     if (!el) return
-    el.classList.remove(CLASS)
-    if (el.scrollWidth > el.clientWidth + 1) el.classList.add(CLASS)
+    el.classList.remove(...STEPS)
+    for (const step of STEPS) {
+      if (el.scrollWidth <= el.clientWidth + 1) return
+      el.classList.add(step)
+    }
   }
   useLayoutEffect(measure)
   useEffect(() => {

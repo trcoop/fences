@@ -80,6 +80,14 @@ export const LockIcon = () => (
 export const UnlockIcon = () => (
   <svg {...base}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 7.7-1.5" /></svg>
 )
+/** A padlock with a plus: lock what is on the board now, moving the lock forward. */
+export const LockMoreIcon = () => (
+  <svg {...base}><rect x="3" y="11" width="13" height="9" rx="2" /><path d="M6 11V8a3.5 3.5 0 0 1 7 0v3" /><path d="M19.5 3v6M16.5 6h6" /></svg>
+)
+/** A back arrow to a padlock: clear everything since the lock. */
+export const LockBackIcon = () => (
+  <svg {...base}><rect x="12" y="11" width="10" height="9" rx="2" /><path d="M14.5 11V8.5a2.5 2.5 0 0 1 5 0V11" /><path d="M9 15.5H2" /><path d="m5 12.5-3 3 3 3" /></svg>
+)
 export const UndoToIcon = () => (
   <svg {...base}><path d="M5 4v16" /><path d="M20 12H9" /><path d="m13 8-4 4 4 4" /></svg>
 )
