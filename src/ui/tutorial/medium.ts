@@ -47,6 +47,6 @@ export const MEDIUM: Step[] = [
   },
   {
     title: 'Shade as you go',
-    text: 'In a puzzle, tap Shade cells inside or outside (the half-filled square beside Fit). Then a tap on a cell shades it green for inside, sand for outside, or clears it. Tap it again to go back to lines.',
+    text: 'In a puzzle, tap the half-filled square beside Fit. Then a tap on a cell shades it green for inside, sand for outside, or clears it. Tap the square again to go back to lines.',
   },
 ]
