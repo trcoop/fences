@@ -32,21 +32,21 @@ describe('restoreLegacyPuzzles', () => {
     expect(PUZZLES.some((p) => p.id === 'b-expert-50x50')).toBe(false)
   })
 
-  it('keeps an unfinished replaced 30x30 playable as it was, with its marks', async () => {
-    const id = 'b-hard-30x30-182ea0r'
-    const save = JSON.stringify({ marks: [1, 2, 0, 1], solved: false })
-    store.set(`fences:v1:puzzle:${id}`, save)
-    const { restoreLegacyPuzzles } = await import('./legacy')
-    const { generatedPuzzles } = await import('./library')
-    const { PUZZLES } = await import('./engine/puzzles')
-    const { RETIRED_PUZZLES } = await import('./retiredPuzzles')
-    restoreLegacyPuzzles()
-    const old = RETIRED_PUZZLES.find((p) => p.id === id)!
-    expect(generatedPuzzles().find((p) => p.id === id)?.clues).toEqual(old.clues)
-    expect(store.get(`fences:v1:puzzle:${id}`)).toBe(save)
-    expect(PUZZLES.some((p) => p.id === id)).toBe(false)
-    expect(PUZZLES.some((p) => p.difficulty === 'hard' && p.width === 30)).toBe(true)
-  })
+  for (const id of ['b-hard-30x30-182ea0r', 'b-hard-30x30-1ifwzwt', 'b-easy-20x20-1t1vgzw'])
+    it(`keeps an unfinished replaced built-in playable as it was, with its marks: ${id}`, async () => {
+      const save = JSON.stringify({ marks: [1, 2, 0, 1], solved: false })
+      store.set(`fences:v1:puzzle:${id}`, save)
+      const { restoreLegacyPuzzles } = await import('./legacy')
+      const { generatedPuzzles } = await import('./library')
+      const { PUZZLES } = await import('./engine/puzzles')
+      const { RETIRED_PUZZLES } = await import('./retiredPuzzles')
+      restoreLegacyPuzzles()
+      const old = RETIRED_PUZZLES.find((p) => p.id === id)!
+      expect(generatedPuzzles().find((p) => p.id === id)?.clues).toEqual(old.clues)
+      expect(store.get(`fences:v1:puzzle:${id}`)).toBe(save)
+      expect(PUZZLES.some((p) => p.id === id)).toBe(false)
+      expect(PUZZLES.some((p) => p.difficulty === old.difficulty && p.width === old.width)).toBe(true)
+    })
 
   it('survives a reload', async () => {
     store.set('fences:v1:puzzle:big-25', '{}')

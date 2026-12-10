@@ -5,17 +5,17 @@ import { grade } from './grade'
 import { countSolutions, solve } from './solve'
 import { solveWith } from './solver'
 import { rng } from './random'
-import { randomRegion, regionClues, regionMarks } from './loop'
-import { CLUE_BLOB_LIMIT, clueBlob, loopGap, loopGapLimit } from './emptiness'
+import { randomRegion, regionClues } from './loop'
+import { BARE_LIMIT, bareWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
 import type { Puzzle } from './puzzle'
 
-/** Checks a generated puzzle has no large empty areas. */
+/** Checks a puzzle keeps the empty-area limits: no group of 0s over 3 with every clue given, at most 5 blank-or-0 cells in any 3 × 3. */
 export function expectNoLargeGaps(p: Puzzle) {
   const { width: w, height: h } = p
   const r = solveWith(p, allowance('expert', w * h))
   expect(r.solved).toBe(true)
-  expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
-  expect(clueBlob(p)).toBeLessThanOrEqual(CLUE_BLOB_LIMIT)
+  expect(untouchedCluster(w, h, r.marks)).toBeLessThanOrEqual(ZERO_CLUSTER_LIMIT)
+  expect(bareWindow(p)).toBeLessThanOrEqual(BARE_LIMIT)
 }
 
 describe('generate', () => {
@@ -35,8 +35,8 @@ describe('generate', () => {
       expectNoLargeGaps(p)
     })
 
-  for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5], ['hard', 10, 4], ['easy', 7, 6], ['expert', 5, 2]] as const)
-    it(`leaves no large empty areas: ${d} ${n}x${n}`, () => {
+  for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5], ['hard', 10, 4], ['easy', 7, 6], ['expert', 5, 2], ['easy', 20, 1], ['hard', 20, 2], ['beginner', 30, 3], ['medium', 12, 9]] as const)
+    it(`keeps the empty-area limits: ${d} ${n}x${n}`, () => {
       expectNoLargeGaps(generate({ width: n, height: n, difficulty: d, seed }))
     })
 
@@ -50,17 +50,6 @@ describe('generate', () => {
     generate({ width: 6, height: 6, difficulty: 'beginner', seed: 2, onProgress: (p) => seen.push(p.fraction) })
     expect(seen.length).toBeGreaterThan(0)
     expect(seen.at(-1)).toBe(1)
-  })
-})
-
-describe('randomRegion', () => {
-  it('leaves no large area the loop never touches, at any size', () => {
-    const r = rng(5)
-    for (const [w, h] of [[5, 5], [10, 10], [15, 8], [25, 25], [50, 50], [50, 12]])
-      for (let i = 0; i < 6; i++) {
-        const marks = regionMarks(w, h, randomRegion(w, h, r))
-        expect(loopGap(w, h, marks), `${w}x${h} #${i}`).toBeLessThanOrEqual(loopGapLimit(w, h))
-      }
   })
 })
 

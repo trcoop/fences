@@ -9,7 +9,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { allowance, minChains, type Difficulty } from '../src/engine/difficulty'
-import { CLUE_BLOB_LIMIT, clueBlob, loopGap, loopGapLimit } from '../src/engine/emptiness'
+import { BARE_LIMIT, bareWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from '../src/engine/emptiness'
 import { generate } from '../src/engine/generate'
 import { difficultyOf } from '../src/engine/grade'
 import type { Puzzle } from '../src/engine/puzzle'
@@ -62,7 +62,7 @@ const problem = (p: Puzzle, d: Difficulty) => {
   const got = r.solved ? difficultyOf(r, w * h) : null
   if (got !== d) return `graded ${got}`
   if (d === 'hard' && r.chains < minChains(w * h)) return 'has too few chains'
-  if (loopGap(w, h, r.marks) > loopGapLimit(w, h) || clueBlob(p) > CLUE_BLOB_LIMIT) return 'has a large empty area'
+  if (untouchedCluster(w, h, r.marks) > ZERO_CLUSTER_LIMIT || bareWindow(p) > BARE_LIMIT) return 'has a large empty area'
   return null
 }
 

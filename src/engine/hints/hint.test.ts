@@ -26,7 +26,7 @@ function follow(p: Puzzle, sol: Mark[], marks: Mark[] = empty(p)) {
 }
 
 describe('hintFor', () => {
-  const p = PUZZLES.find((q) => q.id === 'b-beginner-5x5')!
+  const p = builtIn('beginner', 5)
   const sol = solutionOf(p)!
 
   it('on a wrong board, still offers only moves that agree with the solution', () => {

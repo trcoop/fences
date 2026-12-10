@@ -16,10 +16,12 @@ for (const n of sizes)
     const notes: string[] = []
     for (let seed = 1; seed <= seeds; seed++) {
       const t = performance.now()
+      const cpu = process.cpuUsage()
       try {
         const p = generate({ width: n, height: n, difficulty, seed })
-        const ms = performance.now() - t
-        times.push(ms)
+        // CPU time, so a busy or sleeping machine doesn't skew it.
+        const used = process.cpuUsage(cpu)
+        times.push((used.user + used.system) / 1000)
         const g = grade(p)!
         const clues = p.clues.filter((c) => c != null).length
         notes.push(`${g.difficulty} ${Math.round((100 * clues) / (n * n))}% clues, ${g.lookaheads.length} 50/50s`)
@@ -29,5 +31,5 @@ for (const n of sizes)
     }
     const max = times.length ? Math.max(...times) : NaN
     const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : NaN
-    console.log(`${n}x${n} ${difficulty.padEnd(8)} avg ${(avg / 1000).toFixed(2)}s max ${(max / 1000).toFixed(2)}s | ${notes.join('; ')}`)
+    console.log(`${n}x${n} ${difficulty.padEnd(8)} cpu avg ${(avg / 1000).toFixed(2)}s max ${(max / 1000).toFixed(2)}s | ${notes.join('; ')}`)
   }

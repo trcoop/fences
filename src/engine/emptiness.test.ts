@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { blobAround, CLUE_BLOB_LIMIT, clueBlob, mostInWindow } from './emptiness'
+import { BARE_LIMIT, bareAround, bareWindow, largestCluster, mostInWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
+import { regionMarks } from './loop'
 import type { Puzzle } from './puzzle'
 
 /** A puzzle from rows of '.' (no clue) and digits. */
@@ -19,25 +20,47 @@ describe('mostInWindow', () => {
   })
 })
 
-describe('clue blob', () => {
-  it('allows at most 6 cells without a clue in any 3 × 3 window', () => {
-    expect(CLUE_BLOB_LIMIT).toBe(6)
+describe('bare window', () => {
+  it('allows at most 5 blank-or-0 cells in any 3 × 3 window', () => {
+    expect(BARE_LIMIT).toBe(5)
   })
 
-  it('catches blobs that are not squares', () => {
-    // A 3 × 3 with two clued corners: no blank 3 × 3 square, but 7 blank cells.
-    const corners = board(['11111', '1.1.1', '1...1', '1..11', '11111'])
-    expect(clueBlob(corners)).toBe(7)
-    expect(blobAround(5, 5, 2 * 5 + 2, corners.clues)).toBe(true)
-    // An L of blanks, three clues in the window.
-    const ell = board(['11111', '1.111', '1.111', '1...1', '11111'])
-    expect(clueBlob(ell)).toBe(5)
-    expect(blobAround(5, 5, 2 * 5 + 2, ell.clues)).toBe(false)
+  it('counts 0s as bare, like blanks', () => {
+    // Four blanks and two 0s: six bare cells, though only four lack a clue.
+    const p = board(['11111', '1.0.1', '1..01', '11111', '11111'])
+    expect(bareWindow(p)).toBe(6)
+    expect(bareAround(5, 5, 1 * 5 + 1, p.clues)).toBe(true)
+    // The same with the 0s as 2s is fine.
+    const q = board(['11111', '1.2.1', '1..21', '11111', '11111'])
+    expect(bareWindow(q)).toBe(4)
+    expect(bareAround(5, 5, 1 * 5 + 1, q.clues)).toBe(false)
   })
 
   it('only looks at windows holding the cell', () => {
     const p = board(['.......', '.......', '.......', '1111111', '1111111', '1111111', '1111111'])
-    expect(blobAround(7, 7, 6 * 7 + 6, p.clues)).toBe(false)
-    expect(blobAround(7, 7, 0, p.clues)).toBe(true)
+    expect(bareAround(7, 7, 6 * 7 + 6, p.clues)).toBe(false)
+    expect(bareAround(7, 7, 0, p.clues)).toBe(true)
+  })
+})
+
+describe('largestCluster', () => {
+  it('measures the biggest side-joined group, not diagonal ones', () => {
+    const p = board(['00.1', '1001', '0.10', '01.0'])
+    const zero = (c: number) => p.clues[c] === 0
+    expect(largestCluster(4, 4, zero)).toBe(4)
+    // Diagonal neighbours do not join.
+    const q = board(['01', '10'])
+    expect(largestCluster(2, 2, (c) => q.clues[c] === 0)).toBe(1)
+    expect(largestCluster(2, 2, () => false)).toBe(0)
+  })
+})
+
+describe('untouchedCluster', () => {
+  it('measures the largest group of cells the loop never touches', () => {
+    expect(ZERO_CLUSTER_LIMIT).toBe(3)
+    // The loop round a 2 × 2 in the corner of a 5 × 5 touches those 4 cells and 4 beside them.
+    const inside = new Uint8Array(25)
+    for (const c of [0, 1, 5, 6]) inside[c] = 1
+    expect(untouchedCluster(5, 5, regionMarks(5, 5, inside))).toBe(17)
   })
 })

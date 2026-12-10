@@ -1,141 +1,183 @@
-import { findSquare, loopGapLimit } from './emptiness'
+import { ZERO_CLUSTER_LIMIT } from './emptiness'
 import { getGrid } from './grid'
+import { shuffle } from './random'
 
-/**
- * A random single loop, as the border of a region of cells. The region grows
- * one cell at a time and stays connected, hole-free and without diagonal
- * pinches, so its border is always exactly one loop. Growth prefers cells with
- * few inside neighbours (by a random amount per puzzle), which gives arms and
- * bays instead of a blob. Large areas the loop never touches are then broken up.
- */
+/** Cell colours while a loop is drawn: not yet decided, inside, outside. Off the board counts as outside. */
+export const GREY = 0
+export const IN = 1
+export const OUT = 2
+
 const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
+const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]]
 
-export function randomRegion(w: number, h: number, r: () => number): Uint8Array {
-  const inside = new Uint8Array(w * h)
-  const on = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h
-  const at = (x: number, y: number) => on(x, y) && inside[y * w + x] === 1
-  const target = Math.max(2, Math.floor(w * h * (0.42 + r() * 0.18)))
-  const bias = 0.08 + r() * 0.5
+const colourAt = (w: number, h: number, board: Uint8Array, x: number, y: number) =>
+  x >= 0 && y >= 0 && x < w && y < h ? board[y * w + x] : OUT
 
-  const insideNeighbours = (x: number, y: number) => +at(x + 1, y) + +at(x - 1, y) + +at(x, y + 1) + +at(x, y - 1)
-
-  /** Whether moving the cell to the other side keeps the border one loop. */
-  const canFlip = (x: number, y: number) => {
-    const was = at(x, y)
-    // No 2x2 checkerboard (two cells touching only at a corner).
-    const val = (cx: number, cy: number) => (cx === x && cy === y ? !was : at(cx, cy))
-    for (const [cx, cy] of [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]]) {
-      const a = val(cx, cy), b = val(cx + 1, cy), c = val(cx, cy + 1), d = val(cx + 1, cy + 1)
-      if (a === d && b === c && a !== b) return false
-    }
-    // It must touch the side it joins, and the cells it leaves around it must
-    // stay joined: at most one separate run of them touching its sides (outside
-    // runs reaching off the board are joined outside).
-    const same = RING.map(([dx, dy]) => at(x + dx, y + dy) === was)
-    if (![1, 3, 5, 7].some((k) => !same[k])) return false
-    const s = same.indexOf(false)
-    let runs = 0
-    let offRun = false
-    let inRun = false
-    let side = false
-    let off = false
-    for (let i = 1; i <= 8; i++) {
-      const k = (s + i) % 8
-      if (same[k]) {
-        if (!inRun) [inRun, side, off] = [true, false, false]
-        if (k % 2 === 1) side = true
-        if (!on(x + RING[k][0], y + RING[k][1])) off = true
-      } else if (inRun) {
-        inRun = false
-        if (side) {
-          if (off) offRun = true
-          else runs++
-        }
-      }
-    }
-    return runs + (offRun ? 1 : 0) <= 1
-  }
-
-  const frontier: number[] = []
-  const inFrontier = new Uint8Array(w * h)
-  const push = (x: number, y: number) => {
-    const i = y * w + x
-    if (on(x, y) && !inside[i] && !inFrontier[i]) {
-      inFrontier[i] = 1
-      frontier.push(i)
-    }
-  }
-  const add = (x: number, y: number) => {
-    inside[y * w + x] = 1
-    // Cells around it may have become addable (or not): recheck them.
-    for (const [dx, dy] of RING) if (insideNeighbours(x + dx, y + dy) > 0) push(x + dx, y + dy)
-  }
-
-  add(Math.floor(r() * w), Math.floor(r() * h))
-  let count = 1
-  while (count < target && frontier.length) {
-    let total = 0
-    const weights = frontier.map((i) => {
-      const wt = Math.pow(bias, Math.max(0, insideNeighbours(i % w, Math.floor(i / w)) - 1))
-      total += wt
-      return wt
-    })
-    let pick = r() * total
-    let k = 0
-    while (k < frontier.length - 1 && (pick -= weights[k]) > 0) k++
-    const i = frontier[k]
-    frontier[k] = frontier[frontier.length - 1]
-    frontier.pop()
-    inFrontier[i] = 0
-    const x = i % w, y = Math.floor(i / w)
-    if (!inside[i] && insideNeighbours(x, y) > 0 && canFlip(x, y)) {
-      add(x, y)
-      count++
-    }
-  }
-  fillGaps(w, h, inside, at, canFlip)
-  return inside
+/** How many of the cell's four sides touch `colour` (off the board is outside). */
+export function sidesOf(w: number, h: number, board: Uint8Array, c: number, colour: number): number {
+  const x = c % w, y = Math.floor(c / w)
+  let n = 0
+  for (const [dx, dy] of SIDES) if (colourAt(w, h, board, x + dx, y + dy) === colour) n++
+  return n
 }
 
 /**
- * Breaks up areas the loop never touches: while the largest such square is over
- * the limit, moves the nearest movable cell on the loop toward its centre to
- * the other side, cutting a bay (or arm) into it. Best effort; callers check.
+ * Whether cell c can take `colour` and keep both sides' shapes, so the border
+ * stays one loop (Loopy's can_colour_face): it must touch that colour along a
+ * side, and walking round its eight neighbours, cells of that colour must form
+ * one run (exactly two changes). More runs would close a ring of that colour
+ * or join it to itself only at a corner.
  */
-function fillGaps(w: number, h: number, inside: Uint8Array, at: (x: number, y: number) => boolean, canFlip: (x: number, y: number) => boolean) {
-  const limit = loopGapLimit(w, h)
-  const untouched = (c: number) => {
-    const x = c % w, y = Math.floor(c / w), me = at(x, y)
-    return at(x + 1, y) === me && at(x - 1, y) === me && at(x, y + 1) === me && at(x, y - 1) === me
+export function canColour(w: number, h: number, board: Uint8Array, c: number, colour: number): boolean {
+  if (sidesOf(w, h, board, c, colour) === 0) return false
+  const x = c % w, y = Math.floor(c / w)
+  let changes = 0
+  let prev = colourAt(w, h, board, x + RING[7][0], y + RING[7][1]) === colour
+  for (const [dx, dy] of RING) {
+    const now = colourAt(w, h, board, x + dx, y + dy) === colour
+    if (now !== prev) changes++
+    prev = now
   }
-  const seen = new Int32Array(w * h)
-  for (let step = 1; step <= w * h; step++) {
-    const sq = findSquare(w, h, untouched)
-    if (sq.side <= limit) return
-    const half = sq.side >> 1
-    const start = (sq.y + half) * w + sq.x + half
-    const me = inside[start]
-    // Breadth-first from the centre through cells on the same side.
-    const queue = [start]
-    seen[start] = step
-    let flipped = false
-    for (let q = 0; q < queue.length && !flipped; q++) {
-      const c = queue[q], x = c % w, y = Math.floor(c / w)
-      if (canFlip(x, y)) {
-        inside[c] = 1 - me
-        flipped = true
-        break
-      }
-      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-        const n = ny * w + nx
-        if (nx >= 0 && ny >= 0 && nx < w && ny < h && seen[n] !== step && inside[n] === me) {
-          seen[n] = step
-          queue.push(n)
-        }
+  return changes === 2
+}
+
+/**
+ * A random single loop, as the border of a region of inside cells, made the
+ * way Simon Tatham's Loopy makes its loops: starting from one inside cell and
+ * the outside of the board, both sides grow together, one cell at a time, each
+ * always staying in one piece (canColour), so the inside never has holes and
+ * the border is always one loop. Each step picks a side at random and gives it
+ * the undecided cell touching it least, so both sides grow thin and winding.
+ * Then any cell touching the other side along just one edge moves over,
+ * growing tendrils into any clump until none is left, and a last pass moves a
+ * few cells at random so the shape isn't too regular, leaning toward the
+ * outside while the inside holds over half the board. The loop ends up passing
+ * near almost every cell, so 0 clues are few and small; any group of them over
+ * ZERO_CLUSTER_LIMIT is then cut into.
+ */
+export function randomRegion(w: number, h: number, r: () => number): Uint8Array {
+  const n = w * h
+  const board = new Uint8Array(n)
+  const key = Float64Array.from({ length: n }, () => r())
+  board[Math.floor(r() * n)] = IN
+
+  // For each side: whether each undecided cell can join it, and how many of its sides touch it.
+  const can = [new Uint8Array(0), new Uint8Array(n), new Uint8Array(n)]
+  const touch = [new Uint8Array(0), new Uint8Array(n), new Uint8Array(n)]
+  const refresh = (c: number) => {
+    for (const colour of [IN, OUT]) {
+      can[colour][c] = board[c] === GREY && canColour(w, h, board, c, colour) ? 1 : 0
+      touch[colour][c] = sidesOf(w, h, board, c, colour)
+    }
+  }
+  for (let c = 0; c < n; c++) refresh(c)
+  const pick = (colour: number) => {
+    let best = -1
+    for (let c = 0; c < n; c++)
+      if (can[colour][c] && (best < 0 || touch[colour][c] < touch[colour][best] || (touch[colour][c] === touch[colour][best] && key[c] < key[best])))
+        best = c
+    return best
+  }
+  const around = (c: number, f: (d: number) => void) => {
+    const x = c % w, y = Math.floor(c / w)
+    for (const [dx, dy] of RING) if (x + dx >= 0 && y + dy >= 0 && x + dx < w && y + dy < h) f((y + dy) * w + x + dx)
+  }
+
+  for (let grey = n - 1; grey > 0; grey--) {
+    let colour = r() < 0.5 ? IN : OUT
+    let c = pick(colour)
+    if (c < 0) c = pick((colour = IN + OUT - colour))
+    if (c < 0) break // Not expected: both sides can always grow while cells are undecided.
+    board[c] = colour
+    refresh(c)
+    around(c, refresh)
+  }
+  for (let c = 0; c < n; c++) if (board[c] === GREY) board[c] = OUT
+
+  // Tendrils into clumps, then a few random moves.
+  const order = shuffle([...Array(n).keys()], r)
+  for (let moved = true; moved; ) {
+    moved = false
+    for (const c of order) {
+      const other = IN + OUT - board[c]
+      if (sidesOf(w, h, board, c, other) === 1 && canColour(w, h, board, c, other)) {
+        board[c] = other
+        moved = true
       }
     }
-    if (!flipped) return
   }
+  // The random moves lean toward the outside while the inside holds more than half.
+  let ins = board.reduce((a, v) => a + (v === IN ? 1 : 0), 0)
+  for (const c of order) {
+    const other = IN + OUT - board[c]
+    const chance = ins * 2 <= n ? 0.1 : other === OUT ? 0.3 : 0.03
+    if (r() < chance && canColour(w, h, board, c, other)) {
+      board[c] = other
+      ins += other === IN ? 1 : -1
+    }
+  }
+
+  breakZeroClusters(w, h, board)
+  return Uint8Array.from(board, (v) => (v === IN ? 1 : 0))
+}
+
+/**
+ * Breaks up groups of cells the loop never touches (clue 0) that are over
+ * ZERO_CLUSTER_LIMIT: moves the movable cell nearest the group to the other
+ * side, cutting a bay or arm into it, until none is left. Best effort, at most
+ * one move per cell; callers check.
+ */
+function breakZeroClusters(w: number, h: number, board: Uint8Array) {
+  const n = w * h
+  const zero = (c: number) => sidesOf(w, h, board, c, board[c]) === 4
+  const group = new Int32Array(n)
+  for (let step = 1; step <= n; step++) {
+    // Find a group over the limit.
+    group.fill(0)
+    let found: number[] | null = null
+    for (let s = 0; s < n && !found; s++) {
+      if (group[s] || !zero(s)) continue
+      const cells = [s]
+      group[s] = 1
+      for (let q = 0; q < cells.length; q++)
+        for (const d of sideCells(w, h, cells[q]))
+          if (!group[d] && zero(d)) {
+            group[d] = 1
+            cells.push(d)
+          }
+      if (cells.length > ZERO_CLUSTER_LIMIT) found = cells
+    }
+    if (!found) return
+    // Breadth-first from the group's middle cell through cells on its side, to the nearest that can move.
+    const me = board[found[0]], other = IN + OUT - me
+    const mid = found[Math.floor(found.length / 2)]
+    const seen = new Uint8Array(n)
+    const queue = [mid]
+    seen[mid] = 1
+    let moved = false
+    for (let q = 0; q < queue.length && !moved; q++) {
+      const c = queue[q]
+      if (canColour(w, h, board, c, other)) {
+        board[c] = other
+        moved = true
+      } else
+        for (const d of sideCells(w, h, c))
+          if (!seen[d] && board[d] === me) {
+            seen[d] = 1
+            queue.push(d)
+          }
+    }
+    if (!moved) return
+  }
+}
+
+function sideCells(w: number, h: number, c: number): number[] {
+  const x = c % w, out: number[] = []
+  if (x > 0) out.push(c - 1)
+  if (x < w - 1) out.push(c + 1)
+  if (c >= w) out.push(c - w)
+  if (c + w < w * h) out.push(c + w)
+  return out
 }
 
 /** Every clue for a region: how many of each cell's sides lie on the border. */

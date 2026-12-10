@@ -60,7 +60,7 @@ describe('sealedEdges', () => {
 
 describe('hints and sealed areas', () => {
   it('never place a mark on a dead end the player left unmarked', () => {
-    const p = PUZZLES.find((q) => q.id === 'b-beginner-7x7')!
+    const p = PUZZLES.find((q) => q.difficulty === 'beginner' && q.width === 7)!
     const sol = solutionOf(p)!
     const m = blank(p)
     for (let i = 0; i < 2000; i++) {

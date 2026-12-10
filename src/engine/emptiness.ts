@@ -4,18 +4,18 @@ import type { Puzzle } from './puzzle'
 /**
  * Limits on empty areas, so a big board doesn't play like a small one with
  * spare room:
- * - loop gap: the largest square of cells the loop never touches (all clue 0),
- *   up to 2 below side 20 (side = sqrt(width × height)), 3 below 40, then 4;
- * - clue blob: cells without a clue in any 3 × 3 window, at most CLUE_BLOB_LIMIT
- *   at every size, so every 3 × 3 patch keeps a few clues and no blank blob of
- *   any shape (an L, a ring, a 3 × 3 with a clued corner) forms.
+ * - untouched cluster: cells the loop never touches (clue 0 with every clue
+ *   given) that join along sides, at most ZERO_CLUSTER_LIMIT in one group;
+ * - bare window: cells that tell the player little (no clue, or a 0) in any
+ *   3 × 3 window, at most BARE_LIMIT, so every 3 × 3 patch keeps a few real
+ *   clues and no blank or 0 blob of any shape forms.
  */
-export function loopGapLimit(w: number, h: number): number {
-  return 2 + Math.floor(Math.sqrt(w * h) / 20)
-}
+export const ZERO_CLUSTER_LIMIT = 3
+export const BARE_WINDOW = 3
+export const BARE_LIMIT = 5
 
-export const CLUE_BLOB_WINDOW = 3
-export const CLUE_BLOB_LIMIT = 6
+/** A cell that tells the player little: no clue, or a 0. */
+export const isBare = (clue: number | null | undefined) => clue == null || clue === 0
 
 /** The most cells for which `empty` holds in any k × k window of the board. */
 export function mostInWindow(w: number, h: number, k: number, empty: (cell: number) => boolean): number {
@@ -31,45 +31,51 @@ export function mostInWindow(w: number, h: number, k: number, empty: (cell: numb
   return best
 }
 
-/** The most cells without a clue in any 3 × 3 window. */
-export function clueBlob(p: Puzzle): number {
-  return mostInWindow(p.width, p.height, CLUE_BLOB_WINDOW, (c) => p.clues[c] == null)
+/** The most bare cells (no clue, or 0) in any 3 × 3 window. */
+export function bareWindow(p: Puzzle): number {
+  return mostInWindow(p.width, p.height, BARE_WINDOW, (c) => isBare(p.clues[c]))
 }
 
-/** Whether some 3 × 3 window holding cell c has more than CLUE_BLOB_LIMIT cells without a clue. */
-export function blobAround(w: number, h: number, c: number, clues: ArrayLike<number | null>): boolean {
-  const k = CLUE_BLOB_WINDOW, cx = c % w, cy = Math.floor(c / w)
+/** Whether some 3 × 3 window holding cell c has more than BARE_LIMIT bare cells. */
+export function bareAround(w: number, h: number, c: number, clues: ArrayLike<number | null>): boolean {
+  const k = BARE_WINDOW, cx = c % w, cy = Math.floor(c / w)
   for (let y0 = Math.max(0, cy - k + 1); y0 <= Math.min(cy, h - k); y0++)
     for (let x0 = Math.max(0, cx - k + 1); x0 <= Math.min(cx, w - k); x0++) {
       let n = 0
-      for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) if (clues[y * w + x] == null) n++
-      if (n > CLUE_BLOB_LIMIT) return true
+      for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) if (isBare(clues[y * w + x])) n++
+      if (n > BARE_LIMIT) return true
     }
   return false
 }
 
-/** The largest square of cells for which `empty` holds: its side and top-left cell. */
-export function findSquare(w: number, h: number, empty: (cell: number) => boolean): { side: number; x: number; y: number } {
-  const row = new Int32Array(w + 1)
-  const best = { side: 0, x: 0, y: 0 }
-  for (let y = 0; y < h; y++) {
-    let diag = 0
-    for (let x = 0; x < w; x++) {
-      const up = row[x + 1]
-      const n = (row[x + 1] = empty(y * w + x) ? Math.min(diag, up, row[x]) + 1 : 0)
-      diag = up
-      if (n > best.side) [best.side, best.x, best.y] = [n, x - n + 1, y - n + 1]
+/** The size of the largest side-joined group of cells for which `pick` holds. */
+export function largestCluster(w: number, h: number, pick: (cell: number) => boolean): number {
+  const seen = new Uint8Array(w * h)
+  const stack: number[] = []
+  let best = 0
+  for (let s = 0; s < w * h; s++) {
+    if (seen[s] || !pick(s)) continue
+    seen[s] = 1
+    stack.push(s)
+    let n = 0
+    while (stack.length) {
+      const c = stack.pop()!, x = c % w
+      n++
+      for (const d of [x > 0 ? c - 1 : -1, x < w - 1 ? c + 1 : -1, c - w, c + w])
+        if (d >= 0 && d < w * h && !seen[d] && pick(d)) {
+          seen[d] = 1
+          stack.push(d)
+        }
     }
+    best = Math.max(best, n)
   }
   return best
 }
 
-export const largestSquare = (w: number, h: number, empty: (cell: number) => boolean) => findSquare(w, h, empty).side
-
-/** Largest square the solution loop (marks: 1 = line) never touches. */
-export function loopGap(w: number, h: number, marks: ArrayLike<number>): number {
+/** The largest side-joined group of cells the solution loop (marks: 1 = line) never touches. */
+export function untouchedCluster(w: number, h: number, marks: ArrayLike<number>): number {
   const g = getGrid(w, h)
-  return largestSquare(w, h, (c) => {
+  return largestCluster(w, h, (c) => {
     for (let i = 0; i < 4; i++) if (marks[g.cellEdges[c * 4 + i]] === 1) return false
     return true
   })
