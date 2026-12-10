@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { canRedo, canUndo, restart as restartGame } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
 import { hasPlayerMarks } from '../../engine/zeros'
@@ -34,6 +34,8 @@ import { ShadeToggle } from './ShadeToggle'
 import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
 import { WinSheet } from './WinSheet'
+import { useDailyNext } from '../daily/useDailyNext'
+import { rememberDailyDay } from '../daily/dailyReturn'
 import { HintPanel } from '../hint/HintPanel'
 import { RuleGuide } from '../hint/RuleGuide'
 import { useHint } from '../hint/useHint'
@@ -53,6 +55,9 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const shading = useShading(puzzle)
   const timer = useTimer(puzzle, game, solved)
   useRecordSolve(puzzle, solved, timer.read)
+  const dailyNext = useDailyNext(puzzle, g.showWin, onOpen)
+  // Leaving a daily returns to its day on the list.
+  useEffect(() => rememberDailyDay(puzzle.id), [puzzle.id])
   const allow = useAllowance(puzzle, game)
   const checker = useMistakeCheck(puzzle, game.marks, allow.useCheck)
   const hints = useHint(puzzle, game.marks, g.place, allow.useHint)
@@ -219,7 +224,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
         }
       />
 
-      {g.showWin && <WinSheet time={timer.read()} newBest={timer.newBest} next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} />}
+      {g.showWin && <WinSheet time={timer.read()} newBest={timer.newBest} next={next} onDismiss={g.dismissWin} onBack={onBack} onOpen={onOpen} daily={dailyNext} />}
       {confirmRestart && (
         <RestartSheet
           checkpoints={level}

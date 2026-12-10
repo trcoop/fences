@@ -1,4 +1,4 @@
-import { DAILY_SPECS, dateKey, type DailySpec } from '../../engine/daily'
+import { DAILY_SPECS, dailyDateOf, dateKey, type DailySpec } from '../../engine/daily'
 import type { Difficulty } from '../../engine/difficulty'
 import type { Puzzle } from '../../engine/puzzle'
 import { addDaily, addPastDaily, loadDaily, loadPastDaily, prunePastDaily } from '../../dailyStore'
@@ -91,8 +91,18 @@ export function refreshDaily(now = new Date()) {
   makeNext(date, missing)
 }
 
-/** Keeps an earlier day's puzzle, made for the calendar, so it can be opened. */
-export function keepPastDaily(p: Puzzle) {
-  addPastDaily(p, dateKey(new Date()))
+/**
+ * Keeps a daily made outside today's queue (from the calendar or the win
+ * sheet's Next) so it can be opened: an earlier day's with the past ones,
+ * today's with today's.
+ */
+export function keepDaily(p: Puzzle) {
+  const today = dateKey(new Date())
+  if (dailyDateOf(p.id) === today) {
+    addDaily(today, p)
+    if (state.date === today) set({ ...state, puzzles: loadDaily(today), making: state.making.filter((d) => d !== p.difficulty) })
+    return
+  }
+  addPastDaily(p, today)
   set({ ...state, past: loadPastDaily() })
 }

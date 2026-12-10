@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dailyId, type DailySpec } from '../../engine/daily'
 import type { Puzzle } from '../../engine/puzzle'
-import { keepPastDaily } from './dailyMaker'
+import { keepDaily } from './dailyMaker'
 import { makeDay } from './makeDay'
 
 /**
@@ -37,7 +37,7 @@ export function useDayPicker(onOpen: (id: string) => void) {
         job.current = null
         setMaking(null)
         if (!p) return setFailed(id)
-        keepPastDaily(p)
+        keepDaily(p)
         onOpen(p.id)
       })
     },

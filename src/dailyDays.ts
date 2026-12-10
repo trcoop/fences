@@ -1,3 +1,4 @@
+import { addDays } from './engine/calendar'
 import { DAILY_SPECS, dailyId } from './engine/daily'
 import type { Difficulty } from './engine/difficulty'
 import type { Puzzle } from './engine/puzzle'
@@ -23,4 +24,23 @@ export function levelStatus(date: string, d: Difficulty, puzzles: Puzzle[], solv
     return s === 'new' && solvedIds.has(id) ? 'solved' : s
   }
   return solvedIds.has(id) ? 'solved' : 'new'
+}
+
+/** Where Next goes after a daily: another level, or nothing left up to today. */
+export type DailyNext = { date: string; difficulty: Difficulty } | null
+
+/**
+ * After solving (or leaving) `date`'s `difficulty` daily: the next unsolved
+ * level of the same day, else the first unsolved level of the following days,
+ * up to `today`. Null when everything up to today is solved.
+ */
+export function nextDaily(date: string, difficulty: Difficulty, today: string, isSolved: (date: string, d: Difficulty) => boolean): DailyNext {
+  const levels = DAILY_SPECS.map((s) => s.difficulty)
+  const later = levels.slice(levels.indexOf(difficulty) + 1).find((d) => !isSolved(date, d))
+  if (later) return { date, difficulty: later }
+  for (let day = addDays(date, 1); day <= today; day = addDays(day, 1)) {
+    const d = levels.find((l) => !isSolved(day, l))
+    if (d) return { date: day, difficulty: d }
+  }
+  return null
 }

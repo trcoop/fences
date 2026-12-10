@@ -21,15 +21,17 @@ function statusOf(p: Puzzle) {
 
 interface Props {
   daily: DailyState
+  /** Opens on this day's levels instead of the month. */
+  initialDay?: string | null
   onOpen: (id: string) => void
   onClose: () => void
 }
 
 /** Any day's dailies since launch: pick a day, then a level. */
-export function CalendarSheet({ daily, onOpen, onClose }: Props) {
+export function CalendarSheet({ daily, initialDay = null, onOpen, onClose }: Props) {
   const today = daily.date
-  const [month, setMonth] = useState<Month>(() => monthOf(today))
-  const [day, setDay] = useState<string | null>(null)
+  const [month, setMonth] = useState<Month>(() => monthOf(initialDay ?? today))
+  const [day, setDay] = useState<string | null>(initialDay)
   const { pick, making, failed } = useDayPicker(onOpen)
   const solvedIds = useMemo(() => new Set(loadStats().ids), [])
   const first = useMemo(weekStart, [])
