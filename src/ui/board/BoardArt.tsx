@@ -5,6 +5,7 @@ import { Clues } from './Clues'
 import { markGroups } from './markGroups'
 import { dotPath } from './paths'
 import { Shades } from './Shades'
+import { StartLayer, type StartMarks } from './StartLayer'
 import { usePieceColors } from './usePieceColors'
 
 interface Props {
@@ -16,9 +17,11 @@ interface Props {
   pieceColors?: boolean
   /** Inside/outside notes, drawn under everything else. */
   shades?: Shade[]
+  /** Where checkpoint trials began: under the clues and marks. */
+  starts?: StartMarks
 }
 
-export const BoardArt = memo(function BoardArt({ puzzle, marks, done, levels, pieceColors = false, shades }: Props) {
+export const BoardArt = memo(function BoardArt({ puzzle, marks, done, levels, pieceColors = false, shades, starts }: Props) {
   const { width: w, height: h } = puzzle
   const dots = useMemo(() => dotPath(w, h), [w, h])
   const pieces = usePieceColors(w, h, marks, pieceColors)
@@ -27,6 +30,7 @@ export const BoardArt = memo(function BoardArt({ puzzle, marks, done, levels, pi
     <>
       <rect className="board-bg" x={-0.5} y={-0.5} width={w + 1} height={h + 1} rx={0.35} />
       {shades && <Shades w={w} shades={shades} />}
+      {starts && <StartLayer w={w} h={h} starts={starts} />}
       <Clues puzzle={puzzle} done={done} />
       <path className="dots" d={dots} />
       {groups

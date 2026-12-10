@@ -6,6 +6,7 @@ import { isSolved } from '../../engine/rules'
 import { crossZeros } from '../../engine/zeros'
 import { loadGame, saveLastPuzzle } from '../../storage'
 import { saveOrTidy } from '../../storageSpace'
+import { useCheckpointStarts } from './useCheckpointStarts'
 import { useDelayedAutoCross } from './useDelayedAutoCross'
 
 /** One puzzle's game: moves, checkpoints, autosave, and when to announce a win. */
@@ -48,6 +49,9 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
   const [unsaved, setUnsaved] = useState(false)
   useEffect(() => setUnsaved(!saveOrTidy(puzzle, game, everSolved || solved)), [puzzle, game, everSolved, solved])
 
+  const starts = useCheckpointStarts(game)
+  const { reverted } = starts
+
   const levels = useMemo(() => h.markLevels(game), [game.marks, game.checkpoints]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Pending auto-crosses go into their own tap first; `fn` follows. */
@@ -70,6 +74,8 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
   return {
     game,
     levels,
+    /** Where each open checkpoint's trial began (see StartLayer). */
+    starts: starts.marks,
     solved,
     showWin,
     /** The latest move could not be saved. */
@@ -80,7 +86,15 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     redo: useMemo(() => instead(h.redo), [instead]),
     restart: useMemo(() => instead((s) => (autoCross ? crossZeros(puzzle, h.restart(s)) : h.restart(s))), [instead, autoCross, puzzle]),
     checkpoint: useMemo(() => after(h.checkpoint), [after]),
-    returnToCheckpoint: useMemo(() => instead(h.returnToCheckpoint), [instead]),
+    returnToCheckpoint: useMemo(
+      () =>
+        instead((s) => {
+          const next = h.returnToCheckpoint(s)
+          reverted(s, next)
+          return next
+        }),
+      [instead, reverted],
+    ),
     keepCheckpoint: useMemo(() => after(h.keepCheckpoint), [after]),
     /** The board with any pending auto-crosses in, for checking. */
     settle: useCallback(() => (autos.flush(), gameRef.current.marks), [autos]),

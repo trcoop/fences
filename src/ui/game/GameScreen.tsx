@@ -145,6 +145,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           puzzle={puzzle}
           marks={game.marks}
           levels={g.levels}
+          starts={g.starts}
           aids={settings}
           solved={solved}
           locked={solved}

@@ -11,6 +11,7 @@ import { useBoardView } from './useBoardView'
 import { useSettled } from './useSettled'
 import { useWheelZoom, type ZoomRequest } from './useWheelZoom'
 import { HintLayer, type HintMarks } from './HintLayer'
+import type { StartMarks } from './StartLayer'
 import type { Box } from '../../engine/hints/types'
 import { useFocus } from './useFocus'
 import { hitCell, hitEdge, type Pt } from './view'
@@ -27,6 +28,8 @@ interface Props {
   /** Checkpoint level per edge. */
   levels?: number[]
   aids?: BoardAids
+  /** Where checkpoint trials began, drawn under the marks. */
+  starts?: StartMarks
   /** Hint highlights, drawn over the marks. */
   hint?: HintMarks
   /** Pan/zoom to show this area; a new key moves there again. */
@@ -47,7 +50,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, onCellTap }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, starts, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, onCellTap }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -112,7 +115,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, ai
       {vp.w > 0 && (
         <svg width={vp.w} height={vp.h} className="board-svg" aria-label={`${board.w} by ${board.h} puzzle board`} role="img">
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>
-            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} shades={shades} />
+            <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} shades={shades} starts={starts} />
             <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} />
             {hint && <HintLayer w={board.w} h={board.h} marks={hint} />}
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}

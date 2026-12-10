@@ -136,3 +136,46 @@
 .board.is-solved path.lines {
   stroke: var(--win);
 }
+
+/* Where each open checkpoint's trial began: a soft halo under the first mark, with the level's number. */
+.start-layer {
+  pointer-events: none;
+}
+.start-layer .lv1 { --tone: var(--lv1); }
+.start-layer .lv2 { --tone: var(--lv2); }
+.start-layer .lv3 { --tone: var(--lv3); }
+.start-layer .lv4 { --tone: var(--lv4); }
+.start-halo {
+  fill: color-mix(in srgb, var(--tone) 20%, transparent);
+  stroke: var(--tone);
+  stroke-width: 0.04;
+  animation: feedback-in 0.25s ease-out;
+}
+.start-badge circle {
+  fill: var(--tone);
+}
+.start-badge text {
+  fill: var(--board);
+  font-size: 0.24px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+/* After a revert: a dashed outline where that trial began, fading after a few seconds. */
+.start-ghost {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+  stroke: var(--ink-2);
+  stroke-width: 0.04;
+  stroke-dasharray: 0.1 0.07;
+  animation: start-ghost 6s ease-in forwards;
+}
+@keyframes start-ghost {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-halo { animation: none; }
+}
+.board.is-solved .start-layer {
+  opacity: 0;
+}
