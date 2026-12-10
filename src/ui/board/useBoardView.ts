@@ -46,7 +46,10 @@ export function useBoardView(ref: RefObject<HTMLDivElement | null>, board: Size,
   const move = useCallback(
     (next: View) => {
       fitted.current = false
-      setView(clampFrom(viewRef.current, next, board, vp))
+      // Update the ref now: pointer moves can outpace renders, and each step must build on the last.
+      const v = clampFrom(viewRef.current, next, board, vp)
+      viewRef.current = v
+      setView(v)
     },
     [board, vp],
   )
@@ -58,6 +61,7 @@ export function useBoardView(ref: RefObject<HTMLDivElement | null>, board: Size,
   /** Moves to a view already clamped to the current size (`vp` may lag behind the layout). */
   const show = useCallback((next: View) => {
     fitted.current = false
+    viewRef.current = next
     setView(next)
   }, [])
 
