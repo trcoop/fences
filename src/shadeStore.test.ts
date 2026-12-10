@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Puzzle } from './engine/puzzle'
-import { loadShades, saveShades } from './shadeStore'
+import { emptyShadeHistory, recordShades, type ShadeHistory } from './engine/shadeHistory'
+import type { Shade } from './engine/shading'
+import { loadShading, saveShading } from './shadeStore'
 import { removeGame, shadeKey } from './storage'
 
 const p: Puzzle = { id: 'p1', width: 2, height: 2, clues: [null, 1, null, 2] }
+const none = emptyShadeHistory()
+const sv = (shades: Shade[], history: ShadeHistory = none) => ({ shades, history })
 let data: Map<string, string>
 
 beforeEach(() => {
@@ -17,31 +21,65 @@ beforeEach(() => {
 
 describe('shade store', () => {
   it('starts clear', () => {
-    expect(loadShades(p)).toEqual([0, 0, 0, 0])
+    expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
   })
 
   it('round-trips per puzzle', () => {
-    saveShades(p.id, [1, 0, 2, 0])
-    expect(loadShades(p)).toEqual([1, 0, 2, 0])
-    expect(loadShades({ ...p, id: 'p2' })).toEqual([0, 0, 0, 0])
+    saveShading(p.id, sv([1, 0, 2, 0]))
+    expect(loadShading(p)).toEqual(sv([1, 0, 2, 0]))
+    expect(loadShading({ ...p, id: 'p2' })).toEqual(sv([0, 0, 0, 0]))
   })
 
-  it('removes the entry when nothing is shaded', () => {
-    saveShades(p.id, [1, 0, 0, 0])
-    saveShades(p.id, [0, 0, 0, 0])
+  it('keeps the undo history with the shading', () => {
+    const history = recordShades(none, [0, 0, 0, 0], [1, 1, 0, 0])
+    saveShading(p.id, sv([1, 1, 0, 0], history))
+    expect(loadShading(p)).toEqual(sv([1, 1, 0, 0], history))
+  })
+
+  it('keeps the history after a clear, so Undo can bring the shading back', () => {
+    const history = recordShades(none, [1, 2, 0, 0], [0, 0, 0, 0])
+    saveShading(p.id, sv([0, 0, 0, 0], history))
+    expect(loadShading(p).history).toEqual(history)
+  })
+
+  it('reads older saves without history', () => {
+    data.set(shadeKey(p.id), '1020')
+    expect(loadShading(p)).toEqual(sv([1, 0, 2, 0]))
+  })
+
+  it('keeps the shading when only its history is damaged', () => {
+    data.set(shadeKey(p.id), '1020|zz9/')
+    expect(loadShading(p)).toEqual(sv([1, 0, 2, 0]))
+  })
+
+  it('keeps the shading without history when storage is too full for both', () => {
+    const setItem = (k: string, v: string) => {
+      if (v.includes('|')) throw new Error('full')
+      data.set(k, v)
+    }
+    ;(globalThis as { localStorage: { setItem: unknown } }).localStorage.setItem = setItem
+    saveShading(p.id, sv([1, 0, 0, 0], recordShades(none, [0, 0, 0, 0], [1, 0, 0, 0])))
+    expect(loadShading(p)).toEqual(sv([1, 0, 0, 0]))
+  })
+
+  it('removes the entry when nothing is shaded and there is no history', () => {
+    saveShading(p.id, sv([1, 0, 0, 0]))
+    saveShading(p.id, sv([0, 0, 0, 0]))
     expect(data.has(shadeKey(p.id))).toBe(false)
   })
 
   it('ignores damaged or wrong-sized data', () => {
     data.set(shadeKey(p.id), '01x0')
-    expect(loadShades(p)).toEqual([0, 0, 0, 0])
+    expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
     data.set(shadeKey(p.id), '012')
-    expect(loadShades(p)).toEqual([0, 0, 0, 0])
+    expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
+    data.set(shadeKey(p.id), '012|01/')
+    expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
   })
 
   it('is forgotten with the puzzle', () => {
-    saveShades(p.id, [1, 0, 2, 0])
+    saveShading(p.id, sv([1, 0, 2, 0], recordShades(none, [0, 0, 0, 0], [1, 0, 2, 0])))
     removeGame(p.id)
-    expect(loadShades(p)).toEqual([0, 0, 0, 0])
+    expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
   })
 })

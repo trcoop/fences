@@ -93,8 +93,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const [zoom, setZoom] = useState<{ dir: 1 | -1; key: number }>()
   const zoomIn = useCallback(() => setZoom((z) => ({ dir: 1, key: (z?.key ?? 0) + 1 })), [])
   const zoomOut = useCallback(() => setZoom((z) => ({ dir: -1, key: (z?.key ?? 0) + 1 })), [])
-  const undo = useCallback(() => (hint.close(), g.undo()), [hint, g])
-  const redo = useCallback(() => (hint.close(), g.redo()), [hint, g])
+  // While shading, Undo and Redo step through shading; otherwise through lines.
+  const shadeMode = shading.on && !solved
+  const shadeUndo = shading.undo
+  const shadeRedo = shading.redo
+  const undo = useCallback(() => (shadeMode ? shadeUndo() : (hint.close(), g.undo())), [shadeMode, shadeUndo, hint, g])
+  const redo = useCallback(() => (shadeMode ? shadeRedo() : (hint.close(), g.redo())), [shadeMode, shadeRedo, hint, g])
   const result = mistakes.result
   const checkpoint = useCallback(() => (mistakes.dismiss(), hint.close(), g.checkpoint()), [mistakes, hint, g])
   useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint, shade: shading.toggle })
@@ -189,7 +193,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
               }
             />
           ) : shading.on ? (
-            <ShadeClear any={shading.any} canRestore={shading.canRestore} onClear={shading.clearAll} onRestore={shading.restore} />
+            <ShadeClear any={shading.any} onClear={shading.clearAll} />
           ) : (
             <>
               <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
@@ -207,8 +211,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           <MainTools
             canEdit={!solved}
             canRestart={canRestart}
-            canUndo={canUndo(game)}
-            canRedo={canRedo(game)}
+            canUndo={shadeMode ? shading.canUndo : canUndo(game)}
+            canRedo={shadeMode ? shading.canRedo : canRedo(game)}
             hintOn={hint.state.kind !== 'closed'}
             hintsLeft={allow.hintsLeft}
             checksLeft={allow.checksLeft}
@@ -234,7 +238,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             // With nothing on the board to clear, there is no Restart step to undo.
             allow.restart(after > game.past.length ? after : 0)
             g.restart()
-            // Shading is not part of undo: Restart clears it for good.
+            // Shading is not part of line undo: Restart clears it and its own history for good.
             shading.clear()
             setConfirmRestart(false)
           }}

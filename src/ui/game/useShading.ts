@@ -1,47 +1,63 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Puzzle } from '../../engine/puzzle'
-import { clearShading, restoreShading, shadingOf, type Shading } from '../../engine/shadeClear'
+import { emptyShadeHistory, recordShades, redoShades, undoShades, type ShadeHistory } from '../../engine/shadeHistory'
 import { cancelStroke, extendStroke, startStroke, type Stroke } from '../../engine/shadeStroke'
 import { hasShades, noShades } from '../../engine/shading'
-import { loadShades, saveShades } from '../../shadeStore'
+import { loadShading, saveShading, type SavedShading } from '../../shadeStore'
 import type { CellPainter } from '../board/painter'
 
 /**
- * Inside/outside shading and whether taps paint cells instead of edges.
- * Saved with the puzzle; not part of undo (see the design doc).
+ * Inside/outside shading, whether taps paint cells instead of edges, and
+ * shading's own undo/redo (apart from the line history; see the design doc).
+ * Saved with the puzzle.
  */
 export function useShading(puzzle: Puzzle) {
-  const [state, setState] = useState(() => shadingOf(loadShades(puzzle)))
+  const [state, setState] = useState(() => loadShading(puzzle))
   const [on, setOn] = useState(false)
-  const { shades } = state
+  const { shades, history } = state
   // A stroke needs the shading as it is at the press, before React re-renders.
   const current = useRef(state)
   current.current = state
-  const stroke = useRef<Stroke | null>(null)
+  // The open stroke and the history before it: the whole stroke is one step.
+  const stroke = useRef<{ stroke: Stroke; history: ShadeHistory } | null>(null)
 
-  const update = useCallback((next: Shading) => {
+  const update = useCallback((next: SavedShading) => {
     current.current = next
     setState(next)
   }, [])
 
-  useEffect(() => saveShades(puzzle.id, shades), [puzzle.id, shades])
+  useEffect(() => saveShading(puzzle.id, state), [puzzle.id, state])
 
   const painter = useMemo<CellPainter>(
     () => ({
       start: (cell) => {
-        const s = startStroke(current.current, cell)
-        stroke.current = s?.stroke ?? null
-        if (s) update(s.shading)
+        const { shades, history } = current.current
+        const s = startStroke(shades, cell)
+        stroke.current = s && { stroke: s.stroke, history }
+        if (s) update({ shades: s.shades, history: recordShades(history, shades, s.shades) })
         return s?.stroke.shade ?? null
       },
       extend: (cells) => {
-        if (stroke.current) update(extendStroke(current.current, stroke.current, cells))
+        const open = stroke.current
+        if (!open) return
+        const next = extendStroke(current.current.shades, open.stroke, cells)
+        update({ shades: next, history: recordShades(open.history, open.stroke.before, next) })
       },
       cancel: () => {
-        if (stroke.current) update(cancelStroke(stroke.current))
+        const open = stroke.current
+        if (open) update({ shades: cancelStroke(open.stroke), history: open.history })
         stroke.current = null
       },
     }),
+    [update],
+  )
+
+  const step = useCallback(
+    (move: typeof undoShades) => {
+      stroke.current = null
+      const r = move(current.current.shades, current.current.history)
+      if (r) update(r)
+    },
     [update],
   )
 
@@ -52,11 +68,21 @@ export function useShading(puzzle: Puzzle) {
     on,
     toggle: useCallback(() => setOn((v) => !v), []),
     painter,
-    /** Clears every cell; `restore` brings them back until a cell is painted. */
-    clearAll: useCallback(() => setState(clearShading), []),
-    canRestore: state.cleared !== null,
-    restore: useCallback(() => setState(restoreShading), []),
-    /** Clears for good (Restart). */
-    clear: useCallback(() => setState(shadingOf(noShades(puzzle.width * puzzle.height))), [puzzle]),
+    /** Clears every cell, as one step Undo can take back. */
+    clearAll: useCallback(() => {
+      stroke.current = null
+      const { shades, history } = current.current
+      const none = noShades(shades.length)
+      update({ shades: none, history: recordShades(history, shades, none) })
+    }, [update]),
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    undo: useCallback(() => step(undoShades), [step]),
+    redo: useCallback(() => step(redoShades), [step]),
+    /** Clears for good, history too (Restart). */
+    clear: useCallback(() => {
+      stroke.current = null
+      update({ shades: noShades(puzzle.width * puzzle.height), history: emptyShadeHistory() })
+    }, [puzzle, update]),
   }
 }
