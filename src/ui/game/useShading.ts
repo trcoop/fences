@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Puzzle } from '../../engine/puzzle'
-import { hasShades, noShades, shadeCell, type Shade } from '../../engine/shading'
+import { clearShading, paintShading, restoreShading, shadingOf } from '../../engine/shadeClear'
+import { hasShades, noShades } from '../../engine/shading'
 import { loadShades, saveShades } from '../../shadeStore'
 
 /**
@@ -8,8 +9,9 @@ import { loadShades, saveShades } from '../../shadeStore'
  * Saved with the puzzle; not part of undo (see the design doc).
  */
 export function useShading(puzzle: Puzzle) {
-  const [shades, setShades] = useState<Shade[]>(() => loadShades(puzzle))
+  const [state, setState] = useState(() => shadingOf(loadShades(puzzle)))
   const [on, setOn] = useState(false)
+  const { shades } = state
 
   useEffect(() => saveShades(puzzle.id, shades), [puzzle.id, shades])
 
@@ -19,7 +21,12 @@ export function useShading(puzzle: Puzzle) {
     /** Taps paint cells. */
     on,
     toggle: useCallback(() => setOn((v) => !v), []),
-    paint: useCallback((cell: number) => setShades((s) => shadeCell(s, cell)), []),
-    clear: useCallback(() => setShades(noShades(puzzle.width * puzzle.height)), [puzzle]),
+    paint: useCallback((cell: number) => setState((s) => paintShading(s, cell)), []),
+    /** Clears every cell; `restore` brings them back until a cell is painted. */
+    clearAll: useCallback(() => setState(clearShading), []),
+    canRestore: state.cleared !== null,
+    restore: useCallback(() => setState(restoreShading), []),
+    /** Clears for good (Restart). */
+    clear: useCallback(() => setState(shadingOf(noShades(puzzle.width * puzzle.height))), [puzzle]),
   }
 }

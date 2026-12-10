@@ -184,6 +184,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.context-note {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fade-in 0.2s ease-out;
+}
+
 .check-result {
   min-width: 0;
   display: flex;

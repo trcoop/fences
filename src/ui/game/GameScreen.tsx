@@ -28,6 +28,7 @@ import { ViewControls } from './ViewControls'
 import { useAllowance } from './useAllowance'
 import { useGame } from './useGame'
 import { useShading } from './useShading'
+import { ShadeClear } from './ShadeClear'
 import { ShadeToggle } from './ShadeToggle'
 import { useMistakeCheck } from './useMistakeCheck'
 import { useShortcuts } from './useShortcuts'
@@ -179,6 +180,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
                 ) : null
               }
             />
+          ) : shading.on ? (
+            <ShadeClear any={shading.any} canRestore={shading.canRestore} onClear={shading.clearAll} onRestore={shading.restore} />
           ) : (
             <>
               <CheckpointControls level={level} compact={awayFromLock} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />

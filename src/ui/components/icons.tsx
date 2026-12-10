@@ -44,6 +44,9 @@ export const TrashIcon = () => (
 export const ShadeIcon = () => (
   <svg {...base}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M4.6 19.4 19.4 4.6V17a3 3 0 0 1-3 3H7z" fill="currentColor" fillOpacity={0.45} stroke="none" /></svg>
 )
+export const EraseIcon = () => (
+  <svg {...base}><path d="m15.5 4.5 4 4a1.5 1.5 0 0 1 0 2.1L12 18H8l-3.5-3.5a1.5 1.5 0 0 1 0-2.1l9-7.9a1.5 1.5 0 0 1 2 0zM9.5 9.5l5 5M12 18h8" /></svg>
+)
 export const ShareIcon = () => (
   <svg {...base}><path d="M12 15V4M8 8l4-4 4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12" /></svg>
 )
