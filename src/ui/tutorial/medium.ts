@@ -45,4 +45,8 @@ export const MEDIUM: Step[] = [
     praise: 'Yes! Inside next to inside means x.',
     board: { ...ruleBoard('inside-outside', 'h 1,1=x'), show: { cells: [1, 4] } },
   },
+  {
+    title: 'Shade as you go',
+    text: 'In a puzzle, tap Shade cells inside or outside (the half-filled square beside Fit). Then a tap on a cell shades it green for inside, sand for outside, or clears it. Tap it again to go back to lines.',
+  },
 ]

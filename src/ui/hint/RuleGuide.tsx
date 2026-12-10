@@ -1,3 +1,4 @@
+import { GUIDE_TIPS } from './guideTips'
 import { DIFFICULTIES, DIFFICULTY_LABEL } from '../../engine/difficulty'
 import { LOOKAHEAD_RULE, RULES } from '../../engine/rules/index'
 import { Button } from '../components/Button'
@@ -78,6 +79,7 @@ export function RuleGuide({ onClose, onLesson }: { onClose: () => void; onLesson
                   <WhyButton ruleId={r.id} />
                 </div>
                 <p>{r.explain}</p>
+                {GUIDE_TIPS[r.id] && <p className="guide-tip">{GUIDE_TIPS[r.id]}</p>}
                 <RuleExample ruleId={r.id} />
               </article>
             ))}

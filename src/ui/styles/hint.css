@@ -219,6 +219,11 @@
   font-size: 14px;
   line-height: 1.4;
 }
+.guide-rule p.guide-tip {
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 13.5px;
+}
 
 /* Done stays in reach while the rules scroll behind it. */
 .rule-guide .sheet-actions {
