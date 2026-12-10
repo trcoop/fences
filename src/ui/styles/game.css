@@ -11,7 +11,8 @@
   flex: none;
   /* Equal sides keep the title centred, however many buttons sit on the right. */
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* The title gives way (with an ellipsis) before it can run under the buttons. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
   align-items: center;
   gap: 4px;
   padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) 6px calc(10px + var(--safe-l));
@@ -28,6 +29,13 @@
 .topbar .title {
   min-width: 0;
   text-align: center;
+}
+.topbar h1,
+.topbar p {
+  /* One line each, so a long name or note never pushes the board down. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .topbar h1 {
   font-size: 17px;
@@ -70,6 +78,6 @@
 
 /* The subtitle when moves can't be saved. */
 .unsaved-note {
-  color: var(--bad);
+  color: var(--bad-text);
   font-weight: 650;
 }
