@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { edgeCount } from './engine/board'
 import { addAutos, apply, checkpoint, keepCheckpoint, lock, newGame, restart, returnToCheckpoint, undo } from './engine/history'
 import type { Puzzle } from './engine/puzzle'
-import { loadGame, loadLastPuzzle, saveGame, saveLastPuzzle, storageKey } from './storage'
+import { backupKey, loadGame, loadLastPuzzle, saveGame, saveLastPuzzle, storageKey } from './storage'
 
 class MemoryStorage {
   data = new Map<string, string>()
@@ -101,6 +101,85 @@ describe('storage', () => {
       expect(loadGame(p)).toEqual({ game: newGame(n), solved: false })
     })
   }
+
+  it('keeps a damaged save under a backup key before anything can save over it', () => {
+    store.setItem(storageKey(p.id), '{oops')
+    loadGame(p)
+    expect(store.getItem(backupKey(p.id))).toBe('{oops')
+    saveGame(p, newGame(n), false)
+    expect(store.getItem(backupKey(p.id))).toBe('{oops')
+  })
+
+  it('makes no backup for a good save', () => {
+    saveGame(p, apply(newGame(n), 1), false)
+    loadGame(p)
+    expect(store.getItem(backupKey(p.id))).toBeNull()
+  })
+
+  it('keeps the marks when the history is damaged', () => {
+    const marks = apply(apply(newGame(n), 0), 3).marks
+    const raw = JSON.stringify({ v: 1, marks, past: [{ edges: [99], from: [0], to: [1] }], future: [], solved: true })
+    store.setItem(storageKey(p.id), raw)
+    expect(loadGame(p)).toEqual({ game: { ...newGame(n), marks }, solved: true })
+    expect(store.getItem(backupKey(p.id))).toBe(raw)
+  })
+
+  it('keeps the marks, checkpoints and lock when only the history is missing', () => {
+    const g = lock(checkpoint(apply(newGame(n), 2)))
+    const raw = JSON.stringify({ v: 1, marks: g.marks, checkpoints: g.checkpoints.map((m) => m.join('')), locked: g.locked!.join('') })
+    store.setItem(storageKey(p.id), raw)
+    expect(loadGame(p).game).toEqual({ ...newGame(n), marks: g.marks, checkpoints: g.checkpoints, locked: g.locked })
+  })
+
+  it('keeps the marks of a save from another version', () => {
+    const marks = apply(newGame(n), 4).marks
+    store.setItem(storageKey(p.id), JSON.stringify({ v: 2, marks, past: 'new format', future: [] }))
+    expect(loadGame(p).game.marks).toEqual(marks)
+  })
+
+  it("never saves one puzzle's board under another of a different size", () => {
+    const big: Puzzle = { id: 'p2', width: 3, height: 3, clues: new Array(9).fill(null) }
+    saveGame(big, apply(newGame(edgeCount(3, 3)), 5), false)
+    const before = store.getItem(storageKey('p2'))
+    expect(saveGame(big, apply(newGame(n), 1), false)).toBe(false)
+    expect(store.getItem(storageKey('p2'))).toBe(before)
+  })
+
+  it('says whether the save was written', () => {
+    expect(saveGame(p, apply(newGame(n), 1), false)).toBe(true)
+    store.setItem = () => {
+      throw new Error('full')
+    }
+    expect(saveGame(p, apply(newGame(n), 2), false)).toBe(false)
+  })
+
+  it('saves the board with no history at all as a last resort', () => {
+    let g = newGame(n)
+    for (let i = 0; i < 300; i++) g = apply(g, i % n)
+    const real = store.setItem.bind(store)
+    store.setItem = (k: string, v: string) => {
+      if (v.length > 300) throw new Error('full')
+      real(k, v)
+    }
+    expect(saveGame(p, g, false)).toBe(true)
+    expect(loadGame(p).game).toEqual({ ...newGame(n), marks: g.marks })
+  })
+
+  it('drops history step by step before giving up', () => {
+    let g = newGame(n)
+    for (let i = 0; i < 3000; i++) g = apply(g, i % n)
+    const sizes: number[] = []
+    const real = store.setItem.bind(store)
+    store.setItem = (k: string, v: string) => {
+      sizes.push(v.length)
+      if (v.length > 5000) throw new Error('full')
+      real(k, v)
+    }
+    expect(saveGame(p, g, false)).toBe(true)
+    expect(sizes.length).toBeGreaterThan(2)
+    expect(loadGame(p).game.marks).toEqual(g.marks)
+    expect(loadGame(p).game.past.length).toBeGreaterThan(0)
+  })
 
   it('survives storage that throws', () => {
     ;(globalThis as { localStorage?: unknown }).localStorage = {

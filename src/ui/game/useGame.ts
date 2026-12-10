@@ -4,7 +4,8 @@ import type { GameState } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
 import { isSolved } from '../../engine/rules'
 import { crossZeros } from '../../engine/zeros'
-import { loadGame, saveGame, saveLastPuzzle } from '../../storage'
+import { loadGame, saveLastPuzzle } from '../../storage'
+import { saveOrTidy } from '../../storageSpace'
 import { useDelayedAutoCross } from './useDelayedAutoCross'
 
 /** One puzzle's game: moves, checkpoints, autosave, and when to announce a win. */
@@ -43,7 +44,9 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     wasSolved.current = solved
   }, [solved])
 
-  useEffect(() => saveGame(puzzle, game, everSolved || solved), [puzzle, game, everSolved, solved])
+  // Storage full or blocked: say so (the game plays on) rather than lose moves silently.
+  const [unsaved, setUnsaved] = useState(false)
+  useEffect(() => setUnsaved(!saveOrTidy(puzzle, game, everSolved || solved)), [puzzle, game, everSolved, solved])
 
   const levels = useMemo(() => h.markLevels(game), [game.marks, game.checkpoints]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -69,6 +72,8 @@ export function useGame(puzzle: Puzzle, autoCross: boolean) {
     levels,
     solved,
     showWin,
+    /** The latest move could not be saved. */
+    unsaved,
     dismissWin: useCallback(() => setShowWin(false), []),
     tap: autos.tap,
     undo: useMemo(() => instead(h.undo), [instead]),

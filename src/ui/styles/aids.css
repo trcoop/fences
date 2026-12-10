@@ -131,3 +131,25 @@
   width: 100%;
   margin: 0 0 14px;
 }
+
+/* Saved data, with a safe way to free some. */
+.storage-use {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+.storage-use p {
+  margin: 0;
+}
+.storage-use small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+}
+.storage-use .link-btn {
+  flex: none;
+}

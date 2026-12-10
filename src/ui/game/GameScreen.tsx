@@ -7,6 +7,7 @@ import { Board } from '../board/Board'
 import { IconButton } from '../components/IconButton'
 import { SettingsIcon, UndoToIcon } from '../components/icons'
 import { TopBar } from '../components/TopBar'
+import { UnsavedNote } from './UnsavedNote'
 import { puzzleName } from '../meta'
 import { dailyDateOf } from '../../engine/daily'
 import { SettingsSheet } from '../settings/SettingsSheet'
@@ -111,12 +112,16 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
       <TopBar
         title={dailyDateOf(puzzle.id) ? `Daily ${puzzleName(puzzle)}` : puzzleName(puzzle)}
         subtitle={
-          <>
-            {puzzle.width} × {puzzle.height}
-            <span className="sep">·</span>
-            {solved ? 'Solved' : `${lines} ${lines === 1 ? 'line' : 'lines'}`}
-            <Elapsed read={timer.read} />
-          </>
+          g.unsaved ? (
+            <UnsavedNote />
+          ) : (
+            <>
+              {puzzle.width} × {puzzle.height}
+              <span className="sep">·</span>
+              {solved ? 'Solved' : `${lines} ${lines === 1 ? 'line' : 'lines'}`}
+              <Elapsed read={timer.read} />
+            </>
+          )
         }
         backLabel="Back to puzzles"
         onBack={onBack}

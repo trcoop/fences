@@ -3,6 +3,7 @@ import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 import { Toggle } from '../components/Toggle'
 import { useSettings } from './useSettings'
+import { StorageUse } from './StorageUse'
 import { ThemePicker } from './ThemePicker'
 
 const ROWS: { key: keyof Settings; label: string; hint: string }[] = [
@@ -52,6 +53,7 @@ export function SettingsSheet({ onClose, onTutorial, onRules, clearSolved }: Pro
           </button>
         )}
       </div>
+      <StorageUse />
       {clearSolved && (
         <button className="soft-btn danger settings-clear" onClick={clearSolved.onClear}>
           Clear solved puzzles you made ({clearSolved.count})

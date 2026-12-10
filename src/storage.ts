@@ -5,12 +5,15 @@ import type { Mark, Puzzle } from './engine/puzzle'
 /** Bump when the saved shape changes; older data is then ignored. */
 const VERSION = 1
 export const PREFIX = 'fences:v1:'
-const MAX_HISTORY = 5000
+/** History kept in a save, tried in turn when storage is nearly full. */
+const HISTORY_STEPS = [5000, 1000, 200, 50, 0]
 
 export const storageKey = (id: string) => `${PREFIX}puzzle:${id}`
 export const timerKey = (id: string) => `${PREFIX}time:${id}`
 export const usesKey = (id: string) => `${PREFIX}uses:${id}`
 export const shadeKey = (id: string) => `${PREFIX}shade:${id}`
+/** A save that could not be read in full, kept as it was. */
+export const backupKey = (id: string) => `${PREFIX}backup:${id}`
 const LAST_KEY = `${PREFIX}last`
 
 export interface SavedGame {
@@ -85,32 +88,56 @@ function readMoves(v: unknown, edges: number): Move[] | null {
 
 const writeMove = (m: Move) => ({ ...m, snaps: m.snaps?.map(encode), lock: m.lock && encode(m.lock) })
 
+/**
+ * A puzzle's saved game. A save that can't be read in full is first copied to
+ * its backup key (the fresh game saves over it next), and its marks are kept
+ * whenever they still fit the board; only the history around them is dropped.
+ */
 export function loadGame(p: Puzzle): SavedGame {
   const edges = edgeCount(p.width, p.height)
-  const fresh = { game: newGame(edges), solved: false }
   const raw = read(storageKey(p.id))
-  if (!raw) return fresh
+  if (!raw) return { game: newGame(edges), solved: false }
+  const d = parse(raw)
+  const full = d && readFull(d, edges)
+  if (full) return full
+  write(backupKey(p.id), raw)
+  return d ? readMarks(d, edges) : { game: newGame(edges), solved: false }
+}
+
+function parse(raw: string): Record<string, unknown> | null {
   try {
-    const d = JSON.parse(raw) as Record<string, unknown> | null
-    if (!d || typeof d !== 'object' || Array.isArray(d) || d.v !== VERSION) return fresh
-    const { marks } = d
-    if (!isMarks(marks, edges)) return fresh
-    const past = readMoves(d.past, edges)
-    const future = readMoves(d.future, edges)
-    if (!past || !future) return fresh
-    // Saves from before checkpoints existed have none.
-    const checkpoints = d.checkpoints === undefined ? [] : decodeAll(d.checkpoints, edges)
-    // Damaged checkpoints: keep the marks, drop checkpoints and the history that refers to them.
-    if (!checkpoints) return { game: { ...newGame(edges), marks }, solved: d.solved === true }
-    const locked = decode(d.locked, edges)
-    return { game: { marks, past, future, checkpoints, ...(locked && { locked }) }, solved: d.solved === true }
+    const d: unknown = JSON.parse(raw)
+    return d && typeof d === 'object' && !Array.isArray(d) ? (d as Record<string, unknown>) : null
   } catch {
-    return fresh
+    return null
   }
 }
 
+/** The whole save, or null if any part of it is damaged or from another version. */
+function readFull(d: Record<string, unknown>, edges: number): SavedGame | null {
+  if (d.v !== VERSION || !isMarks(d.marks, edges)) return null
+  const past = readMoves(d.past, edges)
+  const future = readMoves(d.future, edges)
+  if (!past || !future) return null
+  // Saves from before checkpoints existed have none.
+  const checkpoints = d.checkpoints === undefined ? [] : decodeAll(d.checkpoints, edges)
+  // Damaged checkpoints: keep the marks, drop checkpoints and the history that refers to them.
+  if (!checkpoints) return { game: { ...newGame(edges), marks: d.marks }, solved: d.solved === true }
+  const locked = decode(d.locked, edges)
+  return { game: { marks: d.marks, past, future, checkpoints, ...(locked && { locked }) }, solved: d.solved === true }
+}
+
+/** What can be kept of a damaged save: the marks, and checkpoints and lock if they read; no history. */
+function readMarks(d: Record<string, unknown>, edges: number): SavedGame {
+  if (!isMarks(d.marks, edges)) return { game: newGame(edges), solved: false }
+  const checkpoints = (d.checkpoints !== undefined && decodeAll(d.checkpoints, edges)) || []
+  const locked = decode(d.locked, edges)
+  return { game: { ...newGame(edges), marks: d.marks, checkpoints, ...(locked && { locked }) }, solved: d.solved === true }
+}
+
 function serialize(game: GameState, solved: boolean, maxHistory: number): string {
-  const past = game.past.length > maxHistory ? game.past.slice(-maxHistory) : game.past
+  // Not slice(-0): that would keep everything.
+  const past = game.past.length > maxHistory ? game.past.slice(game.past.length - maxHistory) : game.past
   const future = game.future.slice(0, maxHistory)
   return JSON.stringify({
     v: VERSION,
@@ -123,9 +150,15 @@ function serialize(game: GameState, solved: boolean, maxHistory: number): string
   })
 }
 
-export function saveGame(p: Puzzle, game: GameState, solved: boolean): void {
-  // If storage is nearly full, keep the board and less history rather than nothing.
-  for (const max of [MAX_HISTORY, 200, 0]) if (write(storageKey(p.id), serialize(game, solved, max))) return
+/**
+ * Saves a game; false if it could not be written. If storage is nearly full,
+ * the board is kept with less history rather than not at all. A board that
+ * doesn't fit the puzzle (another puzzle's game) is never written. Without
+ * `shrink`, only the whole history is tried.
+ */
+export function saveGame(p: Puzzle, game: GameState, solved: boolean, shrink = true): boolean {
+  if (game.marks.length !== edgeCount(p.width, p.height)) return false
+  return (shrink ? HISTORY_STEPS : HISTORY_STEPS.slice(0, 1)).some((max) => write(storageKey(p.id), serialize(game, solved, max)))
 }
 
 /** Forgets a puzzle's progress (and that it was the last one played). */
