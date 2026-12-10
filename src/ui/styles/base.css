@@ -20,6 +20,8 @@
   --bad: #d23a2f;
   --bad-soft: rgba(210, 58, 47, 0.12);
   --bad-ink: #ffffff;
+  /* --bad as text (AA on --bg, --bg-2 and --surface). */
+  --bad-text: #bd332a;
   --win-glow: rgba(31, 154, 106, 0.35);
   /* Inside/outside shading: soft, under clues and lines. */
   --shade-in: rgba(31, 154, 106, 0.17);
@@ -89,9 +91,10 @@
     --bad: #ff6b5e;
     --bad-soft: rgba(255, 107, 94, 0.16);
     --bad-ink: #2a0b08;
+    --bad-text: #ff6b5e;
     --win-glow: rgba(79, 211, 155, 0.35);
-  --shade-in: rgba(79, 211, 155, 0.15);
-  --shade-out: rgba(227, 194, 90, 0.13);
+    --shade-in: rgba(79, 211, 155, 0.15);
+    --shade-out: rgba(227, 194, 90, 0.13);
     --accent: #7d9bff;
     --lv1: #ff9254;
     --lv2: #c39bff;
@@ -133,6 +136,7 @@
   --bad: #ff6b5e;
   --bad-soft: rgba(255, 107, 94, 0.16);
   --bad-ink: #2a0b08;
+  --bad-text: #ff6b5e;
   --win-glow: rgba(79, 211, 155, 0.35);
   --shade-in: rgba(79, 211, 155, 0.15);
   --shade-out: rgba(227, 194, 90, 0.13);
@@ -215,12 +219,6 @@ h2,
 p {
   margin: 0;
 }
-
-.theme-picker { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-.theme-label { font-weight: 600; }
-.theme-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fill, var(--bg-2)); }
-.theme-seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font: inherit; }
-.theme-seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 600; }
 
 /* Read by screen readers only. */
 .sr-only {

@@ -30,7 +30,7 @@
   margin: 10px 4px 0;
 }
 .field-note.is-bad {
-  color: var(--bad);
+  color: var(--bad-text);
   font-weight: 600;
 }
 
