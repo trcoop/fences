@@ -16,6 +16,13 @@ describe('lock', () => {
     expect(place(locked, [{ edge: 1, mark: 1 }])).toBe(locked)
   })
 
+  it('locks again past the lock without unlocking first, moving it forward', () => {
+    const more = lock(taps(locked, 2))
+    expect(more.locked).toEqual([1, 2, 1, 0, 0, 0])
+    expect(apply(more, 2)).toBe(more)
+    expect(goToLock(taps(more, 3)).marks).toEqual([1, 2, 1, 0, 0, 0])
+  })
+
   it('keeps undo off locked marks until unlocked', () => {
     const s = undo(taps(locked, 2))
     expect(s.marks).toEqual([1, 2, 0, 0, 0, 0])
