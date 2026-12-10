@@ -275,8 +275,6 @@
   background: color-mix(in srgb, var(--win) 13%, transparent);
 }
 
-
-
 /* A daily puzzle still being made. */
 .card.is-pending {
   opacity: 0.6;
@@ -289,6 +287,10 @@
 /* ----- Open a shared puzzle ----- */
 .open-shared {
   margin-top: 28px;
+}
+/* A <label> here: block, so its margins match the other field labels. */
+.open-shared .field-label {
+  display: block;
 }
 .open-shared-row {
   display: flex;
@@ -345,14 +347,19 @@
   padding: 8px 0;
 }
 .streak-close {
-  width: 44px;
-  height: 44px;
+  width: var(--tap);
+  height: var(--tap);
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   color: var(--ink-2);
 }
 .streak-close:active {
   background: var(--fill);
+}
+@media (hover: hover) {
+  .streak-close:hover {
+    background: var(--fill);
+  }
 }

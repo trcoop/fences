@@ -11,15 +11,15 @@ const MILESTONES: [number, (n: number) => string][] = [
   [30, () => 'A month in a row!'],
   [14, () => 'Two weeks in a row!'],
   [7, () => 'A full week in a row!'],
-  [3, () => 'Three days running.'],
-  [2, () => 'Two days in a row.'],
+  [3, () => 'Three days running. Nice going.'],
+  [2, () => 'Two days in a row. Nice.'],
   [1, () => 'Your streak has begun.'],
 ]
 
 /** A short line for a streak of n days (n >= 1). */
 function streakLine(n: number): string {
   const m = MILESTONES.find(([at]) => at === n)
-  return m ? m[1](n) : `${n} days in a row.`
+  return m ? m[1](n) : `${n} days in a row. Nice going.`
 }
 
 /**
@@ -30,8 +30,8 @@ function streakLine(n: number): string {
 export function streakMessage(days: string[], today: string): string {
   const { current } = streaks(days, today)
   if (days.length <= 1 && current <= 1) return 'Welcome! Your streak starts today.'
-  if (current <= 1) return 'Fresh start today. Come back tomorrow to build a streak.'
-  return `${streakLine(current)} See you tomorrow.`
+  if (current <= 1) return 'Fresh start today. Good to see you.'
+  return streakLine(current)
 }
 
 let session: { date: string; text: string | null } | null = null

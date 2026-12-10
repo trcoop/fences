@@ -5,9 +5,9 @@ import { formatDuration } from '../../timer'
 import { Button } from '../components/Button'
 import { Sheet } from '../components/Sheet'
 
-function Tile({ value, label }: { value: string | number; label: string }) {
+function Tile({ value, label, wide }: { value: string | number; label: string; wide?: boolean }) {
   return (
-    <div className="stat-tile">
+    <div className={wide ? 'stat-tile is-wide' : 'stat-tile'}>
       <strong>{value}</strong>
       <small>{label}</small>
     </div>
@@ -35,7 +35,7 @@ export function StatsSheet({ onClose }: { onClose: () => void }) {
       <div className="stat-tiles">
         <Tile value={current} label="Day streak" />
         <Tile value={best} label="Best streak" />
-        <Tile value={formatDuration(s.ms)} label="Time solving" />
+        <Tile value={formatDuration(s.ms)} label="Time solving" wide />
       </div>
       <div className="bests">
         <table>
@@ -62,7 +62,7 @@ export function StatsSheet({ onClose }: { onClose: () => void }) {
           </tbody>
         </table>
       </div>
-      <p className="stat-note">Each puzzle counts once. A streak is days in a row you opened the app.</p>
+      <p className="stat-note">Each puzzle counts once. Your streak is the days in a row you’ve opened Fences.</p>
     </Sheet>
   )
 }
