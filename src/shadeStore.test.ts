@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Puzzle } from './engine/puzzle'
+import type { ShadeCheckpoints } from './engine/shadeCheckpoints'
 import { emptyShadeHistory, recordShades, type ShadeHistory } from './engine/shadeHistory'
 import type { Shade } from './engine/shading'
 import { loadShading, saveShading } from './shadeStore'
@@ -7,7 +8,7 @@ import { removeGame, shadeKey } from './storage'
 
 const p: Puzzle = { id: 'p1', width: 2, height: 2, clues: [null, 1, null, 2] }
 const none = emptyShadeHistory()
-const sv = (shades: Shade[], history: ShadeHistory = none) => ({ shades, history })
+const sv = (shades: Shade[], history: ShadeHistory = none, checkpoints: ShadeCheckpoints = []) => ({ shades, history, checkpoints })
 let data: Map<string, string>
 
 beforeEach(() => {
@@ -75,6 +76,24 @@ describe('shade store', () => {
     expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
     data.set(shadeKey(p.id), '012|01/')
     expect(loadShading(p)).toEqual(sv([0, 0, 0, 0]))
+  })
+
+  it('keeps the shading of each open checkpoint', () => {
+    const history = recordShades(none, [0, 0, 0, 0], [1, 1, 0, 0])
+    const cps = [sv([0, 0, 0, 0]), sv([1, 1, 0, 0], history)].map(({ shades, history }) => ({ shades, history }))
+    saveShading(p.id, sv([1, 1, 2, 0], none, cps))
+    expect(loadShading(p)).toEqual(sv([1, 1, 2, 0], none, cps))
+  })
+
+  it('keeps an empty checkpoint snapshot even with nothing shaded', () => {
+    const cps = [{ shades: [0, 0, 0, 0] as Shade[], history: none }]
+    saveShading(p.id, sv([0, 0, 0, 0], none, cps))
+    expect(loadShading(p).checkpoints).toEqual(cps)
+  })
+
+  it('drops damaged snapshots but keeps the shading and history', () => {
+    data.set(shadeKey(p.id), '1020|/|00x0:/')
+    expect(loadShading(p)).toEqual(sv([1, 0, 2, 0]))
   })
 
   it('is forgotten with the puzzle', () => {

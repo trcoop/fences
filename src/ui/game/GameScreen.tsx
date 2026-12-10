@@ -52,7 +52,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const settings = useSettings()
   const g = useGame(puzzle, settings.autoCross)
   const { game, solved } = g
-  const shading = useShading(puzzle)
+  const shading = useShading(puzzle, game.checkpoints.length)
   const timer = useTimer(puzzle, game, solved)
   useRecordSolve(puzzle, solved, timer.read)
   const dailyNext = useDailyNext(puzzle, g.showWin, onOpen)
@@ -100,7 +100,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const undo = useCallback(() => (shadeMode ? shadeUndo() : (hint.close(), g.undo())), [shadeMode, shadeUndo, hint, g])
   const redo = useCallback(() => (shadeMode ? shadeRedo() : (hint.close(), g.redo())), [shadeMode, shadeRedo, hint, g])
   const result = mistakes.result
-  const checkpoint = useCallback(() => (mistakes.dismiss(), hint.close(), g.checkpoint()), [mistakes, hint, g])
+  // Each checkpoint also remembers the shading; Revert puts it back, Keep leaves it.
+  const shadeCheckpoint = shading.checkpoint
+  const setCheckpoint = useCallback(() => (g.checkpoint(), shadeCheckpoint()), [g, shadeCheckpoint])
+  const revert = () => (g.returnToCheckpoint(), shading.revert())
+  const keep = () => (g.keepCheckpoint(), shading.keep())
+  const checkpoint = useCallback(() => (mistakes.dismiss(), hint.close(), setCheckpoint()), [mistakes, hint, setCheckpoint])
   useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint, shade: shading.toggle })
 
   const lines = countLines(game.marks)
@@ -186,7 +191,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
               correct={result.correct}
               action={
                 result.correct !== false ? null : level > 0 ? (
-                  <Pill label="Revert" icon={<UndoToIcon />} level={level} onClick={closing(g.returnToCheckpoint)} />
+                  <Pill label="Revert" icon={<UndoToIcon />} level={level} onClick={closing(revert)} />
                 ) : awayFromLock ? (
                   backPill
                 ) : null
@@ -196,7 +201,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             <ShadeClear any={shading.any} onClear={shading.clearAll} />
           ) : (
             <>
-              <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
+              <CheckpointControls level={level} onCheckpoint={closing(setCheckpoint)} onRevert={closing(revert)} onKeep={closing(keep)} />
               {level === 0 && lockControls}
             </>
           )
