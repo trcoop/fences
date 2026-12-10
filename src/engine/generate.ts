@@ -1,7 +1,7 @@
 import { allowance, levelOf, minChains, type Allowance, type Difficulty } from './difficulty'
 import { difficultyOf } from './grade'
 import { contextFor } from './context'
-import { clueGapLimit, largestSquare, loopGap, loopGapLimit } from './emptiness'
+import { blobAround, loopGap, loopGapLimit } from './emptiness'
 import { getGrid } from './grid'
 import { randomRegion, regionClues, regionMarks } from './loop'
 import type { Mark, Puzzle } from './puzzle'
@@ -63,7 +63,7 @@ export function generate(o: GenerateOptions): Puzzle {
 
 /**
  * Removes clues, in random order, while the puzzle stays solvable within `allow`
- * and no square without clues grows past the limit.
+ * and no 3 × 3 window loses too many clues (see emptiness.ts).
  * Each removal is first checked quickly on a window around the clue with the
  * rest of the board known; a clue that fails there stays. Removals are then
  * confirmed on the whole board in batches; a failing batch is split in half
@@ -77,14 +77,6 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   const batchSize = Math.max(12, Math.round(total / 100))
   let unverified: number[] = []
   const saved = clues.slice()
-  const gapLimit = clueGapLimit(w, h)
-
-  // Whether removing clue c would leave a square without clues over the limit (any such square lies in this window).
-  const opensGap = (c: number) => {
-    const x0 = Math.max(0, (c % w) - gapLimit), y0 = Math.max(0, Math.floor(c / w) - gapLimit)
-    const ww = Math.min(w, (c % w) + gapLimit + 1) - x0, wh = Math.min(h, Math.floor(c / w) + gapLimit + 1) - y0
-    return largestSquare(ww, wh, (i) => clues[(y0 + Math.floor(i / ww)) * w + x0 + (i % ww)] == null) > gapLimit
-  }
 
   const windowSolves = (c: number) => {
     const cx = c % w, cy = Math.floor(c / w)
@@ -121,7 +113,7 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   const order = shuffle([...Array(total).keys()], r)
   order.forEach((c, i) => {
     clues[c] = null
-    if (!opensGap(c) && windowSolves(c)) {
+    if (!blobAround(w, h, c, clues) && windowSolves(c)) {
       unverified.push(c)
       if (unverified.length >= batchSize) verify()
     } else clues[c] = saved[c]

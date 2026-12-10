@@ -6,7 +6,7 @@ import { countSolutions, solve } from './solve'
 import { solveWith } from './solver'
 import { rng } from './random'
 import { randomRegion, regionClues, regionMarks } from './loop'
-import { clueGap, clueGapLimit, loopGap, loopGapLimit } from './emptiness'
+import { CLUE_BLOB_LIMIT, clueBlob, loopGap, loopGapLimit } from './emptiness'
 import type { Puzzle } from './puzzle'
 
 /** Checks a generated puzzle has no large empty areas. */
@@ -15,7 +15,7 @@ export function expectNoLargeGaps(p: Puzzle) {
   const r = solveWith(p, allowance('expert', w * h))
   expect(r.solved).toBe(true)
   expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
-  expect(clueGap(p)).toBeLessThanOrEqual(clueGapLimit(w, h))
+  expect(clueBlob(p)).toBeLessThanOrEqual(CLUE_BLOB_LIMIT)
 }
 
 describe('generate', () => {
@@ -35,7 +35,7 @@ describe('generate', () => {
       expectNoLargeGaps(p)
     })
 
-  for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5]] as const)
+  for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5], ['hard', 10, 4], ['easy', 7, 6], ['expert', 5, 2]] as const)
     it(`leaves no large empty areas: ${d} ${n}x${n}`, () => {
       expectNoLargeGaps(generate({ width: n, height: n, difficulty: d, seed }))
     })

@@ -35,7 +35,7 @@ The builder may drop the separate search solver if the rule solver alone proves 
 ## Design
 **Engine** (plain TypeScript, no DOM or React): board model, rules, solver, generator, grader. Generation runs in a Web Worker with progress and cancel.
 
-**Generator:** make a random single loop, derive all clues, remove clues while the puzzle stays solvable using only the rules allowed at that difficulty.
+**Generator:** make a random single loop, derive all clues, remove clues while the puzzle stays solvable using only the rules allowed at that difficulty. No large empty areas (src/engine/emptiness.ts): the loop leaves no big square untouched (side 2 below 20x20, 3 below 40x40, then 4), and every 3x3 window keeps at least 3 clues at any size, so no blank blob of any shape (about 7 or more clue-less cells) forms. Built-in puzzles that break these limits are made again; the replaced ones keep any progress in Your puzzles.
 
 **Difficulty:** defined by what the solver needs to know. A "50/50" is a short look-ahead: assume one mark, follow the rules until something breaks. Always take the shortest available; no nested guessing; no long chains at any level.
 - Beginner: the path can be followed with single-cell and single-dot rules.

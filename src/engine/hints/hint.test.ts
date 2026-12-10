@@ -8,6 +8,9 @@ import { isSolved } from '../rules'
 import { hintFor, hintMoves } from './hint'
 import type { Hint } from './types'
 
+/** The built-in puzzle at a level and square size. */
+const builtIn = (d: string, n: number) => PUZZLES.find((q) => q.difficulty === d && q.width === n)!
+
 const empty = (p: Puzzle): Mark[] => new Array<Mark>(edgeCount(p.width, p.height)).fill(0)
 
 /** Follows hints from `marks` until solved; returns the hints used. */
@@ -27,8 +30,8 @@ describe('hintFor', () => {
   const sol = solutionOf(p)!
 
   it('on a wrong board, still offers only moves that agree with the solution', () => {
-    for (const id of ['b-beginner-7x7', 'b-expert-10x10']) {
-      const q = PUZZLES.find((x) => x.id === id)!
+    for (const [d, n] of [['beginner', 7], ['expert', 10]] as const) {
+      const q = builtIn(d, n)
       const s = solutionOf(q)!
       for (let bad = 0; bad < s.length; bad += 7) {
         const marks = empty(q)
@@ -88,7 +91,7 @@ describe('hintFor', () => {
   })
 
   it('shows a 50/50 as an assumption, a chain, and a contradiction', () => {
-    const hard = PUZZLES.find((q) => q.id === 'b-expert-10x10')!
+    const hard = builtIn('expert', 10)
     const s = solutionOf(hard)!
     const { used } = follow(hard, s)
     const fifty = used.find((h) => h.kind === 'fifty')
@@ -121,7 +124,7 @@ describe('following hints solves every built-in level', () => {
 
 describe('following a line', () => {
   it('follows a forced line through several dots in one hint', () => {
-    const p = PUZZLES.find((q) => q.id === 'b-beginner-10x10')!
+    const p = builtIn('beginner', 10)
     const sol = solutionOf(p)!
     const { used } = follow(p, sol)
     expect(used.some((h) => h.kind === 'rule' && h.ruleId === 'dot-continue' && h.moves.length > 1)).toBe(true)

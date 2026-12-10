@@ -5,7 +5,7 @@ import { DIFFICULTIES, minChains } from './difficulty'
 import { difficultyOf } from './grade'
 import { allowance } from './difficulty'
 import { solveWith } from './solver'
-import { clueGap, clueGapLimit, loopGap, loopGapLimit } from './emptiness'
+import { CLUE_BLOB_LIMIT, clueBlob, loopGap, loopGapLimit } from './emptiness'
 import { PUZZLES } from './puzzles'
 import { isSolved } from './rules'
 import { countSolutions, solve } from './solve'
@@ -44,7 +44,7 @@ describe('built-in puzzles', () => {
       expect(difficultyOf(r, w * h)).toBe(p.difficulty)
       if (p.difficulty === 'hard') expect(r.chains).toBeGreaterThanOrEqual(minChains(w * h))
       expect(loopGap(w, h, r.marks)).toBeLessThanOrEqual(loopGapLimit(w, h))
-      expect(clueGap(p)).toBeLessThanOrEqual(clueGapLimit(w, h))
+      expect(clueBlob(p)).toBeLessThanOrEqual(CLUE_BLOB_LIMIT)
     })
   }
 })

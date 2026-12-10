@@ -3,11 +3,13 @@
  * generator, so each one is graded at its level. A puzzle whose clues change
  * gets a new id (so saved marks never land on different clues), and the one it
  * replaces moves to src/retiredPuzzles.ts, so progress on it is kept.
+ * A built-in that still grades at its level within the empty-area limits is
+ * kept as it is; only the others are made again.
  * Run: npm run gen:puzzles
  */
 import { writeFileSync } from 'node:fs'
-import { allowance, type Difficulty } from '../src/engine/difficulty'
-import { clueGap, clueGapLimit, loopGap, loopGapLimit } from '../src/engine/emptiness'
+import { allowance, minChains, type Difficulty } from '../src/engine/difficulty'
+import { CLUE_BLOB_LIMIT, clueBlob, loopGap, loopGapLimit } from '../src/engine/emptiness'
 import { generate } from '../src/engine/generate'
 import { difficultyOf } from '../src/engine/grade'
 import type { Puzzle } from '../src/engine/puzzle'
@@ -53,15 +55,25 @@ const hash = (s: string) => {
   return (x >>> 0).toString(36)
 }
 
+/** Why a puzzle can't be a built-in at level d, or null if it can. */
+const problem = (p: Puzzle, d: Difficulty) => {
+  const { width: w, height: h } = p
+  const r = solveWith(p, allowance('expert', w * h))
+  const got = r.solved ? difficultyOf(r, w * h) : null
+  if (got !== d) return `graded ${got}`
+  if (d === 'hard' && r.chains < minChains(w * h)) return 'has too few chains'
+  if (loopGap(w, h, r.marks) > loopGapLimit(w, h) || clueBlob(p) > CLUE_BLOB_LIMIT) return 'has a large empty area'
+  return null
+}
+
 const ids = new Set<string>()
 for (const [d, w, h] of SET) {
   const t = performance.now()
-  const p = generate({ width: w, height: h, difficulty: d, seed: 2026 + w * 100 + h })
-  const r = solveWith(p, allowance('expert', w * h))
-  const got = r.solved ? difficultyOf(r, w * h) : null
-  if (got !== d) throw new Error(`${d} ${w}x${h} graded ${got}`)
-  if (loopGap(w, h, r.marks) > loopGapLimit(w, h) || clueGap(p) > clueGapLimit(w, h)) throw new Error(`${d} ${w}x${h} has a large empty area`)
-  console.log(`${d} ${w}x${h}: ${((performance.now() - t) / 1000).toFixed(2)}s`)
+  const kept = OLD.find((q) => q.difficulty === d && q.width === w && q.height === h && !problem(q, d))
+  const p = kept ?? generate({ width: w, height: h, difficulty: d, seed: 2026 + w * 100 + h })
+  const why = problem(p, d)
+  if (why) throw new Error(`${d} ${w}x${h} ${why}`)
+  console.log(`${d} ${w}x${h}: ${kept ? `kept ${kept.id}` : `made in ${((performance.now() - t) / 1000).toFixed(2)}s`}`)
   const rows = rowsOf(p)
   const same = OLD.find((q) => q.difficulty === d && q.width === w && q.height === h && rowsOf(q).join() === rows.join())
   const id = same?.id ?? `b-${d}-${w}x${h}-${hash(rows.join(''))}`
