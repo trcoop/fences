@@ -26,6 +26,8 @@
   /* Inside/outside shading: soft, under clues and lines. */
   --shade-in: rgba(22, 163, 100, 0.3);
   --shade-out: rgba(140, 82, 230, 0.26);
+  --cue-in: rgb(22, 150, 92);
+  --cue-out: rgb(128, 70, 220);
   --accent: #2f55d4;
   --accent-ink: #ffffff;
   --accent-soft: rgba(47, 85, 212, 0.1);
@@ -95,6 +97,8 @@
     --win-glow: rgba(79, 211, 155, 0.35);
     --shade-in: rgba(79, 211, 155, 0.28);
     --shade-out: rgba(184, 140, 255, 0.3);
+    --cue-in: rgb(79, 211, 155);
+    --cue-out: rgb(184, 140, 255);
     --accent: #7d9bff;
     --lv1: #ff9254;
     --lv2: #c39bff;
@@ -140,6 +144,8 @@
   --win-glow: rgba(79, 211, 155, 0.35);
   --shade-in: rgba(79, 211, 155, 0.28);
   --shade-out: rgba(184, 140, 255, 0.3);
+  --cue-in: rgb(79, 211, 155);
+  --cue-out: rgb(184, 140, 255);
   --accent: #7d9bff;
   --lv1: #ff9254;
   --lv2: #c39bff;

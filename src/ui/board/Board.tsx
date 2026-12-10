@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import type { Shade } from '../../engine/shading'
+import { tick } from '../haptics'
+import { PaintCue } from './PaintCue'
 import { clueFinished } from '../../engine/aids'
 import { findProblems } from '../../engine/problems'
 import { BoardArt } from './BoardArt'
@@ -54,6 +56,8 @@ const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: 
 
 export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, starts, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, painter }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  /** The held cell while hold-and-drag painting is armed, and the shade it paints. */
+  const [armed, setArmed] = useState<{ cell: number; shade: Shade } | null>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
   const { vp, view, viewRef, move, show, hold, local } = useBoardView(ref, board, fitKey)
@@ -82,8 +86,12 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, st
   const tapAt = (p: Pt) => {
     if (locked) return
     hold()
-    if (painter) return // a press on a cell already painted; off the board it does nothing
     const v = viewRef.current
+    if (painter) {
+      const cell = hitCell(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
+      if (cell >= 0) painter.start(cell) // a tap: one cell moves on a shade
+      return
+    }
     const edge = hitEdge(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
     if (edge >= 0) {
       onTap(edge)
@@ -115,12 +123,19 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, st
       const cell = hitCell(board.w, board.h, b.x, b.y)
       if (locked || cell < 0) return false
       hold()
-      painter.start(cell)
+      const shade = painter.start(cell)
+      if (shade === null) return false
+      setArmed({ cell, shade })
+      tick()
       return true
     },
     // Every cell on the line between two pointer samples, so fast drags skip none.
     to: (from, to) => painter.extend(cellsAlong(board.w, board.h, toBoard(from), toBoard(to))),
-    cancel: painter.cancel,
+    end: () => setArmed(null),
+    cancel: () => {
+      painter.cancel()
+      setArmed(null)
+    },
   }
 
   const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt, paint })
@@ -134,6 +149,7 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, st
             <BoardArt puzzle={puzzle} marks={marks} done={shown.done} levels={levels} pieceColors={aids.pieceColors} shades={shades} starts={starts} />
             <Feedback puzzle={puzzle} cells={shown.cells} dots={shown.dots} loop={shown.loop} />
             {hint && <HintLayer w={board.w} h={board.h} marks={hint} />}
+            {armed && painter && <PaintCue w={board.w} cell={armed.cell} shade={armed.shade} />}
             {ripple && <Ripple key={ripple.key} w={board.w} h={board.h} edge={ripple.edge} />}
           </g>
         </svg>

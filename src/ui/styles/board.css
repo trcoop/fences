@@ -179,3 +179,20 @@
 .board.is-solved .start-layer {
   opacity: 0;
 }
+
+/* Shading: hold-and-drag painting is armed. */
+.paint-cue {
+  fill: none;
+  stroke-width: 0.08;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: paint-cue 0.28s ease-out;
+}
+.paint-cue.is-in { stroke: var(--cue-in); }
+.paint-cue.is-out { stroke: var(--cue-out); }
+.paint-cue.is-clear { stroke: var(--dot); stroke-dasharray: 0.16 0.12; }
+@keyframes paint-cue {
+  from { transform: scale(1.6); opacity: 0; stroke-width: 0.16; }
+  to { transform: scale(1); opacity: 1; stroke-width: 0.08; }
+}

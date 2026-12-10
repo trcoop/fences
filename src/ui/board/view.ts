@@ -25,6 +25,8 @@ const FIT_MAX = 84 // px per cell when fitting small boards
 const ZOOM_MAX = 160
 const ZOOM_FIT = 3
 export const TAP_SLOP = 8
+/** Shading: holding a press this long without moving arms drag-painting. */
+export const HOLD_MS = 300
 
 export function fitView(board: Size, vp: Size): View {
   const s = Math.max(1, Math.min((vp.w - 2 * PAD) / (board.w + 2 * MARGIN), (vp.h - 2 * PAD) / (board.h + 2 * MARGIN), FIT_MAX))

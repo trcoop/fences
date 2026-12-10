@@ -32,6 +32,7 @@ export function useShading(puzzle: Puzzle) {
         const s = startStroke(current.current, cell)
         stroke.current = s?.stroke ?? null
         if (s) update(s.shading)
+        return s?.stroke.shade ?? null
       },
       extend: (cells) => {
         if (stroke.current) update(extendStroke(current.current, stroke.current, cells))
