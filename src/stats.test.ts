@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { dateKey } from './engine/calendar'
 import { loadStats, recordSolve, seedStats, streaks } from './stats'
 
 let data: Map<string, string>
@@ -41,11 +42,25 @@ describe('stats', () => {
     expect(loadStats().ms).toBe(0)
   })
 
-  it('records the day of a solved daily', () => {
-    solve('d-2026-12-09-easy')
-    solve('d-2026-12-09-hard', { difficulty: 'hard' })
-    solve('d-2026-12-07-easy')
+  it('records the day of a daily solved on its own day', () => {
+    solve('d-2026-12-09-easy', { on: '2026-12-09' })
+    solve('d-2026-12-09-hard', { difficulty: 'hard', on: '2026-12-09' })
+    solve('d-2026-12-07-easy', { on: '2026-12-07' })
     expect(loadStats().days).toEqual(['2026-12-07', '2026-12-09'])
+  })
+
+  it('counts an old day’s daily, but never backfills its streak day', () => {
+    solve('d-2026-12-03-easy', { on: '2026-12-09' })
+    const s = loadStats()
+    expect(s.solved.easy).toBe(1)
+    expect(s.ids).toContain('d-2026-12-03-easy')
+    expect(s.days).toEqual([])
+  })
+
+  it('dates a solve today when no date is given', () => {
+    const today = dateKey(new Date())
+    solve(`d-${today}-easy`)
+    expect(loadStats().days).toEqual([today])
   })
 
   it('tolerates damaged data', () => {

@@ -5,6 +5,11 @@ import { PuzzleCard } from '../list/PuzzleCard'
 import { useGroupOpen } from '../list/useGroupOpen'
 import type { PuzzleRow } from '../list/usePuzzleRows'
 import type { DailyState } from './dailyMaker'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { CalendarEntry } from './CalendarEntry'
+import { CalendarSheet } from './CalendarSheet'
+import { dayLabel } from './dayLabel'
 import { PendingCard } from './PendingCard'
 
 interface Props {
@@ -14,16 +19,12 @@ interface Props {
   onOpen: (id: string) => void
 }
 
-/** "Mon 9 Dec" from YYYY-MM-DD, in the device's language. */
-function dayLabel(date: string): string {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
-}
 
-/** Today's puzzles, one per level, the same for everyone. Folds like the other groups. */
+/** Today's puzzles, one per level, the same for everyone, and the calendar for other days. Folds like the other groups. */
 export function DailyGroup({ daily, rows, onOpen }: Props) {
   const solved = rows.filter((r) => r.status === 'solved').length
   const [open, toggle] = useGroupOpen('daily', true)
+  const [calendar, setCalendar] = useState(false)
   return (
     <section className={`group daily${open ? ' is-open' : ''}`}>
       <h2 className="group-head">
@@ -51,8 +52,13 @@ export function DailyGroup({ daily, rows, onOpen }: Props) {
               </li>
             )
           })}
+          <li>
+            <CalendarEntry onOpen={() => setCalendar(true)} />
+          </li>
         </ul>
       )}
+      {/* In the body: the folding group would otherwise hold the fixed sheet. */}
+      {calendar && createPortal(<CalendarSheet daily={daily} onOpen={onOpen} onClose={() => setCalendar(false)} />, document.body)}
     </section>
   )
 }

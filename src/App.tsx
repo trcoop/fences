@@ -18,7 +18,7 @@ export function App() {
   const generated = useSyncExternalStore(subscribeGenerated, generatedPuzzles)
   const daily = useDaily(route.kind !== 'puzzle')
   // Once per device: count what was solved before stats existed.
-  const known = [...PUZZLES, ...daily.puzzles, ...generated]
+  const known = [...PUZZLES, ...daily.puzzles, ...daily.past, ...generated]
   useState(() => seedStatsFrom(known))
   const shared = useSharedLink(route, known)
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
@@ -27,7 +27,7 @@ export function App() {
   // Records any newly unlocked level, so clearing progress later never re-locks it.
   unlockedLevels()
   const index = route.kind === 'puzzle' ? PUZZLES.findIndex((p) => p.id === route.id) : -1
-  const puzzle = route.kind === 'puzzle' ? (index >= 0 ? PUZZLES[index] : [...daily.puzzles, ...generated].find((p) => p.id === route.id)) : undefined
+  const puzzle = route.kind === 'puzzle' ? (index >= 0 ? PUZZLES[index] : [...daily.puzzles, ...daily.past, ...generated].find((p) => p.id === route.id)) : undefined
   // A level's lesson also opens the first time one of its puzzles is opened while unlocked.
   const level = puzzle?.difficulty ? levelOf(puzzle.difficulty) : null
   const showing = lesson ?? (level !== null && lessonOnOpen(level) === 'lesson' ? level : null)

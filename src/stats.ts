@@ -1,4 +1,5 @@
-import { dailyDateOf, dateKey } from './engine/daily'
+import { addDays, dateKey } from './engine/calendar'
+import { dailyDateOf } from './engine/daily'
 import { DIFFICULTIES, type Difficulty } from './engine/difficulty'
 import { PREFIX, read, write } from './storage'
 
@@ -18,7 +19,7 @@ export interface Stats {
   clean: ByLevel
   /** Time on fully timed solves. */
   ms: number
-  /** Dates (YYYY-MM-DD) with at least one daily solved, ascending. */
+  /** Dates (YYYY-MM-DD) with at least one of that day's dailies solved that same day, ascending. */
   days: string[]
 }
 
@@ -29,6 +30,12 @@ export interface Solve {
   /** The time covers the whole solve. */
   timed: boolean
   hinted: boolean
+  /**
+   * The date it was solved (recordSolve fills in today). A daily counts toward
+   * the streak only when solved on its own day; seeded solves (no date) predate
+   * the calendar, when a daily could only be played on its day.
+   */
+  on?: string
 }
 
 const zero = (): ByLevel => Object.fromEntries(DIFFICULTIES.map((d) => [d, 0])) as ByLevel
@@ -65,14 +72,14 @@ function add(s: Stats, solve: Solve): Stats {
   }
   if (solve.timed && Number.isFinite(solve.ms) && solve.ms > 0) next.ms += solve.ms
   const day = dailyDateOf(solve.id)
-  if (day && !next.days.includes(day)) next.days = [...next.days, day].sort()
+  if (day && (solve.on === undefined || solve.on === day) && !next.days.includes(day)) next.days = [...next.days, day].sort()
   return next
 }
 
 /** Counts a solved puzzle (once per id). */
 export function recordSolve(solve: Solve): void {
   const s = loadStats()
-  const next = add(s, solve)
+  const next = add(s, { ...solve, on: solve.on ?? dateKey(new Date()) })
   if (next !== s) write(KEY, JSON.stringify(next))
 }
 
@@ -85,13 +92,8 @@ export function seedStats(solved: () => Solve[]): void {
   write(KEY, JSON.stringify(solved().reduce(add, loadStats())))
 }
 
-/** The date `n` days from a YYYY-MM-DD date, by the local calendar. */
-const shift = (date: string, n: number) => {
-  const [y, m, d] = date.split('-').map(Number)
-  return dateKey(new Date(y, m - 1, d + n))
-}
-const dayBefore = (date: string) => shift(date, -1)
-const dayAfter = (date: string) => shift(date, 1)
+const dayBefore = (date: string) => addDays(date, -1)
+const dayAfter = (date: string) => addDays(date, 1)
 
 /** Days in a row with a daily solved: the run reaching today (or yesterday, while today is open), and the longest. */
 export function streaks(days: string[], today: string): { current: number; best: number } {

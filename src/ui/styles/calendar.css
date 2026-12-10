@@ -1,0 +1,158 @@
+/* ---------- Daily calendar ---------- */
+
+.cal-entry {
+  color: var(--ink);
+}
+.cal-entry-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cal-entry > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.calendar-sheet .sheet-card {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.calendar-sheet .sheet-card h2 {
+  padding: 0 8px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+.cal-head strong {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-md);
+  font-weight: 650;
+}
+.cal-nav,
+.cal-nav-space {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--ink-2);
+}
+.cal-nav:active:not(:disabled) {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .cal-nav:hover:not(:disabled) {
+    background: var(--fill);
+  }
+}
+.cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cal-grid {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+}
+.cal-weekday {
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--ink-3);
+}
+.cal-day {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s;
+}
+.cal-day:active:not(:disabled) {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .cal-day:hover:not(:disabled) {
+    background: var(--fill);
+  }
+}
+.cal-day:disabled {
+  color: var(--ink-3);
+  opacity: 0.55;
+  cursor: default;
+}
+.cal-num {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+/* Today: ringed in the accent. */
+.cal-day.is-today .cal-num {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+  font-weight: 750;
+}
+/* All five solved: a filled day. Some: a dot under it. */
+.cal-day.is-all .cal-num {
+  background: color-mix(in srgb, var(--win) 22%, transparent);
+  color: var(--win-ink);
+}
+.cal-day.is-all.is-today .cal-num {
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--surface);
+}
+.cal-mark {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.cal-day.is-some .cal-mark {
+  background: var(--win);
+}
+
+.cal-levels {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 14px;
+  display: grid;
+  gap: 8px;
+}
+.cal-level {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.cal-level .thumb {
+  width: 44px;
+  height: 44px;
+}
+.cal-level:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

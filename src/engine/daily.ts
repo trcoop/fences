@@ -16,11 +16,7 @@ export const DAILY_SPECS: DailySpec[] = [
   { difficulty: 'expert', size: 10 },
 ]
 
-/** The device-local calendar date, YYYY-MM-DD. */
-export function dateKey(d: Date): string {
-  const two = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
-}
+export { dateKey } from './calendar'
 
 /** FNV-1a: a stable 32-bit hash, the same on every device. */
 function hash(s: string): number {

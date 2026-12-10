@@ -78,7 +78,7 @@ export function ListScreen({ builtIn, generated, daily, shareError, onClearShare
           return group.length > 0 && <PuzzleGroup key={d} id={d} title={DIFFICULTY_LABEL[d]} rows={group} onOpen={onOpen} />
         })}
 
-        <OpenShared known={[...builtIn, ...daily.puzzles, ...generated]} onOpen={onOpen} linkError={shareError} onClearLinkError={onClearShareError} />
+        <OpenShared known={[...builtIn, ...daily.puzzles, ...daily.past, ...generated]} onOpen={onOpen} linkError={shareError} onClearLinkError={onClearShareError} />
       </main>
 
       {bestsOpen && <BestTimesSheet onClose={() => setBestsOpen(false)} />}

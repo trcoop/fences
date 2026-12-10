@@ -47,6 +47,9 @@ export const ShadeIcon = () => (
 export const EraseIcon = () => (
   <svg {...base}><path d="m15.5 4.5 4 4a1.5 1.5 0 0 1 0 2.1L12 18H8l-3.5-3.5a1.5 1.5 0 0 1 0-2.1l9-7.9a1.5 1.5 0 0 1 2 0zM9.5 9.5l5 5M12 18h8" /></svg>
 )
+export const CalendarIcon = () => (
+  <svg {...base}><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+)
 export const ShareIcon = () => (
   <svg {...base}><path d="M12 15V4M8 8l4-4 4 4M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12" /></svg>
 )

@@ -62,7 +62,7 @@ export function StatsSheet({ onClose }: { onClose: () => void }) {
           </tbody>
         </table>
       </div>
-      <p className="stat-note">Each puzzle counts once. A streak is days in a row with a daily solved.</p>
+      <p className="stat-note">Each puzzle counts once. A streak is days in a row with a daily solved on its own day.</p>
     </Sheet>
   )
 }

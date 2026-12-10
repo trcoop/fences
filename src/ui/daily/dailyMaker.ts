@@ -1,7 +1,7 @@
 import { DAILY_SPECS, dateKey, type DailySpec } from '../../engine/daily'
 import type { Difficulty } from '../../engine/difficulty'
 import type { Puzzle } from '../../engine/puzzle'
-import { addDaily, loadDaily } from '../../dailyStore'
+import { addDaily, addPastDaily, loadDaily, loadPastDaily, prunePastDaily } from '../../dailyStore'
 import type { GenerateReply, GenerateRequest } from '../../workers/generate.worker'
 
 export interface DailyState {
@@ -9,13 +9,15 @@ export interface DailyState {
   puzzles: Puzzle[]
   /** Levels still being made (in order); a failed level is left out. */
   making: Difficulty[]
+  /** Earlier days' puzzles, kept while started or solved (or just made to play). */
+  past: Puzzle[]
 }
 
 /**
  * Today's daily puzzles: loads what's saved and makes the rest in the
  * background, one at a time in the generate worker.
  */
-let state: DailyState = { date: '', puzzles: [], making: [] }
+let state: DailyState = { date: '', puzzles: [], making: [], past: [] }
 const listeners = new Set<() => void>()
 let worker: Worker | null = null
 let job = 0
@@ -29,7 +31,7 @@ export function dailyState() {
   // First read: today's saved puzzles, so a reload straight into one finds it.
   if (!state.date) {
     const date = dateKey(new Date())
-    state = { date, puzzles: loadDaily(date), making: [] }
+    state = { date, puzzles: loadDaily(date), making: [], past: loadPastDaily() }
   }
   return state
 }
@@ -55,7 +57,7 @@ function makeNext(date: string, queue: DailySpec[]) {
   const finish = (p: Puzzle | null) => {
     if (job !== id) return
     if (p) addDaily(date, p)
-    set({ date, puzzles: loadDaily(date), making: rest.map((s) => s.difficulty) })
+    set({ ...state, date, puzzles: loadDaily(date), making: rest.map((s) => s.difficulty) })
     makeNext(date, rest)
   }
   worker.onmessage = (e: MessageEvent<GenerateReply>) => {
@@ -75,10 +77,22 @@ function makeNext(date: string, queue: DailySpec[]) {
 /** Brings the list up to today (rolling over at midnight) and starts making what's missing. */
 export function refreshDaily(now = new Date()) {
   const date = dateKey(now)
-  if (date === state.date && (state.making.length > 0 || state.puzzles.length === DAILY_SPECS.length)) return
+  // Past days opened but never played go (they come back from their seed).
+  prunePastDaily()
+  const past = loadPastDaily()
+  if (date === state.date && (state.making.length > 0 || state.puzzles.length === DAILY_SPECS.length)) {
+    if (past.map((p) => p.id).join() !== state.past.map((p) => p.id).join()) set({ ...state, past })
+    return
+  }
   stop()
   const puzzles = loadDaily(date)
   const missing = DAILY_SPECS.filter((s) => !puzzles.some((p) => p.difficulty === s.difficulty))
-  set({ date, puzzles, making: missing.map((s) => s.difficulty) })
+  set({ date, puzzles, making: missing.map((s) => s.difficulty), past: loadPastDaily() })
   makeNext(date, missing)
+}
+
+/** Keeps an earlier day's puzzle, made for the calendar, so it can be opened. */
+export function keepPastDaily(p: Puzzle) {
+  addPastDaily(p, dateKey(new Date()))
+  set({ ...state, past: loadPastDaily() })
 }

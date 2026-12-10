@@ -9,7 +9,7 @@ import { SettingsIcon, UndoToIcon } from '../components/icons'
 import { TopBar } from '../components/TopBar'
 import { UnsavedNote } from './UnsavedNote'
 import { puzzleName } from '../meta'
-import { dailyDateOf } from '../../engine/daily'
+import { dailyTitle } from '../daily/dailyTitle'
 import { SettingsSheet } from '../settings/SettingsSheet'
 import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
@@ -110,7 +110,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   return (
     <div className={`game${solved ? ' is-solved' : ''}`}>
       <TopBar
-        title={dailyDateOf(puzzle.id) ? `Daily ${puzzleName(puzzle)}` : puzzleName(puzzle)}
+        title={dailyTitle(puzzle) ?? puzzleName(puzzle)}
         subtitle={
           g.unsaved ? (
             <UnsavedNote />
