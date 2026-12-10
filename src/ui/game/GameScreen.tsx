@@ -181,10 +181,10 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             <CheckResult
               correct={result.correct}
               action={
-                result.correct !== false ? null : awayFromLock ? (
-                  backPill
-                ) : level > 0 ? (
+                result.correct !== false ? null : level > 0 ? (
                   <Pill label="Revert" icon={<UndoToIcon />} level={level} onClick={closing(g.returnToCheckpoint)} />
+                ) : awayFromLock ? (
+                  backPill
                 ) : null
               }
             />
@@ -193,7 +193,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           ) : (
             <>
               <CheckpointControls level={level} onCheckpoint={closing(g.checkpoint)} onRevert={closing(g.returnToCheckpoint)} onKeep={closing(g.keepCheckpoint)} />
-              {lockControls}
+              {level === 0 && lockControls}
             </>
           )
         }
