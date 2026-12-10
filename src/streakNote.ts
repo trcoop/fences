@@ -5,12 +5,12 @@ import { streaks } from './stats'
 export const SEEN_KEY = `${PREFIX}streak-seen`
 
 const MILESTONES: [number, (n: number) => string][] = [
-  [365, () => 'A whole year of dailies!'],
+  [365, () => 'A whole year in a row!'],
   [100, () => '100 days in a row. Wow.'],
   [50, () => '50 days in a row!'],
-  [30, () => 'A month of dailies!'],
+  [30, () => 'A month in a row!'],
   [14, () => 'Two weeks in a row!'],
-  [7, () => 'A full week of dailies!'],
+  [7, () => 'A full week in a row!'],
   [3, () => 'Three days running.'],
   [2, () => 'Two days in a row.'],
   [1, () => 'Your streak has begun.'],
@@ -23,16 +23,15 @@ function streakLine(n: number): string {
 }
 
 /**
- * A short, friendly line for the start of the day: a welcome the first time,
- * a fresh start after a break, otherwise the streak (with a nudge while today's
- * dailies would still add to it).
+ * A short, friendly line for the start of the day. Opening the app is what
+ * counts, so today is always in `days`: a welcome the first time, a fresh
+ * start after a break, otherwise the length of the streak.
  */
 export function streakMessage(days: string[], today: string): string {
   const { current } = streaks(days, today)
-  if (days.length === 0) return 'Welcome! Solve a daily to start a streak.'
-  if (current === 0) return 'Fresh start today: one daily begins a new streak.'
-  if (days.includes(today)) return `${streakLine(current)} See you tomorrow.`
-  return `${streakLine(current)} Today's daily makes it ${current + 1}.`
+  if (days.length <= 1 && current <= 1) return 'Welcome! Your streak starts today.'
+  if (current <= 1) return 'Fresh start today. Come back tomorrow to build a streak.'
+  return `${streakLine(current)} See you tomorrow.`
 }
 
 let session: { date: string; text: string | null } | null = null

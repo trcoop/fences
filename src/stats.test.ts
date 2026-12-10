@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { dateKey } from './engine/calendar'
-import { loadStats, recordSolve, seedStats, streaks } from './stats'
+import { loadStats, recordSolve, recordVisit, seedStats, streaks } from './stats'
 
 let data: Map<string, string>
 
@@ -102,5 +102,15 @@ describe('daily streaks', () => {
   it('runs across month and year ends', () => {
     expect(streaks(['2026-12-30', '2026-12-31', '2027-01-01'], '2027-01-01')).toEqual({ current: 3, best: 3 })
     expect(streaks(['2027-02-28', '2027-03-01'], '2027-03-01').current).toBe(2)
+  })
+})
+
+describe('opening the app', () => {
+  it('counts the day once, and builds a streak', () => {
+    recordVisit('2026-12-08')
+    recordVisit('2026-12-09')
+    recordVisit('2026-12-09')
+    expect(loadStats().days).toEqual(['2026-12-08', '2026-12-09'])
+    expect(streaks(loadStats().days, '2026-12-09').current).toBe(2)
   })
 })

@@ -33,7 +33,7 @@ export function StatsSheet({ onClose }: { onClose: () => void }) {
     >
       <h2>Stats</h2>
       <div className="stat-tiles">
-        <Tile value={current} label="Daily streak" />
+        <Tile value={current} label="Day streak" />
         <Tile value={best} label="Best streak" />
         <Tile value={formatDuration(s.ms)} label="Time solving" />
       </div>
@@ -62,7 +62,7 @@ export function StatsSheet({ onClose }: { onClose: () => void }) {
           </tbody>
         </table>
       </div>
-      <p className="stat-note">Each puzzle counts once. A streak is days in a row with a daily solved on its own day.</p>
+      <p className="stat-note">Each puzzle counts once. A streak is days in a row you opened the app.</p>
     </Sheet>
   )
 }

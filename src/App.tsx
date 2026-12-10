@@ -11,6 +11,8 @@ import { Tutorial } from './ui/tutorial/Tutorial'
 import { useHashRoute } from './ui/useHashRoute'
 import { useDaily } from './ui/daily/useDaily'
 import { seedStatsFrom } from './statsSeed'
+import { recordVisit } from './stats'
+import { dateKey } from './engine/daily'
 import { useSharedLink } from './ui/share/useSharedLink'
 
 export function App() {
@@ -19,7 +21,7 @@ export function App() {
   const daily = useDaily(route.kind !== 'puzzle')
   // Once per device: count what was solved before stats existed.
   const known = [...PUZZLES, ...daily.puzzles, ...daily.past, ...generated]
-  useState(() => seedStatsFrom(known))
+  useState(() => (seedStatsFrom(known), recordVisit(dateKey(new Date()))))
   const shared = useSharedLink(route, known)
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
   const [lesson, setLesson] = useState<number | null>(() => (tutorialSeen() ? null : 0))

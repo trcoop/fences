@@ -83,6 +83,13 @@ export function recordSolve(solve: Solve): void {
   if (next !== s) write(KEY, JSON.stringify(next))
 }
 
+/** Counts today as a day the app was opened: that is what a streak is made of. */
+export function recordVisit(today: string): void {
+  const s = loadStats()
+  if (s.days.includes(today)) return
+  write(KEY, JSON.stringify({ ...s, days: [...s.days, today].sort() }))
+}
+
 /**
  * The first time stats are read on a device, counts the puzzles already solved
  * there. `solved` is only called then.
@@ -95,7 +102,7 @@ export function seedStats(solved: () => Solve[]): void {
 const dayBefore = (date: string) => addDays(date, -1)
 const dayAfter = (date: string) => addDays(date, 1)
 
-/** Days in a row with a daily solved: the run reaching today (or yesterday, while today is open), and the longest. */
+/** Days in a row the app was opened: the run reaching today (or yesterday, while today is open), and the longest. */
 export function streaks(days: string[], today: string): { current: number; best: number } {
   const set = new Set(days)
   const runFrom = (day: string) => {
