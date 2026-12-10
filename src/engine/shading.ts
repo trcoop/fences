@@ -21,3 +21,14 @@ export function shadeCell(shades: Shade[], cell: number): Shade[] {
   next[cell] = nextShade(next[cell])
   return next
 }
+
+/** A copy with every listed cell set to `shade` (the same array if nothing changes). */
+export function setShades(shades: Shade[], cells: number[], shade: Shade): Shade[] {
+  let next: Shade[] | null = null
+  for (const c of cells) {
+    if (!Number.isInteger(c) || c < 0 || c >= shades.length || shades[c] === shade) continue
+    next ??= shades.slice()
+    next[c] = shade
+  }
+  return next ?? shades
+}

@@ -156,7 +156,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           panel={hint.state.kind !== 'closed' || note.open}
           zoom={zoom}
           shades={shading.shades}
-          onCellTap={shading.on && !solved ? shading.paint : undefined}
+          painter={shading.on && !solved ? shading.painter : undefined}
         />
       </div>
       {hint.state.kind !== 'closed' && !solved && (

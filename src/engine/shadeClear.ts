@@ -1,4 +1,4 @@
-import { hasShades, shadeCell, type Shade } from './shading'
+import { hasShades, setShades, shadeCell, type Shade } from './shading'
 
 /** Shading plus what one "Clear" took away, so a single tap brings it back. */
 export interface Shading {
@@ -23,5 +23,11 @@ export function restoreShading(s: Shading): Shading {
 /** Paints one cell; the cleared shading can no longer come back. */
 export function paintShading(s: Shading, cell: number): Shading {
   const shades = shadeCell(s.shades, cell)
+  return shades === s.shades ? s : { shades, cleared: null }
+}
+
+/** Sets many cells to one shade; like a paint, it ends any Bring back if anything changed. */
+export function paintCells(s: Shading, cells: number[], shade: Shade): Shading {
+  const shades = setShades(s.shades, cells, shade)
   return shades === s.shades ? s : { shades, cleared: null }
 }

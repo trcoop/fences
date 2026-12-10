@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasShades, nextShade, noShades, shadeCell } from './shading'
+import { hasShades, nextShade, noShades, setShades, shadeCell, type Shade } from './shading'
 
 describe('shading', () => {
   it('cycles inside -> outside -> clear', () => {
@@ -25,5 +25,17 @@ describe('shading', () => {
   it('knows when anything is shaded', () => {
     expect(hasShades(noShades(3))).toBe(false)
     expect(hasShades([0, 2, 0])).toBe(true)
+  })
+})
+
+describe('setting many cells', () => {
+  it('sets every listed cell to one shade, clear included', () => {
+    expect(setShades([0, 1, 2, 0], [0, 1, 2], 1)).toEqual([1, 1, 1, 0])
+    expect(setShades([1, 2, 1, 0], [0, 1], 0)).toEqual([0, 0, 1, 0])
+  })
+
+  it('returns the same array when nothing changes, and ignores cells off the board', () => {
+    const s: Shade[] = [1, 1, 0]
+    expect(setShades(s, [0, 1, -1, 3, 1.5], 1)).toBe(s)
   })
 })

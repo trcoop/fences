@@ -6,7 +6,9 @@ import { findProblems } from '../../engine/problems'
 import { BoardArt } from './BoardArt'
 import { Feedback } from './Feedback'
 import { Ripple } from './Ripple'
-import { useBoardGestures } from './useBoardGestures'
+import { useBoardGestures, type StrokeHandlers } from './useBoardGestures'
+import type { CellPainter } from './painter'
+import { cellsAlong } from '../../engine/cellLine'
 import { useBoardView } from './useBoardView'
 import { useSettled } from './useSettled'
 import { useWheelZoom, type ZoomRequest } from './useWheelZoom'
@@ -38,8 +40,8 @@ interface Props {
   panel?: boolean
   /** Inside/outside notes. */
   shades?: Shade[]
-  /** When set, taps paint cells (shading) instead of marking edges. */
-  onCellTap?: (cell: number) => void
+  /** When set, taps and drags paint cells (shading) instead of marking edges. */
+  painter?: CellPainter
 }
 
 export interface BoardAids {
@@ -50,7 +52,7 @@ export interface BoardAids {
 
 const DEFAULT_AIDS: BoardAids = { impossible: true, dimDone: true, pieceColors: false }
 
-export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, starts, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, onCellTap }: Props) {
+export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, starts, aids = DEFAULT_AIDS, hint, focus, panel, zoom, shades, painter }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [ripple, setRipple] = useState<{ edge: number; key: number } | null>(null)
   const board = useMemo(() => ({ w: puzzle.width, h: puzzle.height }), [puzzle])
@@ -80,12 +82,8 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, st
   const tapAt = (p: Pt) => {
     if (locked) return
     hold()
+    if (painter) return // a press on a cell already painted; off the board it does nothing
     const v = viewRef.current
-    if (onCellTap) {
-      const cell = hitCell(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
-      if (cell >= 0) onCellTap(cell)
-      return
-    }
     const edge = hitEdge(board.w, board.h, (p.x - v.tx) / v.s, (p.y - v.ty) / v.s)
     if (edge >= 0) {
       onTap(edge)
@@ -107,11 +105,29 @@ export function Board({ puzzle, marks, solved, locked, fitKey, onTap, levels, st
     }
   }, [])
 
-  const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt })
+  const toBoard = (p: Pt): Pt => {
+    const v = viewRef.current
+    return { x: (p.x - v.tx) / v.s, y: (p.y - v.ty) / v.s }
+  }
+  const paint: StrokeHandlers | undefined = painter && {
+    start: (p) => {
+      const b = toBoard(p)
+      const cell = hitCell(board.w, board.h, b.x, b.y)
+      if (locked || cell < 0) return false
+      hold()
+      painter.start(cell)
+      return true
+    },
+    // Every cell on the line between two pointer samples, so fast drags skip none.
+    to: (from, to) => painter.extend(cellsAlong(board.w, board.h, toBoard(from), toBoard(to))),
+    cancel: painter.cancel,
+  }
+
+  const handlers = useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt: tapAt, paint })
   useWheelZoom({ ref, board, vp, viewRef, move, local, zoom })
 
   return (
-    <div ref={ref} className={`board${solved ? ' is-solved' : ''}${onCellTap ? ' is-shading' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className={`board${solved ? ' is-solved' : ''}${painter ? ' is-shading' : ''}`} {...handlers} onContextMenu={(e) => e.preventDefault()}>
       {vp.w > 0 && (
         <svg width={vp.w} height={vp.h} className="board-svg" aria-label={`${board.w} by ${board.h} puzzle board`} role="img">
           <g transform={`translate(${view.tx} ${view.ty}) scale(${view.s})`}>

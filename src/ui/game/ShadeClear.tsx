@@ -15,5 +15,5 @@ interface Props {
 export function ShadeClear({ any, canRestore, onClear, onRestore }: Props) {
   if (canRestore) return <Pill label="Bring back shading" text="Bring back" icon={<UndoToIcon />} onClick={onRestore} />
   if (any) return <Pill label="Clear shading" icon={<EraseIcon />} onClick={onClear} />
-  return <span className="context-note">Tap a cell: inside, outside, clear</span>
+  return <span className="context-note">Tap or drag over cells: inside, outside, clear</span>
 }
