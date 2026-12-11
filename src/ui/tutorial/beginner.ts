@@ -59,7 +59,7 @@ export const BEGINNER: Step[] = [
   },
   {
     title: 'Dead end',
-    text: 'A line going down from this dot would get stuck: there is no way on. Put an x there.',
+    text: 'This dot has x’s on three sides. A line coming up into it would hit a dead end: no way on. So the last side gets an x too.',
     praise: 'Nice catch!',
     board: ruleBoard('dot-dead-end', 'v 1,1=x'),
   },
