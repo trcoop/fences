@@ -73,8 +73,11 @@ export function hintStages(p: Puzzle, h: Hint): Stage[] {
 
   if (h.kind === 'rule') {
     const rule = ruleById(h.ruleId)!
-    const text = [...(h.chain ? chainText(h.chain) : h.section ? sectionText(h.section) : [where(p, h), rule.explain]), `So: ${tally(h.moves)}.`]
-    if (h.prep.length) text.push(`This also places ${count(h.prep.length, 'cross', 'crosses')} that were already decided (finished numbers and dots, dead ends).`)
+    const body = h.chain ? chainText(h.chain) : h.section ? sectionText(h.section) : [where(p, h), rule.explain]
+    const lead = h.prep.length
+      ? [`First, ${count(h.prep.length, 'cross', 'crosses')} that you can already add: a finished number (like a 0) or a full dot takes no more lines, so its other sides are crosses.`, 'With those crosses in place:']
+      : []
+    const text = [...lead, ...body, `So: ${tally(h.moves)}.`]
     return [
       look,
       {
