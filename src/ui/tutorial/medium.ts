@@ -35,7 +35,7 @@ export const MEDIUM: Step[] = [
   },
   {
     title: ruleName('even-ends'),
-    text: 'Each end must join another end inside, or leave by the open way out. Ends join in pairs, and 3 is odd, so one end is left over. Draw a line out through the open way: it is the 4th end, so the ends pair up (two pairs inside, or one pair and one end leaving). With an even count you would x it instead.',
+    text: 'Each end must join another end inside, or leave by the open way out. Ends join in pairs, and 3 is odd, so one end is left over. Draw a line out through the open way: it is the 4th end, so now the count is even and they can all pair up. With an even count you would x it instead.',
     praise: 'Yes! Odd count, so a line goes out.',
     board: { ...counting, show: { section: SECTION, numbers: ENDS } },
   },
