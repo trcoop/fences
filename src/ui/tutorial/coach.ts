@@ -69,7 +69,7 @@ const SAY_FREE = ['Tap the glowing side for a line.', 'Tap it again for an x.', 
 
 /**
  * The move to point at, or null once the step is done or needs none. Wrong taps
- * come first; then asked-for x's before lines, so the line they force comes last.
+ * come first; then the asked-for marks in the order the step lists them (as its text does).
  */
 export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number | null): NextMove | null {
   if (b.look) return null
@@ -87,10 +87,10 @@ export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number |
   return link ? { ...how, say: `${link.say} ${how.say}`, show: link.show } : how
 }
 
-/** Asked-for x's before lines, so the line they force comes last. */
+/** The first unmet mark's kind (all lines, or all x's) in the step's own order. */
 function tapsFor(left: Placement[], marks: Mark[]): NextMove {
-  const xs = left.filter((p) => p.mark === 2)
-  const now = (xs.length ? xs : left).map((p) => p.edge)
+  const xs = left[0].mark === 2 ? left.filter((p) => p.mark === 2) : []
+  const now = (xs.length ? xs : left.filter((p) => p.mark === 1)).map((p) => p.edge)
   const many = now.length > 1
   if (!xs.length) return { edges: now, say: many ? 'Tap each glowing side for a line.' : 'Tap the glowing side for a line.' }
   if (now.every((e) => marks[e] === 1)) return { edges: now, say: many ? 'Tap each once more for an x.' : 'Tap it once more for an x.' }
