@@ -10,7 +10,7 @@ export const EASY: Step[] = [
   },
   {
     title: ruleName('line-into-3'),
-    text: 'A line touches a corner of this 3. Draw the two far sides, and x the way up from that corner.',
+    text: 'A line touches a corner of this 3. First x the way up from that corner, then draw the two far sides.',
     praise: 'Great!',
     board: ruleBoard('line-into-3', 'h 1,2=l v 2,1=l v 1,0=x'),
   },
@@ -22,7 +22,7 @@ export const EASY: Step[] = [
   },
   {
     title: ruleName('adjacent-3s'),
-    text: 'Draw the side the 3s share and both far sides. Then x the two sides that carry straight on from the middle line.',
+    text: 'First x the two sides that carry straight on from the middle line. Then draw the side the 3s share and both far sides.',
     praise: 'Super. You’ll see this one a lot.',
     board: ruleBoard('adjacent-3s', 'v 1,1=l v 2,1=l v 3,1=l v 2,0=x v 2,2=x'),
   },
