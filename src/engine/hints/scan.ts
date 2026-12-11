@@ -18,19 +18,23 @@ function places(rule: Rule, ctx: Ctx): number {
 export type Allowed = (p: Placement) => boolean
 const any: Allowed = () => true
 
-/** The first deduction by the easiest non-trivial rule, scanning the whole board. */
-export function firstFind(ctx: Ctx, allowed = any): Found | null {
+/** Every deduction by a rule up to `maxLevel` (trivial ones only `withTrivial`), easiest rule first, scanning the whole board. */
+export function* eachFind(ctx: Ctx, allowed = any, maxLevel = Infinity, withTrivial = false): Generator<Found> {
   for (const rule of RULES) {
-    if (TRIVIAL.has(rule.id)) continue
+    if ((!withTrivial && TRIVIAL.has(rule.id)) || rule.level > maxLevel) continue
     const n = places(rule, ctx)
     for (let at = 0; at < n; at++) {
       const d = rule.find(ctx, rule.scope === 'board' ? -1 : at)
       if (!d || d.conflict) continue
       const edges = d.edges.filter(allowed)
-      if (edges.length) return { rule, at: rule.scope === 'board' ? -1 : at, d: { ...d, edges } }
+      if (edges.length) yield { rule, at: rule.scope === 'board' ? -1 : at, d: { ...d, edges } }
     }
   }
-  return null
+}
+
+/** The first deduction by the easiest non-trivial rule, scanning the whole board. */
+export function firstFind(ctx: Ctx, allowed = any): Found | null {
+  return eachFind(ctx, allowed).next().value ?? null
 }
 
 /** Every cross that follows from trivial rules alone, repeated until nothing changes. */

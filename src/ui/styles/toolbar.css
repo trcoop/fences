@@ -215,44 +215,26 @@
   animation: fade-in 0.2s ease-out;
 }
 
-/* The one-time x tip: takes the whole context line, two short lines at most. */
-.x-tip {
+/* "Would you like a hint?": takes the whole context line, three short text buttons after the question. */
+.idle-ask {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding-left: 6px;
   font-size: 12.5px;
   line-height: 1.25;
   color: var(--ink);
   animation: fade-in 0.2s ease-out;
 }
-.x-tip span {
-  flex: 1;
+.idle-ask span {
+  flex: 0 1 auto;
   min-width: 0;
   text-wrap: pretty;
 }
-.x-tip strong {
-  color: var(--accent);
-}
-.x-tip button {
+.idle-ask button {
   flex: none;
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
-  color: var(--ink-2);
-}
-
-/* "Would you like a hint?": three short text buttons after the question. */
-.idle-ask {
-  gap: 4px;
-}
-.idle-ask span {
-  flex: 0 1 auto;
-}
-.x-tip.idle-ask button {
-  width: auto;
   height: 36px;
   padding: 0 8px;
   border-radius: 18px;
@@ -261,7 +243,7 @@
   white-space: nowrap;
   color: var(--ink-2);
 }
-.x-tip.idle-ask button.is-primary {
+.idle-ask button.is-primary {
   background: var(--accent-soft);
   color: var(--accent);
 }

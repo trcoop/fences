@@ -15,13 +15,19 @@ export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) 
   const [state, setState] = useState<State>({ kind: 'closed' })
   const stages = useMemo(() => (state.kind === 'open' ? hintStages(puzzle, state.hint) : []), [puzzle, state])
 
-  const show = useCallback(() => {
-    const hint = hintFor(puzzle, marks, cachedSolution(puzzle), true)
-    if (!hint) return setState({ kind: 'none' })
-    // The same step asked for again is the same hint.
-    const sig = hint.moves.map((m) => `${m.edge}:${m.mark}`).sort().join()
-    setState(pay(sig) ? { kind: 'open', hint, stage: 0, key: Date.now() } : { kind: 'out' })
-  }, [puzzle, marks, pay])
+  const open = useCallback(
+    (prefer?: 'cross') => {
+      const hint = hintFor(puzzle, marks, cachedSolution(puzzle), true, prefer)
+      if (!hint) return setState({ kind: 'none' })
+      // The same step asked for again is the same hint.
+      const sig = hint.moves.map((m) => `${m.edge}:${m.mark}`).sort().join()
+      setState(pay(sig) ? { kind: 'open', hint, stage: 0, key: Date.now() } : { kind: 'out' })
+    },
+    [puzzle, marks, pay],
+  )
+  const show = useCallback(() => open(), [open])
+  /** A hint opening by itself leans toward an x that unblocks the player. */
+  const showAuto = useCallback(() => open('cross'), [open])
 
   const go = useCallback(
     (by: number) =>
@@ -44,6 +50,7 @@ export function useHint(puzzle: Puzzle, marks: Mark[], place: (ps: Placement[]) 
     /** Pan/zoom target: moves only when the player asks for a hint or steps through it. */
     focus: state.kind === 'open' ? { box: state.hint.focus, key: `${state.key}:${state.stage}` } : undefined,
     show,
+    showAuto,
     next: useCallback(() => go(1), [go]),
     back: useCallback(() => go(-1), [go]),
     apply,

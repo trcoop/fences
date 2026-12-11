@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { autoHintsOff, idleHintShown, markIdleHintShown, turnAutoHintsOff } from '../../settings'
 import { loadStats } from '../../stats'
-import { firstBeginnerBoard, idleAction, idleDelay } from '../../xTip'
+import { firstBeginnerBoard, idleAction, idleDelay } from '../../idleHint'
 import { useIdleFor } from '../useIdleFor'
 
 /**

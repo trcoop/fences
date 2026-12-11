@@ -5,7 +5,8 @@ import { isSolved } from '../rules'
 import type { Ctx } from '../rules/index'
 import { Solver } from '../solver'
 import { boxOf, edgeIn, explainFound } from './highlight'
-import { firstFind, trivialCrosses, type Allowed, type Found } from './scan'
+import { eachFind, firstFind, TRIVIAL, trivialCrosses, type Allowed, type Found } from './scan'
+import { leadsWithCross, preferCrossHint, type Candidate } from './preferCross'
 import { sealedEdges } from './sealed'
 import { RULES } from '../rules/index'
 import { dotContinue } from '../rules/dotContinue'
@@ -25,8 +26,10 @@ const rank = (f: Found | null) => (f ? RULES.indexOf(f.rule) : Infinity)
  * `solution` (the puzzle's only solution) only moves agreeing with it are offered.
  * With `seal` (a real game, not a rule example) edges the loop can no longer use
  * count as already crossed, so hints never point at them.
+ * With `prefer: 'cross'` (hints that open by themselves) an x-first step no harder
+ * than the usual one is chosen when there is one; see preferCrossHint.
  */
-export function hintFor(p: Puzzle, marks: Mark[], solution: Mark[] | null, seal = solution !== null): Hint | null {
+export function hintFor(p: Puzzle, marks: Mark[], solution: Mark[] | null, seal = solution !== null, prefer?: 'cross'): Hint | null {
   if (isSolved(p, marks)) return null
   // With no solution to check against, a visibly broken board has no safe step.
   if (!solution && Object.values(findProblems(p, marks)).some((x) => x.length)) return null
@@ -56,8 +59,14 @@ export function hintFor(p: Puzzle, marks: Mark[], solution: Mark[] | null, seal 
     const out = followLine(p, known, h, allowed)
     return { ...out, show: { ...out.show, edges: out.show.edges.filter((e) => marks[e] !== 0) } }
   }
-  if (onRaw && rank(onRaw) <= rank(onClosed)) return step(ruleHint(p, raw, onRaw, []))
-  if (onClosed) return step(ruleHint(p, raw, onClosed, trivial, closed))
+  const make = (f: Found, onClosedBoard: boolean) => step(onClosedBoard ? ruleHint(p, raw, f, trivial, closed) : ruleHint(p, raw, f, []))
+  const pick = onRaw && rank(onRaw) <= rank(onClosed) ? { f: onRaw, onClosed: false } : onClosed ? { f: onClosed, onClosed: true } : null
+  if (pick) {
+    const normal = make(pick.f, pick.onClosed)
+    if (prefer !== 'cross' || leadsWithCross(normal)) return normal
+    const boards: [Ctx, boolean][] = trivial.length ? [[raw, false], [closed, true]] : [[raw, false]]
+    return preferCrossHint({ hint: normal, level: pick.f.rule.level, trivial: false, unlocks: false }, crossCandidates(p, known, boards, allowed, pick.f.rule.level, make))
+  }
 
   const fifty = fiftyHint(p, closed, trivial, allowed)
   if (fifty) return fifty
@@ -92,6 +101,40 @@ function ruleHint(puzzle: Puzzle, raw: Ctx, f: Found, trivial: Placement[], clos
   }
   // With prep the shortest chain is found on the closed board, which is what `f` holds.
   return { kind: 'rule', ruleId: f.rule.id, prep, moves, show, chain: f.d.chain, section: f.d.section, focus: boxOf(g, show, moves) }
+}
+
+const MAX_CANDIDATES = 40
+const sigOf = (h: RuleHint) => h.moves.map((m) => `${m.edge}:${m.mark}`).sort().join()
+
+/** Lines the rules (up to `level`) force on these marks. */
+const forcedLines = (p: Puzzle, m: Mark[], allowed: Allowed, level: number) =>
+  new Set([...eachFind(contextFor(p, m), allowed, level)].flatMap((f) => f.d.edges.filter((e) => e.mark === 1).map((e) => e.edge)))
+
+/** x-first rule hints no harder than `level`, each noting whether its marks force a new line; stops at the first that does. */
+function crossCandidates(
+  p: Puzzle,
+  known: Mark[],
+  boards: [Ctx, boolean][],
+  allowed: Allowed,
+  level: number,
+  make: (f: Found, onClosed: boolean) => RuleHint,
+): Candidate[] {
+  const before = forcedLines(p, known, allowed, level)
+  const seen = new Set<string>()
+  const out: Candidate[] = []
+  // Plain crosses count only on the player's own board: on the closed board they are already placed.
+  for (const [ctx, onClosed] of boards)
+    for (const f of eachFind(ctx, allowed, level, !onClosed)) {
+      if (!f.d.edges.some((e) => e.mark === 2)) continue
+      const hint = make(f, onClosed)
+      if (!leadsWithCross(hint) || seen.has(sigOf(hint))) continue
+      seen.add(sigOf(hint))
+      const after = withMarks(known, hintMoves(hint))
+      const unlocks = [...forcedLines(p, after, allowed, level)].some((e) => !before.has(e))
+      out.push({ hint, level: f.rule.level, trivial: TRIVIAL.has(f.rule.id), unlocks })
+      if (unlocks || out.length >= MAX_CANDIDATES) return out
+    }
+  return out
 }
 
 const MAX_FOLLOW = 40

@@ -15,8 +15,6 @@ import { useSettings } from '../settings/useSettings'
 import { Elapsed } from './Elapsed'
 import { LevelNote } from './LevelNote'
 import { useLevelNote } from './useLevelNote'
-import { useXTip } from './useXTip'
-import { XTip } from './XTip'
 import { IdleAsk } from './IdleAsk'
 import { useIdleHint } from './useIdleHint'
 import { useTimer } from './useTimer'
@@ -104,11 +102,9 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const undo = useCallback(() => (shadeMode ? shadeUndo() : (hint.close(), g.undo())), [shadeMode, shadeUndo, hint, g])
   const redo = useCallback(() => (shadeMode ? shadeRedo() : (hint.close(), g.redo())), [shadeMode, shadeRedo, hint, g])
   const result = mistakes.result
-  const xTip = useXTip(puzzle, game.marks)
-  const tipShown = xTip.open && !solved && !result?.shown && !shading.on
   // Anything open holds the wait for the pause hint.
-  const busy = solved || g.showWin || settingsOpen || confirmRestart || guideOpen || note.open || hint.state.kind !== 'closed' || shading.on || game.checkpoints.length > 0 || !!result?.shown || xTip.open
-  const idleHint = useIdleHint(puzzle, game.marks, busy, hint.show)
+  const busy = solved || g.showWin || settingsOpen || confirmRestart || guideOpen || note.open || hint.state.kind !== 'closed' || shading.on || game.checkpoints.length > 0 || !!result?.shown
+  const idleHint = useIdleHint(puzzle, game.marks, busy, hint.showAuto)
   const askShown = idleHint.asking && !busy
   // Each checkpoint also remembers the shading; Revert puts it back, Keep leaves it.
   const shadeCheckpoint = shading.checkpoint
@@ -170,7 +166,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           locked={solved}
           fitKey={fitKey}
           onTap={closing(g.tap)}
-          hint={hint.stage?.marks ?? (tipShown ? xTip.board : undefined)}
+          hint={hint.stage?.marks}
           focus={hint.focus}
           panel={hint.state.kind !== 'closed' || note.open}
           zoom={zoom}
@@ -207,8 +203,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
                 ) : null
               }
             />
-          ) : tipShown ? (
-            <XTip view={xTip.view!} onDismiss={xTip.dismiss} />
           ) : askShown ? (
             <IdleAsk onYes={idleHint.yes} onNo={idleHint.no} onNever={idleHint.never} />
           ) : shading.on ? (
@@ -221,7 +215,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           )
         }
         view={
-          tipShown || askShown ? null : (
+          askShown ? null : (
             <>
               {!solved && <ShadeToggle on={shading.on} onToggle={shading.toggle} />}
               <ViewControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />

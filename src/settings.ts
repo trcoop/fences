@@ -20,7 +20,6 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const SETTINGS_KEY = `${PREFIX}settings`
 const TUTORIAL_KEY = `${PREFIX}tutorial-seen`
-const X_TIP_KEY = `${PREFIX}x-tip-seen`
 const IDLE_HINT_KEY = `${PREFIX}idle-hint-shown`
 const AUTO_HINTS_OFF_KEY = `${PREFIX}auto-hints-off`
 
@@ -57,15 +56,11 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
 export const tutorialSeen = () => read(TUTORIAL_KEY) === '1' || loadLastPuzzle() !== null
 export const markTutorialSeen = () => void write(TUTORIAL_KEY, '1')
 
-/** The tip about x's in a real puzzle, shown at most once ever. */
-export const xTipSeen = () => read(X_TIP_KEY) === '1'
-export const markXTipSeen = () => void write(X_TIP_KEY, '1')
-
 /** The hint that opens by itself at the first long pause on the first Beginner board, at most once ever. */
 export const idleHintShown = () => read(IDLE_HINT_KEY) === '1'
 export const markIdleHintShown = () => void write(IDLE_HINT_KEY, '1')
 
-/** "Don't show me again": no automatic hints (the x tip, the pause hint and its asks), for good. */
+/** "Don't show me again": no automatic hints (the pause hint and its asks), for good. */
 export const autoHintsOff = () => read(AUTO_HINTS_OFF_KEY) === '1'
 export const turnAutoHintsOff = () => void write(AUTO_HINTS_OFF_KEY, '1')
 

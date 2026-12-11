@@ -7,7 +7,7 @@ interface Props {
 /** After a long pause on the first Beginner board, in the context line so nothing covers the board; see useIdleHint. */
 export function IdleAsk({ onYes, onNo, onNever }: Props) {
   return (
-    <div className="x-tip idle-ask" role="status">
+    <div className="idle-ask" role="status">
       <span>Would you like a hint?</span>
       <button className="is-primary" onClick={onYes}>
         Yes
