@@ -3,7 +3,7 @@ import { levelOf } from '../../engine/difficulty'
 import { findXNudge, followNudge, nudgeAt, type XNudge } from '../../engine/hints/xNudge'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import type { HintMarks } from '../board/HintLayer'
-import { markXTipSeen, xTipSeen } from '../../settings'
+import { autoHintsOff, markXTipSeen, xTipSeen } from '../../settings'
 import { wantsXTip } from '../../xTip'
 import { cachedSolution } from './solution'
 
@@ -15,7 +15,7 @@ export type XTipView =
   | { kind: 'generic' }
 
 /**
- * The one-time x tip, for a player drawing lots of lines and no x's: a short chain
+ * The one-time x tip, for a player drawing lots of lines and hardly any x's (see wantsXTip): a short chain
  * on their own board (x's that make a line forced), shown at most once ever.
  * It follows their taps, and goes when dismissed or once the chain is done and they play on.
  */
@@ -28,7 +28,7 @@ export function useXTip(puzzle: Puzzle, marks: Mark[]) {
     if (finished) return setNudge(null) // the move after "Nice!" closes it
     setNudge((n) => {
       if (n) return followNudge(puzzle, marks, n, cachedSolution(puzzle), level)
-      if (!wantsXTip(marks, xTipSeen())) return null
+      if (!wantsXTip(marks, xTipSeen(), !autoHintsOff())) return null
       markXTipSeen()
       return findXNudge(puzzle, marks, cachedSolution(puzzle), level)
     })

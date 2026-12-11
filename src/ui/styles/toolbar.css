@@ -87,6 +87,25 @@
 .tool[aria-pressed='true'] .tool-label {
   color: var(--accent);
 }
+/* Hint, while a long pause asks "Would you like a hint?": a soft, slow glow (steady with reduced motion). */
+.tool.is-glow {
+  background: var(--accent-soft);
+  color: var(--accent);
+  animation: tool-glow 2.4s ease-in-out infinite;
+}
+.tool.is-glow .tool-label {
+  color: var(--accent);
+}
+@keyframes tool-glow {
+  50% {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool.is-glow {
+    animation: none;
+  }
+}
 .tool:disabled {
   opacity: 0.3;
   cursor: default;
@@ -223,6 +242,28 @@
   height: 40px;
   font-size: 20px;
   color: var(--ink-2);
+}
+
+/* "Would you like a hint?": three short text buttons after the question. */
+.idle-ask {
+  gap: 4px;
+}
+.idle-ask span {
+  flex: 0 1 auto;
+}
+.x-tip.idle-ask button {
+  width: auto;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.x-tip.idle-ask button.is-primary {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .check-result {

@@ -7,6 +7,8 @@ interface Props {
   canUndo: boolean
   canRedo: boolean
   hintOn: boolean
+  /** A soft glow on Hint, while a long pause offers one. */
+  hintGlow?: boolean
   hintsLeft: number
   checksLeft: number
   onRestart: () => void
@@ -23,7 +25,7 @@ export function MainTools(p: Props) {
       <ToolButton label="Restart" onClick={p.onRestart} disabled={!p.canRestart}>
         <RestartIcon />
       </ToolButton>
-      <ToolButton label="Hint" onClick={p.onHint} disabled={!p.canEdit} pressed={p.hintOn} left={p.hintsLeft}>
+      <ToolButton label="Hint" onClick={p.onHint} disabled={!p.canEdit} pressed={p.hintOn} glow={p.hintGlow} left={p.hintsLeft}>
         <BulbIcon />
       </ToolButton>
       <ToolButton label="Check" onClick={p.onCheck} disabled={!p.canEdit || p.checksLeft === 0} left={p.checksLeft}>

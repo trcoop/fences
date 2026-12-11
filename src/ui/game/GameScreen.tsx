@@ -17,6 +17,8 @@ import { LevelNote } from './LevelNote'
 import { useLevelNote } from './useLevelNote'
 import { useXTip } from './useXTip'
 import { XTip } from './XTip'
+import { IdleAsk } from './IdleAsk'
+import { useIdleHint } from './useIdleHint'
 import { useTimer } from './useTimer'
 import { useRecordSolve } from './useRecordSolve'
 import { RestartSheet } from './RestartSheet'
@@ -78,7 +80,6 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   }
   const hint = { ...hints, show: aided('hint', hints.show) }
   const note = useLevelNote(puzzle.difficulty)
-  const xTip = useXTip(puzzle, game.marks)
   const [guideOpen, setGuideOpen] = useState(false)
   // Any other change to the board closes the hint, so it never explains a position that is gone.
   const closing = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
@@ -103,7 +104,12 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   const undo = useCallback(() => (shadeMode ? shadeUndo() : (hint.close(), g.undo())), [shadeMode, shadeUndo, hint, g])
   const redo = useCallback(() => (shadeMode ? shadeRedo() : (hint.close(), g.redo())), [shadeMode, shadeRedo, hint, g])
   const result = mistakes.result
+  const xTip = useXTip(puzzle, game.marks)
   const tipShown = xTip.open && !solved && !result?.shown && !shading.on
+  // Anything open holds the wait for the pause hint.
+  const busy = solved || g.showWin || settingsOpen || confirmRestart || guideOpen || note.open || hint.state.kind !== 'closed' || shading.on || game.checkpoints.length > 0 || !!result?.shown || xTip.open
+  const idleHint = useIdleHint(puzzle, game.marks, busy, hint.show)
+  const askShown = idleHint.asking && !busy
   // Each checkpoint also remembers the shading; Revert puts it back, Keep leaves it.
   const shadeCheckpoint = shading.checkpoint
   const setCheckpoint = useCallback(() => (g.checkpoint(), shadeCheckpoint()), [g, shadeCheckpoint])
@@ -203,6 +209,8 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             />
           ) : tipShown ? (
             <XTip view={xTip.view!} onDismiss={xTip.dismiss} />
+          ) : askShown ? (
+            <IdleAsk onYes={idleHint.yes} onNo={idleHint.no} onNever={idleHint.never} />
           ) : shading.on ? (
             <ShadeClear any={shading.any} onClear={shading.clearAll} />
           ) : (
@@ -213,7 +221,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
           )
         }
         view={
-          tipShown ? null : (
+          tipShown || askShown ? null : (
             <>
               {!solved && <ShadeToggle on={shading.on} onToggle={shading.toggle} />}
               <ViewControls onFit={fit} onZoomIn={zoomIn} onZoomOut={zoomOut} />
@@ -227,6 +235,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             canUndo={shadeMode ? shading.canUndo : canUndo(game)}
             canRedo={shadeMode ? shading.canRedo : canRedo(game)}
             hintOn={hint.state.kind !== 'closed'}
+            hintGlow={askShown}
             hintsLeft={allow.hintsLeft}
             checksLeft={allow.checksLeft}
             onRestart={askRestart}
