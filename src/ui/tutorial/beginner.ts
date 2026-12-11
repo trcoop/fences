@@ -2,7 +2,7 @@ import { edgeCount, edgeIndex } from '../../engine/board'
 import { parseMarks } from '../../engine/hints/examples'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { isSolved } from '../../engine/rules'
-import { ex, moveBoard, ruleBoard } from './moveBoard'
+import { chainBoard, ex, moveBoard, ruleBoard } from './moveBoard'
 import type { Step } from './types'
 
 const blank = (w: number, h: number) => new Array<Mark>(edgeCount(w, h)).fill(0)
@@ -17,8 +17,9 @@ for (const e of [1, edgeIndex(2, 2, 'h', 0, 2), edgeIndex(2, 2, 'h', 1, 2), edge
 // A line comes down to the middle dot. Until the 0's sides are crossed, it has three ways on.
 const xsMatter = ex(['..', '0.'], 'v 1,0=l v 0,1=x h 0,2=x', [1, 1], 'dot')
 
-// A line comes in from the left; crossing the 0's sides leaves one way on.
-const why = ex(['.0', '..'], 'h 0,1=l h 1,0=x v 2,0=x', [1, 1], 'dot')
+// A chain on a real 4x4 puzzle (unique solution): each move is the only Beginner move
+// there is, and it makes the next one possible, ending with a line that must go on.
+const together = ex(['131.', '...1', '1.3.', '3222'], 'h 0,4=l h 1,4=l v 0,3=l v 0,1=x', null)
 
 export const BEGINNER: Step[] = [
   {
@@ -71,9 +72,16 @@ export const BEGINNER: Step[] = [
   },
   {
     title: 'Put it together',
-    text: 'Here is why x’s help. The 0 wants no lines. Put an x on its two empty sides (tap twice). Now where can the line go? Draw it.',
-    praise: 'See? The x’s showed you where the line had to go.',
-    board: moveBoard(why, parseMarks(2, 2, 'v 1,0=x h 1,1=x v 1,1=l'), { show: { dots: [why.at] } }),
+    text: 'Now use them together. Each move makes the next one possible. Follow the glow, one move at a time.',
+    praise: 'That’s solving! Each move opened the next, until the line had only one way to go.',
+    board: chainBoard(together, [
+      { rule: 'dot-full', at: [1, 4], moves: 'v 1,3=x', say: 'This dot has 2 lines, so its last side gets an x.' },
+      { rule: 'cell-fill', at: [0, 3], moves: 'h 0,3=l', say: 'The 3 has an x now, so every other side is a line.' },
+      { rule: 'cell-done', at: [0, 2], moves: 'h 0,2=x v 0,2=x v 1,2=x', say: 'That line is the 1’s one line, so x its other sides.' },
+      { rule: 'dot-continue', at: [1, 3], moves: 'h 1,3=l', say: 'A line can’t stop, and the x’s block two ways. Only one is left.' },
+      { rule: 'cell-done', at: [1, 3], moves: 'v 2,3=x', say: 'This 2 now has its 2 lines, so x its last side.' },
+      { rule: 'dot-continue', at: [2, 4], moves: 'h 2,4=l', say: 'The bottom line hits that x. It can’t stop, so it goes on.' },
+    ]),
   },
   {
     title: 'Helpers',

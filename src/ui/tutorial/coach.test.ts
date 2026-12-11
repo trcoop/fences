@@ -49,6 +49,24 @@ describe('next move', () => {
     expect(nextMove(b, crossed, NONE, null)!.edges).toEqual([line])
   })
 
+  it('a chain: one move at a time, its caption first, and later moves wait calmly', () => {
+    const b = board('Put it together')
+    const [first, second] = b.chain!
+    const c = nextMove(b, b.start, NONE, null)!
+    expect(c.edges.sort()).toEqual(first.moves.filter((p) => p.mark === (first.moves.some((q) => q.mark === 2) ? 2 : 1)).map((p) => p.edge).sort())
+    expect(c.say.startsWith(first.say)).toBe(true)
+    expect(c.show).toEqual(first.show)
+    // A move from later in the chain, made too early.
+    const early = second.moves[0]
+    const m = set(b, [[early.edge, early.mark]])
+    expect(wrongEdges(b, m)).toEqual([early.edge])
+    expect(wrongNote(b, m)).toMatch(/^Not quite: that one comes later/)
+    // Once the first move is made, the second is next, and is fine.
+    const made = set(b, first.moves.map((p) => [p.edge, p.mark]))
+    expect(nextMove(b, made, NONE, null)!.say.startsWith(second.say)).toBe(true)
+    expect(wrongEdges(b, set(b, [...first.moves, early].map((p) => [p.edge, p.mark])))).toEqual([])
+  })
+
   it('free-form: the middle side first, then whichever was tapped, saying what comes next', () => {
     const b = board('Line, x, empty')
     const mid = edgeIndex(2, 1, 'v', 1, 0)

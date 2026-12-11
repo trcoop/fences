@@ -2,7 +2,7 @@ import { ex, parseMarks, RULE_EXAMPLES, type RuleExample } from '../../engine/hi
 import type { Placement } from '../../engine/hints/types'
 import type { Mark } from '../../engine/puzzle'
 import { ruleById, RULES } from '../../engine/rules/index'
-import type { StepBoard } from './types'
+import type { ChainLink, StepBoard } from './types'
 
 /** Done when exactly the asked-for marks have been added to the starting board. */
 export function movesDone(start: Mark[], expect: Placement[]) {
@@ -22,6 +22,26 @@ export function ruleBoard(id: string, moves: string, example = RULE_EXAMPLES[id]
   const clued = puzzle.clues.flatMap((c, i) => (c == null ? [] : [i]))
   const show = scope === 'dot' ? { dots: [at] } : { cells: clued }
   return moveBoard(example, parseMarks(puzzle.width, puzzle.height, moves), { rule: { id, at }, show })
+}
+
+/** One move of a chain: the rule, the cell or dot [x, y] it looks at, its marks (see parseMarks), and what to say. */
+export interface ChainMove {
+  rule: string
+  at: [number, number]
+  moves: string
+  say: string
+}
+
+/** A board where the player makes several rules' moves in order, each enabled by the ones before. */
+export function chainBoard(base: RuleExample, moves: ChainMove[]): StepBoard {
+  const { width: w, height: h } = base.puzzle
+  const chain: ChainLink[] = moves.map((m) => {
+    const dot = RULES.find((r) => r.id === m.rule)!.scope === 'dot'
+    const [x, y] = m.at
+    const at = dot ? y * (w + 1) + x : y * w + x
+    return { moves: parseMarks(w, h, m.moves), say: m.say, show: dot ? { dots: [at] } : { cells: [at] }, rule: { id: m.rule, at } }
+  })
+  return moveBoard(base, chain.flatMap((l) => l.moves), { chain })
 }
 
 export const ruleName = (id: string) => ruleById(id)!.name

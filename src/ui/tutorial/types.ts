@@ -9,6 +9,14 @@ export interface Seen {
   cleared: boolean
 }
 
+/** One move of a chain: the marks one rule gives, where it looks, and a short line naming it. */
+export interface ChainLink {
+  moves: Placement[]
+  say: string
+  show: HintMarks
+  rule: { id: string; at: number }
+}
+
 export interface StepBoard {
   puzzle: Puzzle
   start: Mark[]
@@ -18,6 +26,8 @@ export interface StepBoard {
   show?: HintMarks
   /** The marks the step asks for. */
   expect?: Placement[]
+  /** The same marks as moves to make in order, each enabled by the ones before (expect is all of them). */
+  chain?: ChainLink[]
   /** Only to look at: taps do nothing, and the step needs no move. */
   look?: boolean
   /** The rule that deduces them, and where. */

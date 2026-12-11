@@ -45,8 +45,8 @@ export function TutorialBoard({ step, praise, next, onDone }: Props) {
   const note = finished ? null : wrongNote(step, marks)
   const nudge = useIdle(NUDGE_MS, marks)
   const hint = useMemo(
-    () => (finished ? undefined : { ...step.show, pulse: move?.edges, pulseStrong: nudge }),
-    [finished, step.show, move?.edges.join(), nudge], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (finished ? undefined : { ...(move?.show ?? step.show), pulse: move?.edges, pulseStrong: nudge }),
+    [finished, step.show, move?.show, move?.edges.join(), nudge], // eslint-disable-line react-hooks/exhaustive-deps
   )
 
   return (

@@ -1,11 +1,15 @@
 import { edgeIndex } from '../../engine/board'
+import type { Placement } from '../../engine/hints/types'
 import type { Mark, Puzzle } from '../../engine/puzzle'
-import type { Seen, Step, StepBoard } from './types'
+import type { HintMarks } from '../board/HintLayer'
+import type { ChainLink, Seen, Step, StepBoard } from './types'
 
 /** What to do next on a step's board: the sides to point at, and a short line saying how. */
 export interface NextMove {
   edges: number[]
   say: string
+  /** Where to look for this move, if not the step's own highlights. */
+  show?: HintMarks
 }
 
 /** Next waits only for a step that asks for a move. */
@@ -13,15 +17,35 @@ export const canContinue = (step: Step, done: boolean) => done || !step.board ||
 
 const wanted = (b: StepBoard) => new Map((b.expect ?? []).map((p) => [p.edge, p.mark]))
 
-/** Sides changed from the start that the step doesn't ask for. A line on its way to an asked-for x is fine. */
+const linkDone = (l: ChainLink, marks: Mark[]) => l.moves.every((p) => marks[p.edge] === p.mark)
+
+/** A chain's first move not yet made. */
+const currentLink = (b: StepBoard, marks: Mark[]) => b.chain?.find((l) => !linkDone(l, marks))
+
+/** Sides of a chain's later moves: until the moves before them are made, they can't be known yet. */
+function laterEdges(b: StepBoard, marks: Mark[]): Set<number> {
+  const out = new Set<number>()
+  if (!b.chain) return out
+  const now = b.chain.findIndex((l) => !linkDone(l, marks))
+  if (now < 0) return out
+  for (const l of b.chain.slice(now + 1)) for (const p of l.moves) out.add(p.edge)
+  for (const p of b.chain[now].moves) out.delete(p.edge)
+  return out
+}
+
+/**
+ * Sides changed from the start that the step doesn't ask for (or, in a chain, not yet).
+ * A line on its way to an asked-for x is fine.
+ */
 export function wrongEdges(b: StepBoard, marks: Mark[]): number[] {
   if (!b.expect) return []
   const want = wanted(b)
+  const later = laterEdges(b, marks)
   const out: number[] = []
   marks.forEach((m, e) => {
     if (m === b.start[e]) return
     const w = want.get(e)
-    if (w === m || (w === 2 && m === 1)) return
+    if (!later.has(e) && (w === m || (w === 2 && m === 1))) return
     out.push(e)
   })
   return out
@@ -31,6 +55,7 @@ export function wrongEdges(b: StepBoard, marks: Mark[]): number[] {
 export function wrongNote(b: StepBoard, marks: Mark[]): string | null {
   const e = wrongEdges(b, marks)[0]
   if (e === undefined) return null
+  if (laterEdges(b, marks).has(e)) return `Not quite: that one comes later. Tap it ${marks[e] === 1 ? 'twice' : 'once'} to clear it, then try the glowing side.`
   if (wanted(b).get(e) === 1) return 'Not quite: that side wants a line. Tap it to clear the x, then once more.'
   if (b.start[e] !== 0) return `Not quite: that side was right already. Tap it ${(b.start[e] - marks[e] + 3) % 3 === 1 ? 'once' : 'twice'} more to put it back.`
   if (marks[e] === 1) return 'Not quite: no line goes there. Tap it twice to clear it, then try the glowing side.'
@@ -55,8 +80,15 @@ export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number |
     const e = last ?? middleEdge(b.puzzle)
     return { edges: [e], say: SAY_FREE[marks[e]] }
   }
-  const left = b.expect.filter((p) => marks[p.edge] !== p.mark)
+  const link = currentLink(b, marks)
+  const left = (link?.moves ?? b.expect).filter((p) => marks[p.edge] !== p.mark)
   if (!left.length) return null
+  const how = tapsFor(left, marks)
+  return link ? { ...how, say: `${link.say} ${how.say}`, show: link.show } : how
+}
+
+/** Asked-for x's before lines, so the line they force comes last. */
+function tapsFor(left: Placement[], marks: Mark[]): NextMove {
   const xs = left.filter((p) => p.mark === 2)
   const now = (xs.length ? xs : left).map((p) => p.edge)
   const many = now.length > 1
