@@ -25,17 +25,17 @@ export const MEDIUM: Step[] = [
   },
   {
     title: `${ruleName('even-ends')}: count`,
-    text: 'Crosses and the board edge wall off the outlined dots. Count the loose line ends inside: 1, 2, 3. Two belong to the line in the corner, one to the line coming in on the right.',
+    text: 'Crosses and the board edge wall off the outlined dots. Count the loose line ends inside: 1, 2, 3. Two belong to the line in the corner, one to the line coming in on the right. That is 3, an odd number.',
     board: { ...counting, look: true, show: { section: SECTION, dots: ENDS, numbers: ENDS } },
   },
   {
     title: `${ruleName('even-ends')}: ways out`,
-    text: 'Now the ways out. Four are crossed. One already has a line: it is the line that brought in end 3, so it is already counted. Only the bottom-left way out is still open.',
+    text: 'Now the ways out. Four are crossed. One already has a line: it is the line that brought in end 3, so it is already counted. Only the bottom-left way out is still open. Ends must pair up, and 3 will not, so the way out has to supply the missing one.',
     board: { ...counting, look: true, show: { section: SECTION, numbers: ENDS, reasons: WALLS } },
   },
   {
     title: ruleName('even-ends'),
-    text: 'Each end must join another end inside, or leave by the open way out. Ends join in pairs, and 3 is odd, so one end is left over. Draw the way out. (With an even count it would be an x.)',
+    text: 'Each end must join another end inside, or leave by the open way out. Ends join in pairs, and 3 is odd, so one end is left over. Draw a line out through the open way: it is the 4th end, so the ends pair up (two pairs inside, or one pair and one end leaving). With an even count you would x it instead.',
     praise: 'Yes! Odd count, so a line goes out.',
     board: { ...counting, show: { section: SECTION, numbers: ENDS } },
   },
