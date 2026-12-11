@@ -89,6 +89,12 @@
   stroke-width: 0.36;
   animation-duration: 0.95s;
 }
+.hint-pulse.is-cell {
+  stroke-width: 0.09;
+}
+.hint-pulse.is-cell.is-strong {
+  stroke-width: 0.14;
+}
 @keyframes tap-pulse {
   0%,
   100% {

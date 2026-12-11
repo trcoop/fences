@@ -1,5 +1,6 @@
 import type { Placement } from '../../engine/hints/types'
 import type { Mark, Puzzle } from '../../engine/puzzle'
+import type { Shade } from '../../engine/shading'
 import type { HintMarks } from '../board/HintLayer'
 
 /** What the player has done so far on a step's board. */
@@ -17,6 +18,22 @@ export interface ChainLink {
   rule: { id: string; at: number }
 }
 
+/** One cell to shade: inside (1) or outside (2). */
+export interface ShadeWant {
+  cell: number
+  shade: Shade
+}
+
+/** A step that uses the real shading tool (see engine/shading). */
+export interface StepShading {
+  /** Shading already on the board. */
+  start?: Shade[]
+  /** Cells to shade, in the order the step's text asks for them. */
+  want?: ShadeWant[]
+  /** Starts with taps shading cells. */
+  on?: boolean
+}
+
 export interface StepBoard {
   puzzle: Puzzle
   start: Mark[]
@@ -30,6 +47,8 @@ export interface StepBoard {
   chain?: ChainLink[]
   /** Only to look at: taps do nothing, and the step needs no move. */
   look?: boolean
+  /** Shading: the toggle shows, and the step is done only once the shading is as asked. */
+  shade?: StepShading
   /** The rule that deduces them, and where. */
   rule?: { id: string; at: number }
 }

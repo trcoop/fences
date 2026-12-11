@@ -78,6 +78,13 @@
   margin: 14px 0 4px;
   border-radius: var(--r-lg);
 }
+/* Lesson tools under the board (the shade button, where the game has it beside Fit). */
+.tut-tools {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--tap);
+}
 .tut-body > p.tut-praise {
   flex: none;
   min-height: 1.45em;

@@ -2,6 +2,7 @@ import { edgeIndex } from '../../engine/board'
 import type { Placement } from '../../engine/hints/types'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import type { HintMarks } from '../board/HintLayer'
+import { shadeCue, TO_LINES, type ShadingNow } from './shadeCoach'
 import type { ChainLink, Seen, Step, StepBoard } from './types'
 
 /** What to do next on a step's board: the sides to point at, and a short line saying how. */
@@ -10,6 +11,10 @@ export interface NextMove {
   say: string
   /** Where to look for this move, if not the step's own highlights. */
   show?: HintMarks
+  /** Cells to shade next (shading steps). */
+  cells?: number[]
+  /** The shade button should be tapped first. */
+  toggle?: boolean
 }
 
 /** Next waits only for a step that asks for a move. */
@@ -67,14 +72,24 @@ const middleEdge = (p: Puzzle) => edgeIndex(p.width, p.height, 'v', Math.floor(p
 
 const SAY_FREE = ['Tap the glowing side for a line.', 'Tap it again for an x.', 'Tap it once more to clear it.']
 
+const OFF: ShadingNow = { shades: [], on: false }
+
 /**
  * The move to point at, or null once the step is done or needs none. Wrong taps
- * come first; then the asked-for marks in the order the step lists them (as its text does).
+ * come first; then the asked-for shading, then the asked-for marks, each in the
+ * order the step lists them (as its text does). Marks need shading off first.
  */
-export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number | null): NextMove | null {
+export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number | null, shading: ShadingNow = OFF): NextMove | null {
   if (b.look) return null
+  const move = markMove(b, marks, seen, last, shading)
+  return move && shading.on && !move.cells ? { edges: [], toggle: true, say: TO_LINES } : move
+}
+
+function markMove(b: StepBoard, marks: Mark[], seen: Seen, last: number | null, shading: ShadingNow): NextMove | null {
   const wrong = wrongEdges(b, marks)
   if (wrong.length) return { edges: wrong, say: 'Tap the glowing side to undo it.' }
+  const shade = shadeCue(b, shading)
+  if (shade) return { edges: [], ...shade }
   if (!b.expect) {
     if (seen.line && seen.cross && seen.cleared) return null
     const e = last ?? middleEdge(b.puzzle)

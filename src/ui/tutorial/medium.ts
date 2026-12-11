@@ -1,5 +1,6 @@
-import { ruleBoard, ruleName } from './moveBoard'
+import { ex, moveBoard, ruleBoard, ruleName } from './moveBoard'
 import { parseMarks } from '../../engine/hints/examples'
+import { SHADE_INSIDE, SHADE_OUTSIDE, setShades, noShades } from '../../engine/shading'
 import type { Step } from './types'
 
 // The even-ends board (4x4 cells, 5 dots a row): the top-left 3x3 dots are walled off.
@@ -9,6 +10,22 @@ const SECTION = [0, 1, 2, 5, 6, 7, 10, 11, 12]
 const ENDS = [1, 5, 12]
 /** The decided ways out: four crosses and the line on the right. */
 const WALLS = parseMarks(4, 4, 'h 2,0=x h 2,1=x h 2,2=l v 1,2=x v 2,2=x').map((p) => p.edge)
+
+/*
+ * The shading board (3x3): the line on top makes the top-left square inside, x's carry
+ * that to the square on its right and the one below that, and the x on the bottom edge
+ * makes the bottom-middle square outside. Green above purple: a line between them, which
+ * only inside/outside can tell (no dot or clue touches it).
+ */
+const SHADING = ex(['...', '...', '...'], 'h 0,0=l v 1,0=x h 1,1=x h 1,3=x', null)
+/** In the order the text asks for them. */
+const SHADE_WANT = [
+  { cell: 0, shade: SHADE_INSIDE },
+  { cell: 1, shade: SHADE_INSIDE },
+  { cell: 4, shade: SHADE_INSIDE },
+  { cell: 7, shade: SHADE_OUTSIDE },
+] as const
+const SHADED = SHADE_WANT.reduce((s, w) => setShades(s, [w.cell], w.shade), noShades(9))
 
 export const MEDIUM: Step[] = [
   {
@@ -46,7 +63,23 @@ export const MEDIUM: Step[] = [
     board: { ...ruleBoard('inside-outside', 'h 1,1=x'), show: { cells: [1, 4] } },
   },
   {
+    title: 'Why shade?',
+    text: 'That step worked because you knew both squares were inside. In a real puzzle you find that out hop by hop: a line between two squares means one is inside and one is outside, an x means both are on the same side. Shading keeps track for you: green for inside, purple for outside. Then you can see the edges: green next to purple needs a line, the same colour on both sides gets an x.',
+  },
+  {
     title: 'Shade as you go',
-    text: 'In a puzzle, tap the half-filled square beside Fit. Then a tap on a cell shades it green for inside, sand for outside, or clears it. Tap the square again to go back to lines.',
+    text: 'Tap the glowing shade button to start shading. The line on top makes the top-left square inside: tap it once for green. An x keeps the side, so follow the x’s: shade the square to its right green, then the one below that. The x on the bottom edge makes the bottom-middle square outside: tap it twice for purple.',
+    praise: 'Now you can see who is inside!',
+    board: moveBoard(SHADING, [], { shade: { want: [...SHADE_WANT] } }),
+  },
+  {
+    title: 'What shading shows',
+    text: 'Look at the middle column: green sits right on top of purple. Inside next to outside always has a line between them. Tap the glowing shade button to go back to lines, then draw it.',
+    praise: 'Yes! The shading showed you the line.',
+    board: moveBoard(SHADING, parseMarks(3, 3, 'h 1,2=l'), { shade: { start: SHADED, on: true }, show: { frame: { x0: 1, y0: 1, x1: 2, y1: 3 } }, rule: { id: 'inside-outside', at: -1 } }),
+  },
+  {
+    title: 'Back to lines',
+    text: 'Shading is only for you: checks and hints never read it. In a puzzle the same half-filled square sits beside Fit (or press S). Tap it to shade, and tap it again to go back to lines. While shading, Undo and Redo work on the shading, and you can hold a square then drag to paint more.',
   },
 ]

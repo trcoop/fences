@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { edgeCount, edgeIndex } from '../../engine/board'
 import type { Mark } from '../../engine/puzzle'
+import type { Shade } from '../../engine/shading'
 import { canContinue, nextMove, wrongEdges, wrongNote } from './coach'
+import { shadeNote, shadesDone, wrongCells } from './shadeCoach'
 import { LESSONS } from './lessons'
 import type { Seen, Step, StepBoard } from './types'
 
@@ -100,6 +102,67 @@ describe('next move', () => {
     // Free-form steps are never wrong.
     const free = board('Line, x, empty')
     expect(wrongNote(free, new Array<Mark>(edgeCount(2, 1)).fill(1))).toBeNull()
+  })
+})
+
+describe('shading steps', () => {
+  const medium = (title: string) => LESSONS[2].find((s) => s.title === title)!.board!
+  const shadeStep = medium('Shade as you go')
+  const blank = (): Shade[] => new Array<Shade>(9).fill(0)
+  const shaded = (cells: [number, Shade][]) => {
+    const s = blank()
+    for (const [c, v] of cells) s[c] = v
+    return s
+  }
+  const want = shadeStep.shade!.want!
+
+  it('the shade button first, then each cell in the text’s order, then done', () => {
+    const off = nextMove(shadeStep, shadeStep.start, NONE, null, { shades: blank(), on: false })!
+    expect(off.toggle).toBe(true)
+    expect(off.say).toMatch(/shade button/)
+    let s = blank()
+    for (const w of want) {
+      const c = nextMove(shadeStep, shadeStep.start, NONE, null, { shades: s, on: true })!
+      expect(c.cells).toEqual([w.cell])
+      expect(c.say).toMatch(w.shade === 1 ? /once for green/ : /twice for purple/)
+      expect(shadesDone(shadeStep, s)).toBe(false)
+      s = shaded([...want.slice(0, want.indexOf(w) + 1).map((x): [number, Shade] => [x.cell, x.shade])])
+    }
+    expect(shadesDone(shadeStep, s)).toBe(true)
+    expect(shadeStep.done(shadeStep.start, NONE)).toBe(true)
+    expect(nextMove(shadeStep, shadeStep.start, NONE, null, { shades: s, on: true })).toBeNull()
+  })
+
+  it('green on the way to purple is fine; other shading is wrong, with a calm note', () => {
+    const purple = want.find((w) => w.shade === 2)!.cell
+    const half = shaded([[purple, 1]])
+    expect(wrongCells(shadeStep, half)).toEqual([])
+    const free = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((c) => !want.some((w) => w.cell === c))!
+    const bad = shaded([[free, 1]])
+    expect(wrongCells(shadeStep, bad)).toEqual([free])
+    expect(shadeNote(shadeStep, bad)).toMatch(/^Not quite: .*twice more to clear it/)
+    expect(nextMove(shadeStep, shadeStep.start, NONE, null, { shades: bad, on: true })!.cells).toEqual([free])
+    // Shading off: the button glows to get back to it.
+    expect(nextMove(shadeStep, shadeStep.start, NONE, null, { shades: bad, on: false })!.toggle).toBe(true)
+    const green = want.find((w) => w.shade === 1)!.cell
+    expect(shadeNote(shadeStep, shaded([[green, 2]]))).toMatch(/should be green. Tap it twice more/)
+  })
+
+  it('a line to draw while shading is on: back to lines first, then the line', () => {
+    const b = medium('What shading shows')
+    const on = { shades: b.shade!.start!, on: true }
+    const first = nextMove(b, b.start, NONE, null, on)!
+    expect(first.toggle).toBe(true)
+    expect(first.say).toMatch(/back to lines/)
+    const line = nextMove(b, b.start, NONE, null, { ...on, on: false })!
+    expect(line.edges).toEqual([b.expect![0].edge])
+    expect(line.toggle).toBeFalsy()
+  })
+
+  it('steps without shading never ask for it', () => {
+    const b = board('Make one loop')
+    expect(shadesDone(b, [])).toBe(true)
+    expect(nextMove(b, b.start, NONE, null)!.toggle).toBeFalsy()
   })
 })
 

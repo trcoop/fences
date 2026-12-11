@@ -3,7 +3,7 @@ import type { Puzzle } from '../../engine/puzzle'
 import { alignShadeCheckpoints, keepShadeCheckpoint, pushShadeCheckpoint, revertShadeCheckpoint } from '../../engine/shadeCheckpoints'
 import { emptyShadeHistory, recordShades, redoShades, undoShades, type ShadeHistory } from '../../engine/shadeHistory'
 import { cancelStroke, extendStroke, startStroke, type Stroke } from '../../engine/shadeStroke'
-import { hasShades, noShades } from '../../engine/shading'
+import { hasShades, noShades, type Shade } from '../../engine/shading'
 import { loadShading, saveShading, type SavedShading } from '../../shadeStore'
 import type { CellPainter } from '../board/painter'
 
@@ -11,11 +11,12 @@ import type { CellPainter } from '../board/painter'
  * Inside/outside shading, whether taps paint cells instead of edges, and
  * shading's own undo/redo (apart from the line history; see the design doc),
  * and a snapshot of it per open checkpoint (`level` of them). Saved with the
- * puzzle.
+ * puzzle, except on a lesson board, which starts from `lesson` and is never saved.
  */
-export function useShading(puzzle: Puzzle, level: number) {
-  const [state, setState] = useState(() => loadShading(puzzle))
-  const [on, setOn] = useState(false)
+export function useShading(puzzle: Puzzle, level: number, lesson?: { shades: Shade[]; on: boolean }) {
+  const [state, setState] = useState(() => (lesson ? { shades: lesson.shades, history: emptyShadeHistory(), checkpoints: [] } : loadShading(puzzle)))
+  const [on, setOn] = useState(!!lesson?.on)
+  const save = !lesson
   const { shades, history } = state
   // A stroke needs the shading as it is at the press, before React re-renders.
   const current = useRef(state)
@@ -28,7 +29,9 @@ export function useShading(puzzle: Puzzle, level: number) {
     setState(next)
   }, [])
 
-  useEffect(() => saveShading(puzzle.id, state), [puzzle.id, state])
+  useEffect(() => {
+    if (save) saveShading(puzzle.id, state)
+  }, [save, puzzle.id, state])
 
   // Checkpoints set, reverted or kept go through the calls below; any other
   // change to their number (line undo/redo, Restart, a save that lost some)
