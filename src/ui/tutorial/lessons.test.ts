@@ -39,6 +39,18 @@ describe('lesson boards', () => {
     expect(key(find('dot-continue').find(contextFor(b.puzzle, marks), dot)!.edges)).toEqual(key(at))
   })
 
+  it('why x’s matter: no way on is forced until the 0’s sides are crossed', () => {
+    const b = boards.find((b) => b.title === 'Why x’s matter')!
+    const { width: w, height: h } = b.puzzle
+    const crosses = b.expect!.filter((p) => p.mark === 2)
+    const dot = 1 * (w + 1) + 1
+    expect(find('dot-continue').find(contextFor(b.puzzle, b.start), dot)).toBeNull()
+    expect(key(find('cell-done').find(contextFor(b.puzzle, b.start), 2)!.edges)).toEqual(key(crosses))
+    const marks: Mark[] = b.start.slice()
+    for (const p of crosses) marks[p.edge] = p.mark
+    expect(key(find('dot-continue').find(contextFor(b.puzzle, marks), dot)!.edges)).toEqual(key(parseMarks(w, h, 'h 1,1=l')))
+  })
+
   it('50/50: a short chain on a real puzzle, and the move is the other way', () => {
     const b = boards.find((b) => b.title === '50/50')!
     expect(countSolutions(b.puzzle, 2)).toBe(1)

@@ -76,6 +76,37 @@
 .hint-assumed .ghost-x {
   stroke: var(--lv2);
 }
+/* Lessons: the side to tap next glows under a soft, slow pulse; marks stay visible through it. */
+.hint-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.26;
+  stroke-linecap: round;
+  opacity: 0.35;
+  animation: tap-pulse 1.5s ease-in-out infinite;
+}
+.hint-pulse.is-strong {
+  stroke-width: 0.36;
+  animation-duration: 0.95s;
+}
+@keyframes tap-pulse {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint-pulse {
+    animation: none !important;
+    opacity: 0.38;
+  }
+  .hint-pulse.is-strong {
+    opacity: 0.5;
+  }
+}
 @keyframes hint-pulse {
   50% {
     opacity: 0.45;

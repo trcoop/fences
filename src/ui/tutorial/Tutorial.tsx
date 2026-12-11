@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DIFFICULTY_LABEL, DIFFICULTIES } from '../../engine/difficulty'
 import { Button } from '../components/Button'
 import { RuleExample } from '../hint/RuleExample'
 import { WhyButton } from '../why/WhyButton'
+import { canContinue } from './coach'
 import { LESSONS } from './lessons'
 import { TutorialBoard } from './TutorialBoard'
 
-/** One level's short, interactive lesson. Skip is on every step. */
+/** One level's short, interactive lesson. Next waits for the step's move; Skip and Back never wait. */
 export function Tutorial({ level, onClose }: { level: number; onClose: () => void }) {
   const steps = LESSONS[level]
   const [i, setI] = useState(0)
   const step = steps[i]
   const last = i === steps.length - 1
-  const [done, setDone] = useState(false)
+  /** Steps finished once stay open to Next, even after Back. */
+  const [doneSteps, setDoneSteps] = useState<ReadonlySet<number>>(() => new Set())
+  const markDone = useCallback(() => setDoneSteps((s) => (s.has(i) ? s : new Set(s).add(i))), [i])
+  const ready = canContinue(step, doneSteps.has(i))
   const why = step.why ?? step.board?.rule?.id ?? step.example
+  const nextLabel = last ? 'Start playing' : 'Next'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -22,9 +27,9 @@ export function Tutorial({ level, onClose }: { level: number; onClose: () => voi
   }, [onClose])
 
   const next = () => {
+    if (!ready) return
     if (last) return onClose()
     setI(i + 1)
-    setDone(false)
   }
 
   return (
@@ -43,23 +48,20 @@ export function Tutorial({ level, onClose }: { level: number; onClose: () => voi
       <div className="tut-body" key={i}>
         <h2>{step.title}</h2>
         <p>{step.text}</p>
-        {step.board && <TutorialBoard step={step.board} onDone={() => setDone(true)} />}
+        {step.board && <TutorialBoard step={step.board} praise={step.praise} next={nextLabel} onDone={markDone} />}
         {step.example && <RuleExample ruleId={step.example} />}
         {why && <WhyButton ruleId={why} />}
-        <p className={`tut-praise${done ? ' is-shown' : ''}`} aria-live="polite">
-          {done ? step.praise : ' '}
-        </p>
       </div>
 
       <footer className="tut-foot">
         {i > 0 && (
-          <Button variant="ghost" onClick={() => (setI(i - 1), setDone(false))}>
+          <Button variant="ghost" onClick={() => setI(i - 1)}>
             Back
           </Button>
         )}
-        <Button variant={done || !step.board || step.board.look ? 'primary' : 'ghost'} onClick={next}>
-          {last ? 'Start playing' : 'Next'}
-        </Button>
+        <button className={`btn tut-next ${ready ? 'primary' : 'is-waiting'}`} onClick={next} disabled={!ready}>
+          {ready ? nextLabel : 'Finish the step to continue'}
+        </button>
       </footer>
     </div>
   )

@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest'
+import { edgeCount, edgeIndex } from '../../engine/board'
+import type { Mark } from '../../engine/puzzle'
+import { canContinue, nextMove, wrongEdges, wrongNote } from './coach'
+import { LESSONS } from './lessons'
+import type { Seen, Step, StepBoard } from './types'
+
+const NONE: Seen = { line: false, cross: false, cleared: false }
+const step = (title: string) => LESSONS[0].find((s) => s.title === title)!
+const board = (title: string) => step(title).board!
+const set = (b: StepBoard, edits: [number, Mark][]) => {
+  const m = b.start.slice()
+  for (const [e, v] of edits) m[e] = v
+  return m
+}
+
+describe('next move', () => {
+  it('first lesson: the gap is the target', () => {
+    const b = board('Make one loop')
+    const c = nextMove(b, b.start, NONE, null)!
+    expect(c.edges).toEqual([0])
+    expect(c.say).toMatch(/line/)
+    expect(nextMove(b, set(b, [[0, 1]]), NONE, null)).toBeNull()
+  })
+
+  it('rule boards: the marks still missing', () => {
+    const b = board('The number is full')
+    const want = b.expect!.map((p) => p.edge)
+    expect(nextMove(b, b.start, NONE, null)!.edges.sort()).toEqual(want.slice().sort())
+    const half = set(b, [[want[0], 2]])
+    expect(nextMove(b, half, NONE, null)!.edges).toEqual([want[1]])
+    expect(nextMove(b, half, NONE, null)!.say).toMatch(/twice/)
+  })
+
+  it('a line on the way to an x: once more', () => {
+    const b = board('The number is full')
+    const e = b.expect![0].edge
+    const c = nextMove(b, set(b, [[e, 1]]), NONE, e)!
+    expect(c.edges).toContain(e)
+    expect(wrongEdges(b, set(b, [[e, 1]]))).toEqual([])
+  })
+
+  it('x’s first, then the line they force', () => {
+    const b = board('Why x’s matter')
+    const xs = b.expect!.filter((p) => p.mark === 2).map((p) => p.edge)
+    const line = b.expect!.find((p) => p.mark === 1)!.edge
+    expect(nextMove(b, b.start, NONE, null)!.edges.sort()).toEqual(xs.slice().sort())
+    const crossed = set(b, xs.map((e) => [e, 2]))
+    expect(nextMove(b, crossed, NONE, null)!.edges).toEqual([line])
+  })
+
+  it('free-form: the middle side first, then whichever was tapped, saying what comes next', () => {
+    const b = board('Line, x, empty')
+    const mid = edgeIndex(2, 1, 'v', 1, 0)
+    expect(nextMove(b, b.start, NONE, null)!.edges).toEqual([mid])
+    const e = edgeIndex(2, 1, 'h', 0, 0)
+    const line = set(b, [[e, 1]])
+    expect(nextMove(b, line, { ...NONE, line: true }, e)).toMatchObject({ edges: [e], say: expect.stringMatching(/x/) })
+    const x = set(b, [[e, 2]])
+    expect(nextMove(b, x, { ...NONE, line: true, cross: true }, e)!.say).toMatch(/clear/)
+    expect(nextMove(b, b.start, { line: true, cross: true, cleared: true }, e)).toBeNull()
+  })
+
+  it('look-only boards have no move', () => {
+    const look = LESSONS[2].find((s) => s.board?.look)!.board!
+    expect(nextMove(look, look.start, NONE, null)).toBeNull()
+  })
+
+  it('a wrong tap: point at it, and say how to undo it calmly', () => {
+    const b = board('Make one loop')
+    const other = b.start.findIndex((m, e) => m === 0 && e !== 0)
+    const m = set(b, [[other, 1]])
+    expect(wrongEdges(b, m)).toEqual([other])
+    expect(nextMove(b, m, NONE, other)!.edges).toEqual([other])
+    expect(wrongNote(b, m)).toMatch(/^Not quite/)
+    expect(wrongNote(b, b.start)).toBeNull()
+    // An x where a line belongs.
+    expect(wrongNote(b, set(b, [[0, 2]]))).toMatch(/line/)
+    // A side that was a line from the start: put it back.
+    expect(wrongNote(b, set(b, [[1, 2]]))).toMatch(/twice more to put it back/)
+    expect(wrongNote(b, set(b, [[1, 0]]))).toMatch(/once more/)
+    // Free-form steps are never wrong.
+    const free = board('Line, x, empty')
+    expect(wrongNote(free, new Array<Mark>(edgeCount(2, 1)).fill(1))).toBeNull()
+  })
+})
+
+describe('gating Next', () => {
+  const look: Step = { title: '', text: '', board: { ...board('Make one loop'), look: true } }
+  it('a step with a move waits for it; others never wait', () => {
+    expect(canContinue(step('Make one loop'), false)).toBe(false)
+    expect(canContinue(step('Make one loop'), true)).toBe(true)
+    expect(canContinue(step('Helpers'), false)).toBe(true)
+    expect(canContinue(look, false)).toBe(true)
+  })
+})

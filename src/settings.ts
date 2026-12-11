@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const SETTINGS_KEY = `${PREFIX}settings`
 const TUTORIAL_KEY = `${PREFIX}tutorial-seen`
+const X_TIP_KEY = `${PREFIX}x-tip-seen`
 
 export function loadSettings(): Settings {
   const out = { ...DEFAULT_SETTINGS }
@@ -53,6 +54,10 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
 /** Seen, or not a first visit (someone who has already played doesn't need it pushed on them). */
 export const tutorialSeen = () => read(TUTORIAL_KEY) === '1' || loadLastPuzzle() !== null
 export const markTutorialSeen = () => void write(TUTORIAL_KEY, '1')
+
+/** The tip about x's in a real puzzle, shown at most once ever. */
+export const xTipSeen = () => read(X_TIP_KEY) === '1'
+export const markXTipSeen = () => void write(X_TIP_KEY, '1')
 
 /** For tests. */
 export const resetSettingsCache = () => void (current = null)

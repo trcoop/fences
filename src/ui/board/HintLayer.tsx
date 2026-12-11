@@ -23,6 +23,9 @@ export interface HintMarks {
   ghosts?: Placement[]
   /** Assumed marks in a 50/50 (drawn in their own colour). */
   assumed?: Placement[]
+  /** Sides to tap next (lessons): a soft glow, stronger when `pulseStrong`. */
+  pulse?: number[]
+  pulseStrong?: boolean
   /** What breaks at the end of a 50/50. */
   bad?: { cells: number[]; dots: number[]; edges: number[] }
 }
@@ -64,7 +67,7 @@ function Ghosts({ w, h, list, cls }: { w: number; h: number; list: Placement[]; 
 
 /** Highlights for a hint: never takes a touch, so the board stays playable under it. */
 export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h: number; marks: HintMarks }) {
-  const { frame, section, cells = [], dots = [], numbers = [], trail = [], reasons = [], ghosts = [], assumed = [], bad } = marks
+  const { frame, section, cells = [], dots = [], numbers = [], trail = [], reasons = [], ghosts = [], assumed = [], bad, pulse = [], pulseStrong } = marks
   const pad = 0.32
   return (
     <g className="hint-layer" aria-hidden="true">
@@ -86,6 +89,7 @@ export const HintLayer = memo(function HintLayer({ w, h, marks }: { w: number; h
         <path className="hint-trail" d={'M' + trail.map((d) => `${d % (w + 1)} ${Math.floor(d / (w + 1))}`).join('L')} />
       )}
       {reasons.length > 0 && <path className="hint-reason" d={segs(w, h, reasons)} />}
+      {pulse.length > 0 && <path className={`hint-pulse${pulseStrong ? ' is-strong' : ''}`} d={segs(w, h, pulse)} />}
       {dots.map((d) => (
         <circle key={`d${d}`} className="hint-dot" cx={d % (w + 1)} cy={Math.floor(d / (w + 1))} r={0.2} />
       ))}

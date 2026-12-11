@@ -1,0 +1,66 @@
+import { edgeIndex } from '../../engine/board'
+import type { Mark, Puzzle } from '../../engine/puzzle'
+import type { Seen, Step, StepBoard } from './types'
+
+/** What to do next on a step's board: the sides to point at, and a short line saying how. */
+export interface NextMove {
+  edges: number[]
+  say: string
+}
+
+/** Next waits only for a step that asks for a move. */
+export const canContinue = (step: Step, done: boolean) => done || !step.board || !!step.board.look
+
+const wanted = (b: StepBoard) => new Map((b.expect ?? []).map((p) => [p.edge, p.mark]))
+
+/** Sides changed from the start that the step doesn't ask for. A line on its way to an asked-for x is fine. */
+export function wrongEdges(b: StepBoard, marks: Mark[]): number[] {
+  if (!b.expect) return []
+  const want = wanted(b)
+  const out: number[] = []
+  marks.forEach((m, e) => {
+    if (m === b.start[e]) return
+    const w = want.get(e)
+    if (w === m || (w === 2 && m === 1)) return
+    out.push(e)
+  })
+  return out
+}
+
+/** A calm word after a wrong tap: what it was, and how to undo it. */
+export function wrongNote(b: StepBoard, marks: Mark[]): string | null {
+  const e = wrongEdges(b, marks)[0]
+  if (e === undefined) return null
+  if (wanted(b).get(e) === 1) return 'Not quite: that side wants a line. Tap it to clear the x, then once more.'
+  if (b.start[e] !== 0) return `Not quite: that side was right already. Tap it ${(b.start[e] - marks[e] + 3) % 3 === 1 ? 'once' : 'twice'} more to put it back.`
+  if (marks[e] === 1) return 'Not quite: no line goes there. Tap it twice to clear it, then try the glowing side.'
+  return 'Not quite: that x isn’t needed. Tap it once to clear it.'
+}
+
+/** A side in the middle of the board: the first one to try on a free-form step. */
+const middleEdge = (p: Puzzle) => edgeIndex(p.width, p.height, 'v', Math.floor(p.width / 2), Math.floor((p.height - 1) / 2))
+
+const SAY_FREE = ['Tap the glowing side for a line.', 'Tap it again for an x.', 'Tap it once more to clear it.']
+
+/**
+ * The move to point at, or null once the step is done or needs none. Wrong taps
+ * come first; then asked-for x's before lines, so the line they force comes last.
+ */
+export function nextMove(b: StepBoard, marks: Mark[], seen: Seen, last: number | null): NextMove | null {
+  if (b.look) return null
+  const wrong = wrongEdges(b, marks)
+  if (wrong.length) return { edges: wrong, say: 'Tap the glowing side to undo it.' }
+  if (!b.expect) {
+    if (seen.line && seen.cross && seen.cleared) return null
+    const e = last ?? middleEdge(b.puzzle)
+    return { edges: [e], say: SAY_FREE[marks[e]] }
+  }
+  const left = b.expect.filter((p) => marks[p.edge] !== p.mark)
+  if (!left.length) return null
+  const xs = left.filter((p) => p.mark === 2)
+  const now = (xs.length ? xs : left).map((p) => p.edge)
+  const many = now.length > 1
+  if (!xs.length) return { edges: now, say: many ? 'Tap each glowing side for a line.' : 'Tap the glowing side for a line.' }
+  if (now.every((e) => marks[e] === 1)) return { edges: now, say: many ? 'Tap each once more for an x.' : 'Tap it once more for an x.' }
+  return { edges: now, say: many ? 'Tap each glowing side twice for an x.' : 'Tap the glowing side twice for an x.' }
+}
