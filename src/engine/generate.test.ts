@@ -6,16 +6,15 @@ import { countSolutions, solve } from './solve'
 import { solveWith } from './solver'
 import { rng } from './random'
 import { randomRegion, regionClues } from './loop'
-import { BARE_LIMIT, bareWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
+import { mostInWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
 import type { Puzzle } from './puzzle'
 
-/** Checks a puzzle keeps the empty-area limits: no group of 0s over 3 with every clue given, at most 5 blank-or-0 cells in any 3 × 3. */
+/** Checks a puzzle keeps the empty-area limit: no group of 0s over 3 with every clue given, so the loop runs through every part of the board. */
 export function expectNoLargeGaps(p: Puzzle) {
   const { width: w, height: h } = p
   const r = solveWith(p, allowance('expert', w * h))
   expect(r.solved).toBe(true)
   expect(untouchedCluster(w, h, r.marks)).toBeLessThanOrEqual(ZERO_CLUSTER_LIMIT)
-  expect(bareWindow(p)).toBeLessThanOrEqual(BARE_LIMIT)
 }
 
 describe('generate', () => {
@@ -39,6 +38,13 @@ describe('generate', () => {
     it(`keeps the empty-area limits: ${d} ${n}x${n}`, () => {
       expectNoLargeGaps(generate({ width: n, height: n, difficulty: d, seed }))
     })
+
+  it('allows blank patches where the loop passes', () => {
+    // Blanks are not limited: a hard board may leave a 3 × 3 with only a clue or two.
+    const p = generate({ width: 20, height: 20, difficulty: 'hard', seed: 2 })
+    expect(mostInWindow(20, 20, 3, (c) => p.clues[c] == null)).toBeGreaterThan(6)
+    expectNoLargeGaps(p)
+  })
 
   it('rejects sizes out of range', () => {
     for (const [w, h] of [[4, 10], [10, 51], [0, 0], [5.5, 6], [NaN, 8]])

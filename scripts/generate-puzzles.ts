@@ -3,13 +3,13 @@
  * generator, so each one is graded at its level. A puzzle whose clues change
  * gets a new id (so saved marks never land on different clues), and the one it
  * replaces moves to src/retiredPuzzles.ts, so progress on it is kept.
- * A built-in that still grades at its level within the empty-area limits is
- * kept as it is; only the others are made again.
+ * A built-in that still grades at its level (Hard: with enough chains) and has
+ * no area the loop never reaches is kept as it is; only the others are made again.
  * Run: npm run gen:puzzles
  */
 import { writeFileSync } from 'node:fs'
 import { allowance, minChains, type Difficulty } from '../src/engine/difficulty'
-import { BARE_LIMIT, bareWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from '../src/engine/emptiness'
+import { untouchedCluster, ZERO_CLUSTER_LIMIT } from '../src/engine/emptiness'
 import { generate } from '../src/engine/generate'
 import { difficultyOf } from '../src/engine/grade'
 import type { Puzzle } from '../src/engine/puzzle'
@@ -62,7 +62,7 @@ const problem = (p: Puzzle, d: Difficulty) => {
   const got = r.solved ? difficultyOf(r, w * h) : null
   if (got !== d) return `graded ${got}`
   if (d === 'hard' && r.chains < minChains(w * h)) return 'has too few chains'
-  if (untouchedCluster(w, h, r.marks) > ZERO_CLUSTER_LIMIT || bareWindow(p) > BARE_LIMIT) return 'has a large empty area'
+  if (untouchedCluster(w, h, r.marks) > ZERO_CLUSTER_LIMIT) return 'has an area the loop never reaches'
   return null
 }
 

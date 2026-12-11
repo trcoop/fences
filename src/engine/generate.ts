@@ -1,7 +1,7 @@
 import { allowance, levelOf, minChains, type Allowance, type Difficulty } from './difficulty'
 import { difficultyOf } from './grade'
 import { contextFor } from './context'
-import { BARE_LIMIT, BARE_WINDOW, bareAround, mostInWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
+import { untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
 import { getGrid } from './grid'
 import { randomRegion, regionClues, regionMarks } from './loop'
 import type { Mark, Puzzle } from './puzzle'
@@ -33,9 +33,9 @@ export class GenerateError extends Error {}
  * Makes a puzzle with exactly one solution that needs the requested level of
  * logic, not less: draw a random loop, give every clue, then remove clues while
  * the human-style solver can still finish using only that level's rules and
- * 50/50 limits. The loop passes near every cell (no group of 0s over 3), and
- * every 3 × 3 window keeps at least 4 clues other than 0 (see emptiness.ts).
- * Seeded and deterministic.
+ * 50/50 limits. The loop passes near every cell (no group of 0s over 3, see
+ * emptiness.ts); blanks are allowed anywhere, since the loop still runs
+ * through them. Seeded and deterministic.
  */
 export function generate(o: GenerateOptions): Puzzle {
   const { width: w, height: h, difficulty } = o
@@ -50,8 +50,6 @@ export function generate(o: GenerateOptions): Puzzle {
     const sol = regionMarks(w, h, inside)
     if (untouchedCluster(w, h, sol) > ZERO_CLUSTER_LIMIT) continue
     const clues: (number | null)[] = regionClues(w, h, inside)
-    // Removal never adds bare cells, so a window already over the limit with every clue can't be fixed.
-    if (mostInWindow(w, h, BARE_WINDOW, (c) => clues[c] === 0) > BARE_LIMIT) continue
     const p: Puzzle = { id: `g-${w}x${h}-${difficulty}-${o.seed >>> 0}`, width: w, height: h, clues, difficulty }
     if (!solveWith(p, allow).solved) continue
     reduce(p, allow, sol, r, (fraction) => o.onProgress?.({ fraction, attempt }))
@@ -65,9 +63,7 @@ export function generate(o: GenerateOptions): Puzzle {
 }
 
 /**
- * Removes clues, in random order, while the puzzle stays solvable within `allow`
- * and no 3 × 3 window gets more than BARE_LIMIT cells that are blank or 0
- * (see emptiness.ts).
+ * Removes clues, in random order, while the puzzle stays solvable within `allow`.
  * Each removal is first checked quickly on a window around the clue with the
  * rest of the board known; a clue that fails there stays. Removals are then
  * confirmed on the whole board in batches; a failing batch is split in half
@@ -117,7 +113,7 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   const order = shuffle([...Array(total).keys()], r)
   order.forEach((c, i) => {
     clues[c] = null
-    if (!bareAround(w, h, c, clues) && windowSolves(c)) {
+    if (windowSolves(c)) {
       unverified.push(c)
       if (unverified.length >= batchSize) verify()
     } else clues[c] = saved[c]

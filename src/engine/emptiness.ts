@@ -1,21 +1,13 @@
 import { getGrid } from './grid'
-import type { Puzzle } from './puzzle'
 
 /**
- * Limits on empty areas, so a big board doesn't play like a small one with
- * spare room:
- * - untouched cluster: cells the loop never touches (clue 0 with every clue
- *   given) that join along sides, at most ZERO_CLUSTER_LIMIT in one group;
- * - bare window: cells that tell the player little (no clue, or a 0) in any
- *   3 × 3 window, at most BARE_LIMIT, so every 3 × 3 patch keeps a few real
- *   clues and no blank or 0 blob of any shape forms.
+ * Limit on empty areas, so a big board doesn't play like a small one with
+ * spare room: cells the loop never touches (clue 0 with every clue given) that
+ * join along sides, at most ZERO_CLUSTER_LIMIT in one group, so the loop runs
+ * through every part of the board and no 3 × 3 is all 0s. Blank cells are not
+ * limited: where the loop passes they still have to be worked out.
  */
 export const ZERO_CLUSTER_LIMIT = 3
-export const BARE_WINDOW = 3
-export const BARE_LIMIT = 5
-
-/** A cell that tells the player little: no clue, or a 0. */
-export const isBare = (clue: number | null | undefined) => clue == null || clue === 0
 
 /** The most cells for which `empty` holds in any k × k window of the board. */
 export function mostInWindow(w: number, h: number, k: number, empty: (cell: number) => boolean): number {
@@ -29,23 +21,6 @@ export function mostInWindow(w: number, h: number, k: number, empty: (cell: numb
     for (let x = k; x <= w; x++)
       best = Math.max(best, sum[y * (w + 1) + x] - sum[(y - k) * (w + 1) + x] - sum[y * (w + 1) + x - k] + sum[(y - k) * (w + 1) + x - k])
   return best
-}
-
-/** The most bare cells (no clue, or 0) in any 3 × 3 window. */
-export function bareWindow(p: Puzzle): number {
-  return mostInWindow(p.width, p.height, BARE_WINDOW, (c) => isBare(p.clues[c]))
-}
-
-/** Whether some 3 × 3 window holding cell c has more than BARE_LIMIT bare cells. */
-export function bareAround(w: number, h: number, c: number, clues: ArrayLike<number | null>): boolean {
-  const k = BARE_WINDOW, cx = c % w, cy = Math.floor(c / w)
-  for (let y0 = Math.max(0, cy - k + 1); y0 <= Math.min(cy, h - k); y0++)
-    for (let x0 = Math.max(0, cx - k + 1); x0 <= Math.min(cx, w - k); x0++) {
-      let n = 0
-      for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) if (isBare(clues[y * w + x])) n++
-      if (n > BARE_LIMIT) return true
-    }
-  return false
 }
 
 /** The size of the largest side-joined group of cells for which `pick` holds. */

@@ -1,8 +1,9 @@
 /**
  * How open generated boards are: share of cells whose full clue is 0, the
  * largest side-joined group of 0s (all clues given), and in the finished
- * puzzle the largest group of uninformative cells (blank or 0) and the most of
- * them in any 3 × 3 window. Also timings. Built-ins are measured too.
+ * puzzle the largest group of blank cells and the most of them in any 3 × 3
+ * window (blanks are allowed; the loop still runs through them). Also timings.
+ * Built-ins are measured too.
  * Run: npx tsx scripts/quality.ts [sizes=10,20,30] [seeds=3] [levels=easy,hard,expert]
  */
 import { allowance, type Difficulty } from '../src/engine/difficulty'
@@ -28,7 +29,7 @@ function stats(p: Puzzle) {
     return n
   }
   const zeros = [...Array(w * h).keys()].filter((c) => full(c) === 0).length
-  const bare = (c: number) => p.clues[c] == null || p.clues[c] === 0
+  const bare = (c: number) => p.clues[c] == null
   return {
     zeroPct: (100 * zeros) / (w * h),
     zeroCluster: largestCluster(w, h, (c) => full(c) === 0),
@@ -38,7 +39,7 @@ function stats(p: Puzzle) {
 }
 
 const fmt = (s: ReturnType<typeof stats>) =>
-  `zeros ${s.zeroPct.toFixed(1)}% zeroCluster ${s.zeroCluster} bareCluster ${s.bareCluster} bare3x3 ${s.bareWindow}`
+  `zeros ${s.zeroPct.toFixed(1)}% zeroCluster ${s.zeroCluster} blankCluster ${s.bareCluster} blank3x3 ${s.bareWindow}`
 
 for (const n of sizes)
   for (const difficulty of levels) {
@@ -59,7 +60,7 @@ for (const n of sizes)
     console.log(
       `${n}x${n} ${difficulty.padEnd(8)} time avg ${(times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(2)}s max ${(Math.max(...times) / 1000).toFixed(2)}s | ` +
         `zeros ${avg((s) => s.zeroPct).toFixed(1)}% zeroCluster avg ${avg((s) => s.zeroCluster).toFixed(1)} max ${max((s) => s.zeroCluster)} | ` +
-        `bareCluster avg ${avg((s) => s.bareCluster).toFixed(1)} max ${max((s) => s.bareCluster)} | bare3x3 max ${max((s) => s.bareWindow)}`,
+        `blankCluster avg ${avg((s) => s.bareCluster).toFixed(1)} max ${max((s) => s.bareCluster)} | blank3x3 max ${max((s) => s.bareWindow)}`,
     )
   }
 

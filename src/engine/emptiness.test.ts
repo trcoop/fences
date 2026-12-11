@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BARE_LIMIT, bareAround, bareWindow, largestCluster, mostInWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
+import { largestCluster, mostInWindow, untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
 import { regionMarks } from './loop'
 import type { Puzzle } from './puzzle'
 
@@ -17,29 +17,6 @@ describe('mostInWindow', () => {
     expect(mostInWindow(5, 4, 2, (c) => p.clues[c] == null)).toBe(4)
     expect(mostInWindow(5, 4, 3, (c) => p.clues[c] == null)).toBe(7)
     expect(mostInWindow(5, 4, 4, (c) => p.clues[c] == null)).toBe(9)
-  })
-})
-
-describe('bare window', () => {
-  it('allows at most 5 blank-or-0 cells in any 3 × 3 window', () => {
-    expect(BARE_LIMIT).toBe(5)
-  })
-
-  it('counts 0s as bare, like blanks', () => {
-    // Four blanks and two 0s: six bare cells, though only four lack a clue.
-    const p = board(['11111', '1.0.1', '1..01', '11111', '11111'])
-    expect(bareWindow(p)).toBe(6)
-    expect(bareAround(5, 5, 1 * 5 + 1, p.clues)).toBe(true)
-    // The same with the 0s as 2s is fine.
-    const q = board(['11111', '1.2.1', '1..21', '11111', '11111'])
-    expect(bareWindow(q)).toBe(4)
-    expect(bareAround(5, 5, 1 * 5 + 1, q.clues)).toBe(false)
-  })
-
-  it('only looks at windows holding the cell', () => {
-    const p = board(['.......', '.......', '.......', '1111111', '1111111', '1111111', '1111111'])
-    expect(bareAround(7, 7, 6 * 7 + 6, p.clues)).toBe(false)
-    expect(bareAround(7, 7, 0, p.clues)).toBe(true)
   })
 })
 
