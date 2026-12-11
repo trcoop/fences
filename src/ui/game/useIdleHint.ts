@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { autoHintsOff, idleHintShown, markIdleHintShown, turnAutoHintsOff } from '../../settings'
-import { loadStats } from '../../stats'
 import { firstBeginnerBoard, idleAction, idleDelay } from '../../idleHint'
 import { useIdleFor } from '../useIdleFor'
 
@@ -15,7 +14,7 @@ export function useIdleHint(puzzle: Puzzle, marks: Mark[], busy: boolean, showHi
   const [asking, setAsking] = useState(false)
   const [asks, setAsks] = useState(0)
   const [off, setOff] = useState(autoHintsOff)
-  const firstBoard = useMemo(() => firstBeginnerBoard(puzzle.difficulty, loadStats().solved.beginner), [puzzle.difficulty])
+  const firstBoard = useMemo(() => firstBeginnerBoard(puzzle.id), [puzzle.id])
   const action = idleAction({ auto: !off, shown: idleHintShown(), firstBoard, asks })
   const idle = useIdleFor(idleDelay(asks), marks, action !== null && !asking && !busy)
 

@@ -13,11 +13,10 @@ beforeEach(() => {
 })
 
 describe('pause hint', () => {
-  it('pauses count only on the first Beginner board', () => {
-    expect(firstBeginnerBoard('beginner', 0)).toBe(true)
-    expect(firstBeginnerBoard('beginner', 1)).toBe(false)
-    expect(firstBeginnerBoard('easy', 0)).toBe(false)
-    expect(firstBeginnerBoard(undefined, 0)).toBe(false)
+  it('pauses count only on the starter board', () => {
+    expect(firstBeginnerBoard('b-beginner-5x5-10qgkrx')).toBe(true)
+    expect(firstBeginnerBoard('b-easy-10x10-x')).toBe(false)
+    expect(firstBeginnerBoard(undefined)).toBe(false)
     expect(idleAction({ auto: true, shown: false, firstBoard: false, asks: 0 })).toBe(null)
   })
 

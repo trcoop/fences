@@ -1,4 +1,4 @@
-import type { Difficulty } from './engine/difficulty'
+import { PUZZLES } from './engine/puzzles'
 
 /** The first long pause on the first Beginner board opens the hint by itself. */
 export const IDLE_TIP_MS = 40_000
@@ -7,8 +7,8 @@ export const ASK_GAP_MS = 75_000
 /** At most this many "Would you like a hint?" asks on one puzzle. */
 export const MAX_ASKS = 4
 
-/** The player's first Beginner board: a Beginner puzzle while no Beginner puzzle is solved yet. */
-export const firstBeginnerBoard = (difficulty: Difficulty | undefined, beginnerSolved: number) => difficulty === 'beginner' && beginnerSolved === 0
+/** The starter board: the first built-in Beginner puzzle, always, whoever is playing. */
+export const firstBeginnerBoard = (id: string | undefined) => id !== undefined && id === PUZZLES.find((p) => p.difficulty === 'beginner')?.id
 
 export interface IdleState {
   /** Automatic hints on ("Don't show me again" turns them off for good). */
