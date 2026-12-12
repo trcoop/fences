@@ -1,3 +1,5 @@
+import { ProgressBar } from './ProgressBar'
+import { useSolutionLines } from './useSolutionLines'
 import { useCallback, useEffect, useState } from 'react'
 import { canRedo, canUndo, lockState, restart as restartGame } from '../../engine/history'
 import type { Puzzle } from '../../engine/puzzle'
@@ -115,6 +117,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
   useShortcuts({ undo, redo, fit, zoomIn, zoomOut, back: result?.shown ? mistakes.dismiss : hint.state.kind === 'closed' ? onBack : hint.close, checkpoint, check: mistakes.check, restart: askRestart, hint: toggleHint, shade: shading.toggle })
 
   const lines = countLines(game.marks)
+  const loopLines = useSolutionLines(puzzle)
   const level = game.checkpoints.length
   const lockAt = lockState(game)
   const awayFromLock = lockAt === 'past'
@@ -135,7 +138,7 @@ export function GameScreen({ puzzle, next, onBack, onOpen, onLesson }: Props) {
             <>
               {puzzle.width} × {puzzle.height}
               <span className="sep">·</span>
-              {solved ? 'Solved' : `${lines} ${lines === 1 ? 'line' : 'lines'}`}
+              {solved ? 'Solved' : loopLines ? <ProgressBar lines={lines} total={loopLines} /> : `${lines} ${lines === 1 ? 'line' : 'lines'}`}
               <Elapsed read={timer.read} />
             </>
           )
