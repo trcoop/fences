@@ -82,20 +82,19 @@
   font-weight: 650;
 }
 
-/* Lines drawn out of the loop's length, in the title bar. */
+/* Lines drawn out of the loop's length, in the title bar: a visible track, filled from the left. */
 .progress {
   display: inline-block;
-  width: 56px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--fill);
+  width: 88px;
+  height: 7px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink-2, #666) 28%, transparent);
   vertical-align: middle;
   overflow: hidden;
 }
 .progress-fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
   background: var(--accent, currentColor);
   transition: width 0.25s ease;
 }
