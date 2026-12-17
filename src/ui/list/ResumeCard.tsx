@@ -1,6 +1,7 @@
 import type { Mark, Puzzle } from '../../engine/puzzle'
 import { ChevronIcon } from '../components/icons'
 import { puzzleName, puzzleSize } from '../meta'
+import { StatusChip } from './StatusChip'
 import { Thumb } from './Thumb'
 
 export function ResumeCard({ puzzle, marks, onOpen }: { puzzle: Puzzle; marks: Mark[]; onOpen: (id: string) => void }) {
@@ -13,6 +14,7 @@ export function ResumeCard({ puzzle, marks, onOpen }: { puzzle: Puzzle; marks: M
           {puzzleName(puzzle)} {puzzleSize(puzzle)}
         </strong>
       </span>
+      <StatusChip status="progress" puzzle={puzzle} marks={marks} />
       <ChevronIcon />
     </button>
   )

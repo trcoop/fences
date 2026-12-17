@@ -97,6 +97,12 @@
 .resume .thumb-lines {
   stroke: currentColor;
 }
+.resume .loop-progress {
+  background: color-mix(in srgb, var(--accent-ink) 30%, transparent);
+}
+.resume .loop-progress-fill {
+  background: var(--accent-ink);
+}
 .resume-text {
   flex: 1;
   display: flex;

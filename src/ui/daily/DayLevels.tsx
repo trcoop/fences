@@ -54,7 +54,7 @@ export function DayLevels({ date, today, levels, making, failed, queued, onBack,
                     {spec.size} × {spec.size}
                   </small>
                 </span>
-                {busy ? <span className="chip">Making…</span> : failed === id ? <span className="chip">Try again</span> : <StatusChip status={l.status} />}
+                {busy ? <span className="chip">Making…</span> : failed === id ? <span className="chip">Try again</span> : <StatusChip status={l.status} puzzle={l.puzzle} marks={l.marks} />}
               </button>
             </li>
           )

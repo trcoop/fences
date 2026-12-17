@@ -2,8 +2,6 @@ import type { Mark, Puzzle } from '../../engine/puzzle'
 import type { Status } from '../../progress'
 import { TrashIcon } from '../components/icons'
 import { puzzleName, puzzleSize } from '../meta'
-import { countLines } from '../../progress'
-import { useSolutionLines } from '../game/useSolutionLines'
 import { StatusChip } from './StatusChip'
 import { Thumb } from './Thumb'
 
@@ -19,7 +17,6 @@ interface Props {
 }
 
 export function PuzzleCard({ puzzle, marks, status, onOpen, showLevel = false, onDelete }: Props) {
-  const total = useSolutionLines(puzzle)
   const name = `${puzzleName(puzzle)} ${puzzleSize(puzzle)}`
   return (
     <div className="card-wrap">
@@ -29,7 +26,7 @@ export function PuzzleCard({ puzzle, marks, status, onOpen, showLevel = false, o
           <strong>{puzzleSize(puzzle)}</strong>
           {showLevel && <small>{puzzleName(puzzle)}</small>}
         </span>
-        <StatusChip status={status} bar={status === 'progress' && total ? { lines: countLines(marks), total } : undefined} />
+        <StatusChip status={status} puzzle={puzzle} marks={marks} />
       </button>
       {onDelete && (
         <button className="card-delete" aria-label={`Delete ${name}`} onClick={() => onDelete(puzzle)}>
