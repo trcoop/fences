@@ -83,7 +83,7 @@
 }
 
 /* Lines drawn out of the loop's length, in the title bar: a visible track, filled from the left. */
-.progress {
+.loop-progress {
   display: inline-block;
   width: 88px;
   height: 7px;
@@ -92,7 +92,7 @@
   vertical-align: middle;
   overflow: hidden;
 }
-.progress-fill {
+.loop-progress-fill {
   display: block;
   height: 100%;
   background: var(--accent, currentColor);
