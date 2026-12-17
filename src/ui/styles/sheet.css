@@ -1,5 +1,17 @@
 /* ---------- Sheet ---------- */
 
+/* While a modal sheet is open, swiping scrolls only the sheet, never the screen behind it. */
+html[data-sheets] .list,
+html[data-sheets] .game {
+  overflow: hidden;
+}
+.sheet-backdrop {
+  touch-action: none;
+}
+.sheet-card {
+  overscroll-behavior: contain;
+}
+
 .sheet {
   position: fixed;
   inset: auto 0 0 0;
