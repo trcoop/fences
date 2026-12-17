@@ -235,3 +235,13 @@ p {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* On a phone, or the Home Screen app, scrolling shows no scroll bar, like a native app. Mouse and trackpad browsers keep theirs. */
+@media (pointer: coarse), (display-mode: standalone) and (max-width: 700px) {
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
