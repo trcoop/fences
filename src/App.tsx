@@ -1,4 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { PUZZLES } from './engine/puzzles'
 import { generatedPuzzles, subscribeGenerated } from './library'
 import { levelOf } from './engine/difficulty'
@@ -13,6 +13,7 @@ import { useDaily } from './ui/daily/useDaily'
 import { seedStatsFrom } from './statsSeed'
 import { recordVisit } from './stats'
 import { dateKey } from './engine/daily'
+import { useToday } from './ui/useToday'
 import { useSharedLink } from './ui/share/useSharedLink'
 
 export function App() {
@@ -22,6 +23,9 @@ export function App() {
   // Once per device: count what was solved before stats existed.
   const known = [...PUZZLES, ...daily.puzzles, ...daily.past, ...generated]
   useState(() => (seedStatsFrom(known), recordVisit(dateKey(new Date()))))
+  // Coming back to the app on a later day counts that day too.
+  const today = useToday()
+  useMemo(() => recordVisit(today), [today])
   const shared = useSharedLink(route, known)
   // The Beginner lesson opens by itself on a first visit; unlocked lessons are replayable.
   const [lesson, setLesson] = useState<number | null>(() => (tutorialSeen() ? null : 0))
