@@ -122,7 +122,8 @@ export function useBoardGestures({ ref, board, vp, viewRef, move, local, onTapAt
     }
     if (g.kind === 'press' && g.id === e.pointerId && e.type === 'pointerup') {
       gesture.current = { kind: 'idle' }
-      onTapAt(local(e))
+      // Where the finger landed is what it aimed at; it can roll or drift (up to TAP_SLOP) before lifting.
+      onTapAt(g.start)
       return
     }
     // After a pinch, the remaining finger may pan but never taps.

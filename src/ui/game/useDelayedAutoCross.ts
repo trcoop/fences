@@ -8,6 +8,9 @@ import type { Puzzle } from '../../engine/puzzle'
 /** Same pace as the other aids: crosses appear once the tap has settled. */
 export const AUTO_CROSS_DELAY = 1000
 
+/** A tap this soon after an auto-cross landed on its edge was aimed at the blank edge: it wanted a cross, so it is dropped. */
+export const CROSS_GRACE_MS = 400
+
 type Update = (fn: (s: GameState) => GameState) => void
 
 /**
@@ -18,8 +21,18 @@ type Update = (fn: (s: GameState) => GameState) => void
 export function useDelayedAutoCross(puzzle: Puzzle, enabled: boolean, update: Update) {
   const pending = useRef<{ move: Move; edges: number[]; timer: number } | null>(null)
 
+  const crossedAt = useRef(new Map<number, number>())
+
   const amend = useCallback(
-    (move: Move, edges: number[]) => update((s) => h.addAutos(s, move, edges.flatMap((e) => autoCrosses(puzzle, s.marks, e)))),
+    (move: Move, edges: number[], skip = -1) =>
+      update((s) => {
+        const next = h.addAutos(s, move, edges.flatMap((e) => autoCrosses(puzzle, s.marks, e)).filter((e) => e !== skip))
+        if (next !== s) {
+          const now = performance.now()
+          next.marks.forEach((m, e) => m !== s.marks[e] && crossedAt.current.set(e, now))
+        }
+        return next
+      }),
     [puzzle, update],
   )
 
@@ -28,11 +41,12 @@ export function useDelayedAutoCross(puzzle: Puzzle, enabled: boolean, update: Up
     pending.current = null
   }, [])
 
-  const flush = useCallback(() => {
+  /** `skip`: an edge being tapped right now. It looked blank on screen, so it must not be crossed under the finger. */
+  const flush = useCallback((skip = -1) => {
     const p = pending.current
     if (!p) return
     cancel()
-    amend(p.move, p.edges)
+    amend(p.move, p.edges, skip)
   }, [amend, cancel])
 
   /** Makes `change` the latest move, and schedules the crosses for the edges it set to a line. */
@@ -61,10 +75,12 @@ export function useDelayedAutoCross(puzzle: Puzzle, enabled: boolean, update: Up
 
   const tap = useCallback(
     (edge: number) => {
+      const at = crossedAt.current.get(edge)
+      if (at !== undefined && performance.now() - at < CROSS_GRACE_MS) return
       // A different edge: the earlier tap's crosses go in first. The same edge: start over.
       const p = pending.current
       if (p?.edges.length === 1 && p.edges[0] === edge) cancel()
-      else flush()
+      else flush(edge)
       run((s) => h.apply(s, edge), () => [edge])
     },
     [run, cancel, flush],

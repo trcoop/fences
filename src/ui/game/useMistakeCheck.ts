@@ -12,7 +12,7 @@ interface Result {
 }
 
 /** How long the verdict stays up before the usual buttons come back. */
-const SHOWN_MS = 3000
+const SHOWN_MS = 1800
 
 /** Check on demand: says only whether everything marked agrees with the puzzle's one solution. */
 export function useMistakeCheck(puzzle: Puzzle, marks: Mark[], record: (correct: boolean, board: string) => void) {
