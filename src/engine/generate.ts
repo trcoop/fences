@@ -1,8 +1,9 @@
-import { allowance, levelOf, minChains, type Allowance, type Difficulty } from './difficulty'
+import { allowance, BEGINNER_EASE, levelOf, minChains, type Allowance, type Difficulty } from './difficulty'
 import { difficultyOf } from './grade'
 import { contextFor } from './context'
 import { untouchedCluster, ZERO_CLUSTER_LIMIT } from './emptiness'
 import { getGrid } from './grid'
+import { openings } from './openings'
 import { randomRegion, regionClues, regionMarks } from './loop'
 import type { Mark, Puzzle } from './puzzle'
 import { rng, shuffle } from './random'
@@ -44,15 +45,20 @@ export function generate(o: GenerateOptions): Puzzle {
   const r = rng(o.seed)
   const cells = w * h
   const allow = allowance(difficulty, cells)
-  const attempts = o.maxAttempts ?? 12
+  const ease = difficulty === 'beginner' ? BEGINNER_EASE : null
+  const attempts = o.maxAttempts ?? ease?.attempts ?? 12
+  const removable = ease ? cells - Math.ceil(cells * ease.clueShare) : cells
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const inside = randomRegion(w, h, r)
     const sol = regionMarks(w, h, inside)
     if (untouchedCluster(w, h, sol) > ZERO_CLUSTER_LIMIT) continue
     const clues: (number | null)[] = regionClues(w, h, inside)
     const p: Puzzle = { id: `g-${w}x${h}-${difficulty}-${o.seed >>> 0}`, width: w, height: h, clues, difficulty }
+    // Removing clues never adds a place to start, so too few now means too few later.
+    if (ease && openings(p) < ease.openings) continue
     if (!solveWith(p, allow).solved) continue
-    reduce(p, allow, sol, r, (fraction) => o.onProgress?.({ fraction, attempt }))
+    reduce(p, allow, sol, r, removable, (fraction) => o.onProgress?.({ fraction, attempt }))
+    if (ease && openings(p) < ease.openings) continue
     // Tests started part-way; confirm from scratch.
     if (!solveWith(p, allow).solved) continue
     const full = solveWith(p, allowance('expert', cells))
@@ -63,13 +69,13 @@ export function generate(o: GenerateOptions): Puzzle {
 }
 
 /**
- * Removes clues, in random order, while the puzzle stays solvable within `allow`.
+ * Removes up to `removable` clues, in random order, while the puzzle stays solvable within `allow`.
  * Each removal is first checked quickly on a window around the clue with the
  * rest of the board known; a clue that fails there stays. Removals are then
  * confirmed on the whole board in batches; a failing batch is split in half
  * until the clues that can't go are found and put back.
  */
-function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, progress: (f: number) => void) {
+function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, removable: number, progress: (f: number) => void) {
   const { width: w, height: h, clues } = p
   const total = w * h
   const g = getGrid(w, h)
@@ -111,13 +117,17 @@ function reduce(p: Puzzle, allow: Allowance, sol: Uint8Array, r: () => number, p
   }
 
   const order = shuffle([...Array(total).keys()], r)
-  order.forEach((c, i) => {
+  let removed = 0
+  for (let i = 0; i < total && removed < removable; i++) {
+    const c = order[i]
     clues[c] = null
     if (windowSolves(c)) {
+      removed++
       unverified.push(c)
       if (unverified.length >= batchSize) verify()
     } else clues[c] = saved[c]
     progress((i + 1) / total)
-  })
+  }
   verify()
+  progress(1)
 }

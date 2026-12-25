@@ -32,7 +32,7 @@ describe('restoreLegacyPuzzles', () => {
     expect(PUZZLES.some((p) => p.id === 'b-expert-50x50')).toBe(false)
   })
 
-  for (const id of ['b-hard-30x30-182ea0r', 'b-hard-30x30-1ifwzwt', 'b-easy-20x20-1t1vgzw'])
+  for (const id of ['b-hard-30x30-182ea0r', 'b-hard-30x30-1ifwzwt', 'b-easy-20x20-1t1vgzw', 'b-beginner-5x5-10qgkrx', 'b-beginner-7x7-h8eawh', 'b-beginner-10x10-gc9thq', 'b-beginner-15x15-vfang9'])
     it(`keeps an unfinished replaced built-in playable as it was, with its marks: ${id}`, async () => {
       const save = JSON.stringify({ marks: [1, 2, 0, 1], solved: false })
       store.set(`fences:v1:puzzle:${id}`, save)

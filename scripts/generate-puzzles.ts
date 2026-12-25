@@ -8,10 +8,11 @@
  * Run: npm run gen:puzzles
  */
 import { writeFileSync } from 'node:fs'
-import { allowance, minChains, type Difficulty } from '../src/engine/difficulty'
+import { allowance, BEGINNER_EASE, minChains, type Difficulty } from '../src/engine/difficulty'
 import { untouchedCluster, ZERO_CLUSTER_LIMIT } from '../src/engine/emptiness'
 import { generate } from '../src/engine/generate'
 import { difficultyOf } from '../src/engine/grade'
+import { openings } from '../src/engine/openings'
 import type { Puzzle } from '../src/engine/puzzle'
 import { PUZZLES as OLD } from '../src/engine/puzzles'
 import { solveWith } from '../src/engine/solver'
@@ -63,6 +64,10 @@ const problem = (p: Puzzle, d: Difficulty) => {
   if (got !== d) return `graded ${got}`
   if (d === 'hard' && r.chains < minChains(w * h)) return 'has too few chains'
   if (untouchedCluster(w, h, r.marks) > ZERO_CLUSTER_LIMIT) return 'has an area the loop never reaches'
+  if (d === 'beginner') {
+    if (p.clues.filter((c) => c != null).length < Math.ceil(w * h * BEGINNER_EASE.clueShare)) return 'has too few numbers'
+    if (openings(p) < BEGINNER_EASE.openings) return 'has too few places to start'
+  }
   return null
 }
 

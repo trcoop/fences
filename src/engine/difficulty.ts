@@ -13,6 +13,17 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 /** Fewest chains a generated Hard puzzle needs. */
 export const minChains = (cells: number) => Math.max(2, Math.round(cells / 90))
 
+/**
+ * Beginner is kept gentle without taking away rules: most squares stay numbered,
+ * and the empty board has several places to start.
+ */
+export const BEGINNER_EASE = {
+  clueShare: 0.75,
+  openings: 3,
+  /** Loops to try: few small ones have enough places to start, and a rejected one costs little. */
+  attempts: 2000,
+}
+
 export const levelOf = (d: Difficulty) => DIFFICULTIES.indexOf(d)
 
 /**

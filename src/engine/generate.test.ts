@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { allowance, DIFFICULTIES } from './difficulty'
 import { generate, GenerateError } from './generate'
 import { grade } from './grade'
+import { openings } from './openings'
 import { countSolutions, solve } from './solve'
 import { solveWith } from './solver'
 import { rng } from './random'
@@ -37,6 +38,15 @@ describe('generate', () => {
   for (const [d, n, seed] of [['beginner', 15, 9], ['medium', 20, 10], ['beginner', 25, 8], ['hard', 15, 7], ['expert', 15, 5], ['hard', 10, 4], ['easy', 7, 6], ['expert', 5, 2], ['easy', 20, 1], ['hard', 20, 2], ['beginner', 30, 3], ['medium', 12, 9]] as const)
     it(`keeps the empty-area limits: ${d} ${n}x${n}`, () => {
       expectNoLargeGaps(generate({ width: n, height: n, difficulty: d, seed }))
+    })
+
+  for (const [w, h] of [[5, 5], [6, 6], [7, 7], [10, 10]])
+    it(`keeps a ${w}x${h} beginner board well numbered, with several places to start`, () => {
+      for (let seed = 1; seed <= 5; seed++) {
+        const p = generate({ width: w, height: h, difficulty: 'beginner', seed })
+        expect(p.clues.filter((c) => c != null).length).toBeGreaterThanOrEqual(Math.ceil(w * h * 0.75))
+        expect(openings(p)).toBeGreaterThanOrEqual(3)
+      }
     })
 
   it('allows blank patches where the loop passes', () => {
